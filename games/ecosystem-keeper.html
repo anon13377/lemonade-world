@@ -1,0 +1,945 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecosystem Keeper</title>
+<style>
+:root{
+  --bg:#0b1f17; --bg2:#0f2b1f; --panel:#12362a; --panel2:#164033;
+  --ink:#eafff4; --muted:#9fc9b6; --line:#215043;
+  --grass:#7cd16b; --water:#57b7e6; --sun:#ffd166; --danger:#ff7a6b; --gold:#ffcf5c;
+  --accent:#57e6a5; --accent2:#3fb7ff;
+  --shadow:0 12px 40px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 700px at 80% -10%, #1c5a3f33, transparent),
+    radial-gradient(900px 600px at -10% 110%, #1a4a6b33, transparent),
+    linear-gradient(160deg,var(--bg),var(--bg2));
+  min-height:100%;
+  overflow-x:hidden;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 18px 60px}
+h1,h2,h3{margin:0}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+.hidden{display:none!important}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .mark{
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:26px;
+  background:linear-gradient(145deg,#1f6b4a,#0f3a29);box-shadow:var(--shadow);border:1px solid #2c7a58;
+}
+.logo h1{font-size:22px;letter-spacing:.5px}
+.logo .sub{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+.chip{
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px;font-size:13px;display:flex;align-items:center;gap:8px;
+}
+.chip b{color:var(--accent)}
+
+/* music widget */
+.music{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 8px}
+.music button{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-size:12px;color:var(--muted);transition:.15s}
+.music button:hover{color:var(--ink);border-color:#2f6d55}
+.music button.on{background:linear-gradient(145deg,#1f8a5c,#12684a);color:#eafff4;border-color:#2fae7c;box-shadow:0 0 0 1px #2fae7c inset}
+.music .lbl{font-size:11px;color:var(--muted);padding:0 4px}
+
+/* cards + panels */
+.grid{display:grid;grid-template-columns:1fr 320px;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.panel h2{font-size:15px;letter-spacing:.4px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* biome scene */
+.scene{position:relative;height:230px;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;background:linear-gradient(#173c2c,#0e2a1f)}
+.scene .sky{position:absolute;inset:0 0 45% 0;transition:background .6s}
+.scene .ground{position:absolute;inset:55% 0 0 0;transition:background .6s}
+.scene .layer{position:absolute;bottom:0;width:100%;font-size:34px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 6px 8px}
+.scene .weather{position:absolute;top:8px;right:10px;font-size:30px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.crit{transition:transform .3s, opacity .3s;display:inline-block}
+.crit.pop{animation:pop 2.6s ease-in-out infinite}
+@keyframes pop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* meters */
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.meter{background:#0e2c21;border:1px solid var(--line);border-radius:12px;padding:10px}
+.meter .row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:6px}
+.meter .row b{color:var(--ink);font-size:13px}
+.bar{height:12px;border-radius:8px;background:#08201880;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:8px;transition:width .5s}
+.bar.grass i{background:linear-gradient(90deg,#3f9e3f,var(--grass))}
+.bar.water i{background:linear-gradient(90deg,#2f80c9,var(--water))}
+.bar.bio i{background:linear-gradient(90deg,#c98cff,#ff9ce0)}
+.bar.health i{background:linear-gradient(90deg,#ff9d4d,var(--sun))}
+
+/* species table */
+.species{display:flex;flex-direction:column;gap:8px}
+.sp{display:flex;align-items:center;gap:10px;background:#0e2c21;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.sp .ico{font-size:24px;width:34px;text-align:center}
+.sp .info{flex:1;min-width:0}
+.sp .nm{font-size:13px;font-weight:600}
+.sp .role{font-size:11px;color:var(--muted)}
+.sp .pop{font-size:15px;font-weight:700;min-width:44px;text-align:right}
+.sp .trend{font-size:12px;width:20px;text-align:center}
+.sp.warn{border-color:#7a4a2a;background:#2a1c12}
+.sp.dead{opacity:.5}
+
+/* action buttons */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act{background:linear-gradient(160deg,#18493a,#123528);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;transition:.15s;position:relative}
+.act:hover{transform:translateY(-2px);border-color:#2f9e75;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.act:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.act .t{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.act .d{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
+.act.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+
+.btn{background:linear-gradient(160deg,var(--accent),#2fae7c);color:#062017;font-weight:800;border-radius:12px;padding:12px 18px;font-size:14px;transition:.15s;box-shadow:0 8px 22px rgba(47,174,124,.35)}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);box-shadow:none;font-weight:600}
+.btn.ghost:hover{color:var(--ink);border-color:#2f9e75}
+
+/* log + event */
+.log{max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.logi{font-size:12px;line-height:1.4;padding:8px 10px;border-radius:10px;background:#0e2c21;border-left:3px solid var(--line)}
+.logi.good{border-left-color:var(--accent)}
+.logi.bad{border-left-color:var(--danger)}
+.logi.evt{border-left-color:var(--gold);background:#2a230f}
+
+/* overlay / modal */
+.overlay{position:fixed;inset:0;background:rgba(4,14,10,.78);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:50;padding:20px}
+.modal{max-width:640px;width:100%;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid #2c7a58;border-radius:22px;padding:26px;box-shadow:var(--shadow);max-height:90vh;overflow:auto}
+.modal h2{font-size:22px;margin-bottom:6px}
+.modal p{color:var(--muted);line-height:1.55;font-size:14px}
+.event-card{background:#2a230f;border:1px solid #6b5a22;border-radius:16px;padding:18px;margin:14px 0}
+.event-card h3{color:var(--gold);font-size:18px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.opt{text-align:left;background:#123528;border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:.15s}
+.opt:hover{border-color:var(--accent);transform:translateX(3px)}
+.opt .ot{font-weight:700;font-size:14px}
+.opt .od{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* module select */
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.mod{background:#123528;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;transition:.15s;position:relative}
+.mod:hover:not(.locked){transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.mod.locked{opacity:.45;cursor:not-allowed}
+.mod .em{font-size:30px}
+.mod .mn{font-size:14px;font-weight:700;margin-top:6px}
+.mod .ms{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}
+.mod .badge{position:absolute;top:10px;right:10px;font-size:11px;background:#0b2419;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.mod .star{color:var(--gold)}
+.diff{display:inline-flex;gap:6px;margin:10px 0}
+.diff button{background:#123528;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--muted)}
+.diff button.on{background:linear-gradient(145deg,#1f8a5c,#12684a);color:#fff;border-color:#2fae7c}
+
+.factline{font-size:12px;color:var(--muted);background:#0e2c21;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;line-height:1.45}
+.factline b{color:var(--accent)}
+.center{text-align:center}
+.small{font-size:12px;color:var(--muted)}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.kpi{background:#0e2c21;border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:100px}
+.kpi .v{font-size:24px;font-weight:800;color:var(--accent)}
+.kpi .l{font-size:11px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120%);background:#123528;border:1px solid #2fae7c;color:var(--ink);padding:12px 20px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);z-index:80;transition:transform .35s;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#1c4a3a;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+.progressbar{height:6px;background:#08201880;border-radius:6px;overflow:hidden;margin-top:6px}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo">
+      <div class="mark">🌍</div>
+      <div>
+        <h1>Ecosystem Keeper</h1>
+        <div class="sub">Balance life. Learn how nature really works.</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="music">
+      <span class="lbl">🎵</span>
+      <button data-track="1">Savanna</button>
+      <button data-track="2">Rainfall</button>
+      <button data-track="3">Night</button>
+      <button data-track="0" class="on">Off</button>
+    </div>
+  </div>
+
+  <!-- MODULE SELECT -->
+  <div id="menu" class="panel">
+    <h2><span class="dot"></span> Choose an Ecosystem Mission</h2>
+    <p class="small">Each mission is one 12-turn game (about 15 minutes). Keep every species alive and your ecosystem healthy to earn stars. Later missions unlock as you go.</p>
+    <div class="diff">
+      <span class="small" style="align-self:center;margin-right:6px">Mode:</span>
+      <button id="diffM" class="on" data-diff="M">🙂 Explorer (meters)</button>
+      <button id="diffE" data-diff="E">🔬 Scientist (numbers)</button>
+    </div>
+    <div id="mods" class="mods"></div>
+  </div>
+
+  <!-- GAME -->
+  <div id="game" class="hidden">
+    <div class="top" style="margin-bottom:12px">
+      <button class="btn ghost" id="backBtn">← Missions</button>
+      <div class="spacer"></div>
+      <div class="chip">Mission: <b id="mName">—</b></div>
+      <div class="chip">Turn <b id="mTurn">1</b> / <b id="mTurns">12</b></div>
+      <div class="chip">Score <b id="mScore">0</b></div>
+    </div>
+    <div class="progressbar"><i id="turnProg" style="width:8%"></i></div>
+
+    <div class="grid" style="margin-top:14px">
+      <!-- LEFT -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="panel">
+          <h2><span class="dot"></span> <span id="biomeName">Savanna</span></h2>
+          <div class="scene" id="scene">
+            <div class="sky" id="sky"></div>
+            <div class="ground" id="ground"></div>
+            <div class="weather" id="weather">☀️</div>
+            <div class="layer" id="layer"></div>
+          </div>
+          <div class="meters">
+            <div class="meter"><div class="row"><span>🌱 Vegetation</span><b id="vGrass">—</b></div><div class="bar grass"><i id="bGrass"></i></div></div>
+            <div class="meter"><div class="row"><span>💧 Water</span><b id="vWater">—</b></div><div class="bar water"><i id="bWater"></i></div></div>
+            <div class="meter"><div class="row"><span>🦋 Biodiversity</span><b id="vBio">—</b></div><div class="bar bio"><i id="bBio"></i></div></div>
+            <div class="meter"><div class="row"><span>❤️ Ecosystem Health</span><b id="vHealth">—</b></div><div class="bar health"><i id="bHealth"></i></div></div>
+          </div>
+          <div class="factline" id="fact">Tip: every choice ripples through the food web.</div>
+        </div>
+
+        <div class="panel">
+          <h2><span class="dot"></span> Your Move This Turn</h2>
+          <div class="actions" id="actions"></div>
+          <div style="display:flex;gap:10px;margin-top:14px">
+            <button class="btn" id="endTurn" disabled>Advance Season ▶</button>
+            <button class="btn ghost" id="skipTurn">Observe only</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="panel">
+          <h2><span class="dot"></span> Species &amp; Food Web</h2>
+          <div class="species" id="species"></div>
+        </div>
+        <div class="panel">
+          <h2><span class="dot"></span> Field Log</h2>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="overlay" class="overlay hidden"><div class="modal" id="modal"></div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ============================ MUSIC ENGINE ============================ */
+/* Three generative tracks via Web Audio. No external files. */
+const Music=(()=>{
+  let ctx=null,master=null,cur=0,timer=null,nodes=[];
+  const scales={
+    1:[0,2,4,7,9,12,14],   // savanna: bright major-pentatonic-ish
+    2:[0,2,3,5,7,10,12],   // rainfall: dorian, gentle
+    3:[0,3,5,7,10,12,15],  // night: minor pentatonic, low
+  };
+  const base={1:196,2:174,3:130};
+  function ensure(){
+    if(ctx)return;
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain();master.gain.value=0.0;master.connect(ctx.destination);
+  }
+  function note(freq,t,dur,type,vol,pan){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.value=freq;
+    const p=ctx.createStereoPanner?ctx.createStereoPanner():null;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);
+    if(p){p.pan.value=pan||0;g.connect(p);p.connect(master);}else{g.connect(master);}
+    o.start(t);o.stop(t+dur+0.05);
+    nodes.push(o);
+  }
+  function schedule(){
+    const sc=scales[cur],f0=base[cur];
+    let t=ctx.currentTime+0.05;
+    const beat=cur===2?0.5:(cur===3?0.62:0.42);
+    const bars=8;
+    for(let i=0;i<bars*4;i++){
+      const step=i%16;
+      // bass on downbeats
+      if(step%4===0){
+        const bn=sc[(i*3)%sc.length];
+        note(f0/2*Math.pow(2,bn/12),t,beat*1.8,'triangle',0.10,0);
+      }
+      // melody
+      if(cur===3? (step%2===0):(Math.random()<0.72)){
+        const mn=sc[(i*5+ (i%3))%sc.length]+(i%8>5?12:0);
+        note(f0*Math.pow(2,mn/12),t,beat*(cur===2?1.4:0.9),cur===3?'sine':'triangle',0.07,(i%2?0.35:-0.35));
+      }
+      // sparkle / high layer
+      if(cur!==3 && step%8===4){
+        const hn=sc[(i*7)%sc.length]+24;
+        note(f0*Math.pow(2,hn/12),t,beat*0.6,'sine',0.03,0.5);
+      }
+      // rainfall texture: soft ticks
+      if(cur===2 && Math.random()<0.5){
+        note(f0*Math.pow(2,(sc[(i*2)%sc.length]+24)/12),t+beat*0.5,0.12,'sine',0.018,Math.random()-0.5);
+      }
+      t+=beat;
+    }
+    timer=setTimeout(schedule,(t-ctx.currentTime-0.1)*1000);
+  }
+  function play(track){
+    ensure();
+    if(ctx.state==='suspended')ctx.resume();
+    if(track===cur && track!==0)return;
+    stopSchedule();
+    cur=track;
+    if(track===0){master.gain.linearRampToValueAtTime(0,ctx.currentTime+0.4);return;}
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setValueAtTime(master.gain.value,ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0.5,ctx.currentTime+0.6);
+    schedule();
+  }
+  function stopSchedule(){if(timer){clearTimeout(timer);timer=null;}}
+  return {play,get current(){return cur;}};
+})();
+document.querySelectorAll('.music button').forEach(b=>{
+  b.onclick=()=>{
+    const t=+b.dataset.track;
+    Music.play(t);
+    document.querySelectorAll('.music button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+  };
+});
+
+/* ============================ SPECIES DATA ============================ */
+// role: producer / herbivore / predator / scavenger / keystone
+const SP={
+  grass:{ico:'🌾',nm:'Grasses',role:'Producer'},
+  acacia:{ico:'🌳',nm:'Acacia',role:'Producer'},
+  gazelle:{ico:'🦌',nm:'Gazelle',role:'Herbivore'},
+  zebra:{ico:'🦓',nm:'Zebra',role:'Herbivore'},
+  elephant:{ico:'🐘',nm:'Elephant',role:'Keystone herbivore'},
+  cheetah:{ico:'🐆',nm:'Cheetah',role:'Predator'},
+  lion:{ico:'🦁',nm:'Lion',role:'Apex predator'},
+  vulture:{ico:'🦅',nm:'Vulture',role:'Scavenger'},
+  // lake
+  algae:{ico:'🟢',nm:'Algae',role:'Producer'},
+  reeds:{ico:'🌿',nm:'Reeds',role:'Producer'},
+  minnow:{ico:'🐟',nm:'Minnows',role:'Herbivore'},
+  frog:{ico:'🐸',nm:'Frogs',role:'Insectivore'},
+  heron:{ico:'🦩',nm:'Herons',role:'Predator'},
+  bass:{ico:'🐠',nm:'Bass',role:'Predator'},
+  otter:{ico:'🦦',nm:'Otter',role:'Keystone predator'},
+  insect:{ico:'🦟',nm:'Insects',role:'Herbivore'},
+  // forest
+  fern:{ico:'🌿',nm:'Ferns',role:'Producer'},
+  oak:{ico:'🌳',nm:'Oaks',role:'Producer'},
+  berry:{ico:'🫐',nm:'Berry bushes',role:'Producer'},
+  rabbit:{ico:'🐇',nm:'Rabbits',role:'Herbivore'},
+  deer:{ico:'🦌',nm:'Deer',role:'Herbivore'},
+  squirrel:{ico:'🐿️',nm:'Squirrels',role:'Herbivore'},
+  fox:{ico:'🦊',nm:'Fox',role:'Predator'},
+  wolf:{ico:'🐺',nm:'Wolves',role:'Keystone predator'},
+  hawk:{ico:'🦉',nm:'Owls',role:'Predator'},
+  bee:{ico:'🐝',nm:'Bees',role:'Pollinator'},
+  // tundra / reef reused
+  krill:{ico:'🦐',nm:'Krill',role:'Producer-grazer'},
+  seal:{ico:'🦭',nm:'Seals',role:'Predator'},
+  penguin:{ico:'🐧',nm:'Penguins',role:'Predator'},
+  orca:{ico:'🐋',nm:'Orca',role:'Apex predator'},
+  fish:{ico:'🐟',nm:'Fish',role:'Herbivore'},
+  coral:{ico:'🪸',nm:'Coral',role:'Producer'},
+  turtle:{ico:'🐢',nm:'Sea turtle',role:'Herbivore'},
+  shark:{ico:'🦈',nm:'Shark',role:'Apex predator'},
+  urchin:{ico:'🐚',nm:'Urchins',role:'Grazer'},
+};
+
+/* ============================ MISSIONS (MODULES) ============================ */
+/* Each: biome scene colors, species with start pop + food-web links (eats / eatenBy),
+   ideal ranges, a scripted set of possible events. */
+const MISSIONS=[
+ {
+  id:'savanna', name:'Savanna Balance', em:'🦁', biome:'Savanna',
+  blurb:'Your first ecosystem. Learn the grass → grazer → hunter chain.',
+  sky:'linear-gradient(#87c6ff,#bfe3ff)', ground:'linear-gradient(#caa24a,#a5822f)', weather:'☀️',
+  layerBg:['🌾','🌳','🌾','🌳','🌾'],
+  species:{
+    grass:{pop:60,eats:[],eatenBy:['gazelle','zebra','elephant'],ideal:[40,80]},
+    gazelle:{pop:24,eats:['grass'],eatenBy:['cheetah','lion'],ideal:[14,34]},
+    zebra:{pop:18,eats:['grass'],eatenBy:['lion'],ideal:[10,26]},
+    cheetah:{pop:6,eats:['gazelle'],eatenBy:[],ideal:[3,10]},
+    lion:{pop:4,eats:['gazelle','zebra'],eatenBy:[],ideal:[2,7]},
+    vulture:{pop:8,eats:[],eatenBy:[],scav:true,ideal:[4,14]},
+  },
+  events:['drought','poacher','disease','tourist'],
+ },
+ {
+  id:'lake', name:'Lake Aliveness', em:'🐟', biome:'Freshwater Lake',
+  blurb:'Water quality, algae blooms, and a keystone otter.',
+  sky:'linear-gradient(#a9d8ff,#d8f0ff)', ground:'linear-gradient(#2f7fae,#1f5f86)', weather:'⛅',
+  layerBg:['🌿','🐟','🦩','🐟','🌿'],
+  species:{
+    algae:{pop:50,eats:[],eatenBy:['minnow','insect'],ideal:[30,65]},
+    reeds:{pop:40,eats:[],eatenBy:['insect'],ideal:[25,60]},
+    insect:{pop:30,eats:['algae','reeds'],eatenBy:['frog','minnow'],ideal:[15,45]},
+    minnow:{pop:26,eats:['algae','insect'],eatenBy:['bass','heron'],ideal:[14,40]},
+    frog:{pop:14,eats:['insect'],eatenBy:['heron','bass'],ideal:[6,24]},
+    bass:{pop:8,eats:['minnow','frog'],eatenBy:['otter'],ideal:[3,14]},
+    heron:{pop:6,eats:['minnow','frog'],eatenBy:[],ideal:[2,11]},
+    otter:{pop:4,eats:['bass'],eatenBy:[],ideal:[2,7]},
+  },
+  events:['bloom','pollution','invasive','coldsnap'],
+ },
+ {
+  id:'forest', name:'Forest Web', em:'🐺', biome:'Temperate Forest',
+  blurb:'Wolves shape the whole forest. Meet the trophic cascade.',
+  sky:'linear-gradient(#9ec5ff,#cfe6ff)', ground:'linear-gradient(#3f7a3a,#285026)', weather:'🌤️',
+  layerBg:['🌳','🌲','🌳','🌲','🌳'],
+  species:{
+    oak:{pop:55,eats:[],eatenBy:['deer','squirrel'],ideal:[35,75]},
+    berry:{pop:35,eats:[],eatenBy:['rabbit','squirrel','deer'],ideal:[20,55]},
+    bee:{pop:28,eats:[],eatenBy:[],pollin:true,ideal:[16,44]},
+    rabbit:{pop:24,eats:['berry'],eatenBy:['fox','hawk'],ideal:[12,38]},
+    squirrel:{pop:20,eats:['oak','berry'],eatenBy:['fox','hawk'],ideal:[10,32]},
+    deer:{pop:18,eats:['oak','berry'],eatenBy:['wolf'],ideal:[8,28]},
+    fox:{pop:7,eats:['rabbit','squirrel'],eatenBy:[],ideal:[3,12]},
+    hawk:{pop:5,eats:['rabbit','squirrel'],eatenBy:[],ideal:[2,9]},
+    wolf:{pop:4,eats:['deer'],eatenBy:[],ideal:[2,7]},
+  },
+  events:['fire','logging','disease','beeboom'],
+ },
+ {
+  id:'reef', name:'Coral Reef Rescue', em:'🪸', biome:'Coral Reef',
+  blurb:'Warming water, urchins, and the sharks that keep it balanced.',
+  sky:'linear-gradient(#7ec8ff,#bfe9ff)', ground:'linear-gradient(#1f7fae,#0f4f6e)', weather:'🌊',
+  layerBg:['🪸','🐠','🐢','🐠','🪸'],
+  species:{
+    coral:{pop:55,eats:[],eatenBy:['urchin','turtle'],ideal:[40,80]},
+    algae:{pop:35,eats:[],eatenBy:['fish','urchin'],ideal:[15,45]},
+    urchin:{pop:22,eats:['coral','algae'],eatenBy:['fish','turtle'],ideal:[8,30]},
+    fish:{pop:40,eats:['algae','urchin'],eatenBy:['shark'],ideal:[22,60]},
+    turtle:{pop:10,eats:['algae','coral'],eatenBy:['shark'],ideal:[4,18]},
+    shark:{pop:5,eats:['fish','turtle'],eatenBy:[],ideal:[2,9]},
+  },
+  events:['bleaching','overfish','pollution','plankton'],
+ },
+ {
+  id:'tundra', name:'Polar Balance', em:'🐧', biome:'Antarctic Coast',
+  blurb:'A short, harsh food web where krill feeds everyone.',
+  sky:'linear-gradient(#cfe8ff,#eef7ff)', ground:'linear-gradient(#bcd6e6,#9ab8cc)', weather:'❄️',
+  layerBg:['🧊','🐧','🦭','🐧','🧊'],
+  species:{
+    krill:{pop:65,eats:[],eatenBy:['fish','penguin','seal'],ideal:[45,90]},
+    fish:{pop:35,eats:['krill'],eatenBy:['penguin','seal'],ideal:[18,50]},
+    penguin:{pop:24,eats:['krill','fish'],eatenBy:['seal','orca'],ideal:[12,38]},
+    seal:{pop:12,eats:['fish','penguin'],eatenBy:['orca'],ideal:[5,20]},
+    orca:{pop:4,eats:['seal','penguin'],eatenBy:[],ideal:[2,7]},
+  },
+  events:['icemelt','krillcrash','overfish','coldbloom'],
+ },
+ {
+  id:'wetland', name:'Wetland Guardian', em:'🐸', biome:'Restored Wetland',
+  blurb:'Final challenge: a fragile restored marsh with many links.',
+  sky:'linear-gradient(#a7d3ff,#dcefff)', ground:'linear-gradient(#3f7a5a,#26503c)', weather:'🌦️',
+  layerBg:['🌾','🐸','🦩','🐟','🌿'],
+  species:{
+    reeds:{pop:50,eats:[],eatenBy:['insect','minnow'],ideal:[30,70]},
+    algae:{pop:40,eats:[],eatenBy:['minnow','insect'],ideal:[20,55]},
+    insect:{pop:34,eats:['reeds','algae'],eatenBy:['frog','minnow'],ideal:[18,50]},
+    minnow:{pop:28,eats:['algae','insect'],eatenBy:['frog','heron'],ideal:[14,42]},
+    frog:{pop:20,eats:['insect'],eatenBy:['heron'],ideal:[9,32]},
+    heron:{pop:8,eats:['minnow','frog'],eatenBy:['otter'],ideal:[3,14]},
+    otter:{pop:4,eats:['heron'],eatenBy:[],ideal:[2,7]},
+  },
+  events:['pollution','invasive','drought','bloom'],
+ },
+];
+
+/* ============================ EVENT LIBRARY ============================ */
+const EVENTS={
+ drought:{icon:'🏜️',title:'Drought Strikes',
+   desc:'Rainfall vanishes. Grass and water are drying up fast.',
+   opts:[
+     {t:'Dig a watering hole',d:'Water +25, but costs a turn of focus.',fx:s=>{s.env.water+=25;s.env.grass-=6;}},
+     {t:'Let nature adapt',d:'Grass −20. Grazers may starve.',fx:s=>{s.env.grass-=20;pop(s,'gazelle',-4);pop(s,'zebra',-3);}},
+     {t:'Move some herds out',d:'Fewer grazers, saves grass.',fx:s=>{pop(s,'gazelle',-5);s.env.grass+=8;}},
+   ]},
+ poacher:{icon:'🚨',title:'Poachers Spotted',
+   desc:'Illegal hunters are targeting your big cats.',
+   opts:[
+     {t:'Fund rangers',d:'Protect predators (Health +8).',fx:s=>{s.env.health+=8;s.env.bio+=4;}},
+     {t:'Do nothing',d:'Lose predators; prey will boom then crash.',fx:s=>{pop(s,'lion',-2);pop(s,'cheetah',-2);}},
+   ]},
+ disease:{icon:'🦠',title:'Disease Outbreak',
+   desc:'A sickness spreads through the most crowded species.',
+   opts:[
+     {t:'Quarantine the sick',d:'Small loss to the biggest population.',fx:s=>{cullBiggest(s,0.15);s.env.health+=3;}},
+     {t:'Let it run',d:'Bigger loss but strengthens survivors.',fx:s=>{cullBiggest(s,0.30);s.env.bio+=3;}},
+   ]},
+ tourist:{icon:'📸',title:'Eco-Tourism Offer',
+   desc:'A tour company will pay to visit — if wildlife looks healthy.',
+   opts:[
+     {t:'Welcome them',d:'Score +40 if Health is high, else disturbance.',fx:s=>{ if(s.env.health>60){s.score+=40;toast('+40 tourism bonus!');}else{s.env.health-=6;pop(s,'gazelle',-2);} }},
+     {t:'Decline politely',d:'No change. Keep wildlife undisturbed.',fx:s=>{}},
+   ]},
+ bloom:{icon:'🟩',title:'Algae Bloom Risk',
+   desc:'Nutrients are high. Algae could explode and choke the water.',
+   opts:[
+     {t:'Add filter plants',d:'Controls algae (Water +12).',fx:s=>{s.env.water+=12;pop(s,'algae',-8);}},
+     {t:'Ignore it',d:'Algae booms, oxygen drops.',fx:s=>{pop(s,'algae',12);s.env.water-=18;s.env.health-=6;}},
+   ]},
+ pollution:{icon:'🛢️',title:'Pollution Runoff',
+   desc:'Chemicals wash in from upstream.',
+   opts:[
+     {t:'Clean it up',d:'Water +18, Health +5.',fx:s=>{s.env.water+=18;s.env.health+=5;}},
+     {t:'Can\'t afford it',d:'Water −22, sensitive species suffer.',fx:s=>{s.env.water-=22;pop(s,'frog',-4);pop(s,'minnow',-4);s.env.bio-=5;}},
+   ]},
+ invasive:{icon:'🐍',title:'Invasive Species!',
+   desc:'A non-native predator arrives and eats the small fish.',
+   opts:[
+     {t:'Trap & remove',d:'Costs effort, protects natives.',fx:s=>{s.env.health-=3;s.env.bio+=3;}},
+     {t:'Too late',d:'Native small species crash.',fx:s=>{pop(s,'minnow',-8);pop(s,'frog',-4);pop(s,'fish',-8);s.env.bio-=8;}},
+   ]},
+ coldsnap:{icon:'🥶',title:'Cold Snap',desc:'A sudden freeze slows cold-blooded animals.',
+   opts:[{t:'Provide shelter zones',d:'Health +4, minor cost.',fx:s=>{s.env.health+=4;}},
+        {t:'Ride it out',d:'Frogs and insects drop.',fx:s=>{pop(s,'frog',-4);pop(s,'insect',-6);}}]},
+ fire:{icon:'🔥',title:'Wildfire',desc:'Fire sweeps through part of the forest.',
+   opts:[{t:'Controlled burn line',d:'Limit spread, some regrowth boost.',fx:s=>{s.env.grass+=6;pop(s,'deer',-2);}},
+        {t:'Let it burn',d:'Big vegetation loss now, renewal later.',fx:s=>{s.env.grass-=18;s.env.bio-=4;s.regrow=true;}}]},
+ logging:{icon:'🪓',title:'Logging Pressure',desc:'Loggers want to clear mature trees.',
+   opts:[{t:'Protect old growth',d:'Health +6, biodiversity safe.',fx:s=>{s.env.health+=6;s.env.bio+=4;}},
+        {t:'Allow selective cut',d:'Score +30 but habitat −.',fx:s=>{s.score+=30;pop(s,'squirrel',-4);s.env.bio-=5;}}]},
+ beeboom:{icon:'🐝',title:'Pollinator Boom',desc:'Wildflowers attract huge numbers of bees.',
+   opts:[{t:'Plant more flowers',d:'Bees + and plants thrive.',fx:s=>{pop(s,'bee',8);s.env.grass+=10;s.env.bio+=5;}},
+        {t:'Keep it natural',d:'Small steady gain.',fx:s=>{pop(s,'bee',3);s.env.grass+=4;}}]},
+ bleaching:{icon:'🌡️',title:'Coral Bleaching',desc:'Warm water is bleaching the coral white.',
+   opts:[{t:'Shade & restore',d:'Coral protected (Health +6).',fx:s=>{s.env.health+=6;pop(s,'coral',2);}},
+        {t:'Nothing to do',d:'Coral drops sharply.',fx:s=>{pop(s,'coral',-12);s.env.bio-=8;s.env.health-=6;}}]},
+ overfish:{icon:'🎣',title:'Overfishing',desc:'Boats are taking too many fish.',
+   opts:[{t:'Set catch limits',d:'Fish protected, Score +20.',fx:s=>{s.score+=20;s.env.bio+=3;}},
+        {t:'No limits',d:'Fish crash, predators starve.',fx:s=>{pop(s,'fish',-12);pop(s,'shark',-2);pop(s,'penguin',-4);}}]},
+ plankton:{icon:'🦠',title:'Plankton Surge',desc:'Rich currents bring a plankton feast.',
+   opts:[{t:'Great news',d:'Base of the web grows.',fx:s=>{pop(s,'algae',8);pop(s,'coral',3);s.env.bio+=4;}}]},
+ bleachwarn:{icon:'🌡️',title:'Heat Warning',desc:'',opts:[]},
+ icemelt:{icon:'🧊',title:'Ice Melt',desc:'Sea ice is shrinking, stressing polar species.',
+   opts:[{t:'Cut local disturbance',d:'Health +5.',fx:s=>{s.env.health+=5;}},
+        {t:'Unavoidable',d:'Seals and penguins lose resting ice.',fx:s=>{pop(s,'seal',-3);pop(s,'penguin',-4);s.env.bio-=4;}}]},
+ krillcrash:{icon:'🦐',title:'Krill Shortage',desc:'The krill population is dropping fast.',
+   opts:[{t:'Protect feeding zones',d:'Krill recovers a little.',fx:s=>{pop(s,'krill',10);}},
+        {t:'Ignore',d:'Everything above krill starves.',fx:s=>{pop(s,'penguin',-4);pop(s,'fish',-6);pop(s,'seal',-2);}}]},
+ coldbloom:{icon:'🌊',title:'Cold-Water Bloom',desc:'A nutrient bloom boosts krill.',
+   opts:[{t:'Excellent',d:'Krill grows, web strengthens.',fx:s=>{pop(s,'krill',12);s.env.bio+=4;}}]},
+};
+
+/* ============================ GAME STATE ============================ */
+let S=null; // active game
+let diff='M';
+let selectedAction=null;
+const $=id=>document.getElementById(id);
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* module unlock persistence */
+const SAVE_KEY='ecosystem_keeper_progress';
+function loadProg(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){return{}}}
+function saveProg(p){try{localStorage.setItem(SAVE_KEY,JSON.stringify(p))}catch(e){}}
+
+/* ---- helpers acting on state ---- */
+function pop(s,key,delta){ if(s.pops[key]!=null){ s.pops[key]=Math.max(0,Math.round(s.pops[key]+delta)); } }
+function cullBiggest(s,frac){
+  let big=null,bv=-1;
+  for(const k in s.pops){ if(s.pops[k]>bv){bv=s.pops[k];big=k;} }
+  if(big) s.pops[big]=Math.round(s.pops[big]*(1-frac));
+}
+
+/* ============================ RENDER MENU ============================ */
+function renderMenu(){
+  const prog=loadProg();
+  const mods=$('mods');mods.innerHTML='';
+  MISSIONS.forEach((m,i)=>{
+    const unlocked = i===0 || (prog[MISSIONS[i-1].id]&&prog[MISSIONS[i-1].id].done);
+    const stars = prog[m.id]?prog[m.id].stars:0;
+    const el=document.createElement('button');
+    el.className='mod'+(unlocked?'':' locked');
+    el.innerHTML=`
+      <div class="em">${m.em}</div>
+      <div class="mn">${m.name}</div>
+      <div class="ms">${m.blurb}</div>
+      <div class="badge">${unlocked?(stars?('<span class="star">'+'★'.repeat(stars)+'</span>'):'Play'):'🔒 Locked'}</div>`;
+    if(unlocked) el.onclick=()=>startMission(m);
+    mods.appendChild(el);
+  });
+}
+document.querySelectorAll('.diff button').forEach(b=>{
+  b.onclick=()=>{diff=b.dataset.diff;document.querySelectorAll('.diff button').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(S)render();};
+});
+
+/* ============================ START / END MISSION ============================ */
+function startMission(m){
+  const pops={};for(const k in m.species)pops[k]=m.species[k].pop;
+  // shuffle event order for replay
+  const evq=[...m.events].sort(()=>Math.random()-0.5);
+  S={mission:m,turn:1,maxTurns:12,pops,env:{grass:70,water:70,bio:70,health:75},
+     score:0,log:[],evq,evTurns:pickEventTurns(),regrow:false};
+  $('menu').classList.add('hidden');$('game').classList.remove('hidden');
+  $('mName').textContent=m.name;$('biomeName').textContent=m.biome;$('mTurns').textContent=S.maxTurns;
+  $('sky').style.background=m.sky;$('ground').style.background=m.ground;$('weather').textContent=m.weather;
+  addLog('Mission started: '+m.name+'. Keep every species in balance for 12 seasons.','');
+  buildActions();render();
+}
+function pickEventTurns(){
+  // events on turns 3,6,9 (+ maybe 11)
+  const t=[3,6,9];if(Math.random()<0.6)t.push(11);return t;
+}
+
+$('backBtn').onclick=()=>{$('game').classList.add('hidden');$('menu').classList.remove('hidden');renderMenu();};
+
+/* ============================ ACTIONS ============================ */
+const ACTIONS=[
+  {id:'protect',t:'🛡️ Protect Habitat',d:'Boost biodiversity and health.',fx:s=>{s.env.bio+=8;s.env.health+=5;s.env.grass+=4;}},
+  {id:'water',t:'💧 Add Water',d:'Raise the water level for plants & animals.',fx:s=>{s.env.water+=16;s.env.grass+=4;}},
+  {id:'clean',t:'♻️ Remove Pollution',d:'Improve water quality and health.',fx:s=>{s.env.water+=8;s.env.health+=10;s.env.bio+=3;}},
+  {id:'plant',t:'🌱 Restore Plants',d:'Grow the base of the food web.',fx:s=>{s.env.grass+=18;s.env.bio+=3;}},
+  {id:'boost',t:'➕ Support a Species',d:'Pick one animal to help recover.',pick:true},
+  {id:'reduce',t:'➖ Manage a Species',d:'Reduce one overpopulated animal.',pick:true},
+];
+function buildActions(){
+  const wrap=$('actions');wrap.innerHTML='';
+  ACTIONS.forEach(a=>{
+    const b=document.createElement('button');b.className='act';b.dataset.id=a.id;
+    b.innerHTML=`<div class="t">${a.t}</div><div class="d">${a.d}</div>`;
+    b.onclick=()=>chooseAction(a,b);
+    wrap.appendChild(b);
+  });
+}
+function chooseAction(a,btn){
+  document.querySelectorAll('.act').forEach(x=>x.classList.remove('selected'));
+  if(a.pick){
+    // open picker
+    openSpeciesPicker(a);
+    return;
+  }
+  btn.classList.add('selected');
+  selectedAction={a,target:null};
+  $('endTurn').disabled=false;
+}
+function openSpeciesPicker(a){
+  const m=S.mission;
+  const wantUp=a.id==='boost';
+  const list=Object.keys(S.pops).map(k=>{
+    const meta=SP[k],st=m.species[k];
+    const ideal=st.ideal, val=S.pops[k];
+    const status = val<ideal[0]?'low':(val>ideal[1]?'high':'ok');
+    return {k,meta,val,status,ideal};
+  });
+  const html=`
+   <h2>${wantUp?'Support which species?':'Reduce which species?'}</h2>
+   <p>${wantUp?'Choose an animal that is <b>too low</b> to give it a boost (+4).':'Choose an animal that is <b>too high</b> to gently reduce it (−4).'}</p>
+   <div class="opts">
+     ${list.map(o=>`<button class="opt" data-k="${o.k}">
+        <div class="ot">${o.meta.ico} ${o.meta.nm} — ${o.val} <span class="small">(healthy ${o.ideal[0]}–${o.ideal[1]})</span></div>
+        <div class="od">${o.status==='low'?'⚠️ Below healthy range':o.status==='high'?'⚠️ Above healthy range':'✅ In balance'}</div>
+     </button>`).join('')}
+   </div>
+   <div style="margin-top:14px"><button class="btn ghost" id="cancelPick">Cancel</button></div>`;
+  showModal(html);
+  $('cancelPick').onclick=closeModal;
+  document.querySelectorAll('#modal .opt').forEach(o=>{
+    o.onclick=()=>{
+      const k=o.dataset.k;
+      selectedAction={a,target:k};
+      closeModal();
+      document.querySelectorAll('.act').forEach(x=>x.classList.remove('selected'));
+      document.querySelector('.act[data-id="'+a.id+'"]').classList.add('selected');
+      $('endTurn').disabled=false;
+      toast((a.id==='boost'?'Will support ':'Will manage ')+SP[k].nm);
+    };
+  });
+}
+
+/* ============================ ADVANCE TURN (simulation) ============================ */
+$('endTurn').onclick=()=>advance(false);
+$('skipTurn').onclick=()=>advance(true);
+
+function advance(skip){
+  const s=S;
+  // apply chosen action
+  if(!skip && selectedAction){
+    const {a,target}=selectedAction;
+    if(a.id==='boost'&&target){pop(s,target,+4);addLog('You supported '+SP[target].nm+' (+4).','good');}
+    else if(a.id==='reduce'&&target){pop(s,target,-4);addLog('You managed '+SP[target].nm+' (−4).','good');}
+    else if(a.fx){a.fx(s);addLog('Action: '+a.t.replace(/^[^ ]+ /,''),'good');}
+  } else if(skip){ addLog('You observed the ecosystem this season.',''); }
+
+  // event?
+  if(s.evTurns.includes(s.turn) && s.evq.length){
+    const evKey=s.evq.shift();
+    runEvent(evKey);
+    return; // event resolves then continues
+  }
+  simulate();
+}
+
+function simulate(){
+  const s=S,m=s.mission;
+  // clamp env
+  for(const k in s.env)s.env[k]=Math.max(0,Math.min(100,s.env[k]));
+
+  // FOOD WEB dynamics — for each species compute growth from food availability & predation
+  const before={...s.pops};
+  const foodScale = (s.env.grass+s.env.water)/140; // 0..~1.4 resource multiplier
+  for(const key in s.pops){
+    const st=m.species[key];
+    let val=s.pops[key];
+    if(val<=0) continue;
+    if(st.eats.length===0){
+      // producer: grows with water+grass env, self-limits near ideal
+      const cap=st.ideal[1]*1.25;
+      const growth = 0.18*val*(1-val/cap)*(0.5+foodScale*0.6);
+      val += growth;
+      // grazed down by consumers
+      let grazed=0;
+      for(const c in before){ if(m.species[c].eats.includes(key)) grazed+=before[c]*0.09; }
+      val-=grazed;
+    } else {
+      // consumer: food = sum of prey populations it eats
+      let food=0; st.eats.forEach(p=>food+=(before[p]||0));
+      const need=val*3.0; // needs ~3 food units per animal
+      const foodRatio=Math.min(1.4,food/Math.max(1,need));
+      const cap=st.ideal[1]*1.3;
+      let growth = 0.22*val*(1-val/cap)*(foodRatio-0.55); // starves if food<need
+      val+=growth;
+      // predation from things that eat this
+      let eaten=0;
+      for(const pr in before){ if(m.species[pr].eats.includes(key)) eaten+=before[pr]*0.11; }
+      val-=eaten;
+    }
+    s.pops[key]=Math.max(0,Math.round(val));
+  }
+
+  // extinction warnings & env feedback from balance
+  let outOfRange=0,extinct=0;
+  for(const key in s.pops){
+    const st=m.species[key];
+    if(s.pops[key]<=0){extinct++;}
+    else if(s.pops[key]<st.ideal[0]||s.pops[key]>st.ideal[1]) outOfRange++;
+  }
+  // biodiversity reflects how many species are in range
+  const total=Object.keys(s.pops).length;
+  const inRange=total-outOfRange-extinct;
+  s.env.bio = Math.round(s.env.bio*0.6 + (inRange/total*100)*0.4);
+  // health drifts toward avg of env + penalized by extinction
+  s.env.health = Math.round(s.env.health*0.7 + ((s.env.grass+s.env.water+s.env.bio)/3)*0.3 - extinct*6);
+  // natural env drift
+  s.env.grass=clamp(s.env.grass-2);
+  s.env.water=clamp(s.env.water-3);
+  if(s.regrow){s.env.grass=clamp(s.env.grass+10);s.regrow=false;}
+
+  // scoring this turn
+  const turnScore = Math.round((s.env.health+s.env.bio)/4) - outOfRange*3 - extinct*15;
+  s.score=Math.max(0,s.score+turnScore);
+
+  // narrate notable shifts
+  narrate(before);
+
+  // advance turn
+  s.turn++;
+  selectedAction=null;
+  document.querySelectorAll('.act').forEach(x=>x.classList.remove('selected'));
+  $('endTurn').disabled=true;
+
+  if(extinct>0){
+    // check full collapse
+    if(s.env.health<=0){ endGame(false); return; }
+  }
+  if(s.turn>s.maxTurns){ endGame(true); return; }
+  render();
+}
+function clamp(v){return Math.max(0,Math.min(100,v));}
+
+function narrate(before){
+  const s=S,m=s.mission;
+  for(const k in s.pops){
+    const d=s.pops[k]-before[k];
+    const st=m.species[k];
+    if(s.pops[k]<=0 && before[k]>0){addLog('💀 '+SP[k].nm+' went extinct! This breaks the food web.','bad');continue;}
+    if(s.pops[k]<st.ideal[0] && before[k]>=st.ideal[0]){addLog('⚠️ '+SP[k].nm+' dropped below a healthy level.','bad');}
+    if(s.pops[k]>st.ideal[1] && before[k]<=st.ideal[1]){addLog('⚠️ '+SP[k].nm+' are overpopulating — watch their food supply.','bad');}
+  }
+  // teaching line based on state
+  $('fact').innerHTML=teachFact();
+}
+function teachFact(){
+  const s=S,m=s.mission;
+  // find a producer that's low and a herbivore high => classic overgrazing
+  const facts=[];
+  for(const k in s.pops){
+    const st=m.species[k];
+    if(st.eats.length===0 && s.pops[k]<st.ideal[0]){
+      facts.push('<b>Overgrazing:</b> '+SP[k].nm+' are low. If producers vanish, every animal above them starves. This is the base of the food web.');
+    }
+    if(st.eats.length && s.pops[k]<=0){
+      st.eats.forEach(p=>{ if(s.pops[p]>m.species[p].ideal[1]) facts.push('<b>Lost predator:</b> without '+SP[k].nm+', '+SP[p].nm+' boom unchecked — a population explosion.'); });
+    }
+  }
+  if(!facts.length) facts.push('Healthy ecosystems have <b>balanced numbers</b> at every level: producers feed herbivores, which feed predators. Scavengers recycle nutrients.');
+  return facts[Math.floor(Math.random()*Math.min(facts.length,3))];
+}
+
+/* ============================ EVENTS ============================ */
+function runEvent(key){
+  const ev=EVENTS[key];
+  if(!ev||!ev.opts.length){simulate();return;}
+  addLog('📣 Event: '+ev.title,'evt');
+  const html=`
+   <div class="event-card">
+     <h3>${ev.icon} ${ev.title}</h3>
+     <p>${ev.desc}</p>
+   </div>
+   <div class="opts">
+     ${ev.opts.map((o,i)=>`<button class="opt" data-i="${i}"><div class="ot">${o.t}</div><div class="od">${o.d}</div></button>`).join('')}
+   </div>`;
+  showModal(html);
+  document.querySelectorAll('#modal .opt').forEach(o=>{
+    o.onclick=()=>{
+      const i=+o.dataset.i;
+      ev.opts[i].fx(S);
+      addLog('→ You chose: '+ev.opts[i].t,'');
+      closeModal();
+      simulate();
+    };
+  });
+}
+
+/* ============================ RENDER ============================ */
+function render(){
+  const s=S,m=s.mission;
+  $('mTurn').textContent=s.turn;
+  $('mScore').textContent=s.score;
+  $('turnProg').style.width=(s.turn/s.maxTurns*100)+'%';
+  // meters
+  setMeter('Grass',s.env.grass);setMeter('Water',s.env.water);setMeter('Bio',s.env.bio);setMeter('Health',s.env.health);
+  // scene layer creatures scale with populations
+  renderScene();
+  // species list
+  const sp=$('species');sp.innerHTML='';
+  Object.keys(s.pops).forEach(k=>{
+    const st=m.species[k],meta=SP[k],val=s.pops[k];
+    const low=val<st.ideal[0],high=val>st.ideal[1],dead=val<=0;
+    const el=document.createElement('div');
+    el.className='sp'+((low||high)&&!dead?' warn':'')+(dead?' dead':'');
+    const trend = dead?'💀':(low?'🔻':(high?'🔺':'✅'));
+    const foodTxt = st.eats.length?('eats '+st.eats.map(x=>SP[x].nm).join(', ')):'plant (base food)';
+    const disp = diff==='E' ? `${val} <span class="small">/${st.ideal[0]}–${st.ideal[1]}</span>` : dots(val,st.ideal);
+    el.innerHTML=`
+      <div class="ico">${meta.ico}</div>
+      <div class="info"><div class="nm">${meta.nm}</div><div class="role">${st.role} · ${foodTxt}</div></div>
+      <div class="pop">${disp}</div><div class="trend">${trend}</div>`;
+    sp.appendChild(el);
+  });
+  // in Explorer mode simplify action descriptions already fine
+}
+function dots(val,ideal){
+  const mid=(ideal[0]+ideal[1])/2;
+  const n=Math.max(1,Math.min(5,Math.round(val/mid*3)));
+  const face = val<ideal[0]?'😟':val>ideal[1]?'😵':'😊';
+  return face+' '+'●'.repeat(n)+'<span style="opacity:.25">'+'●'.repeat(5-n)+'</span>';
+}
+function setMeter(name,val){
+  $('b'+name).style.width=val+'%';
+  const lbl = diff==='E'? val : (val>66?'High':val>33?'OK':'Low');
+  $('v'+name).textContent=lbl;
+}
+function renderScene(){
+  const s=S,m=s.mission;
+  const layer=$('layer');layer.innerHTML='';
+  // pick up to 6 animal species to show, count scaled
+  const keys=Object.keys(s.pops).filter(k=>m.species[k].eats.length||m.species[k].scav);
+  const show=keys.slice(0,5);
+  show.forEach(k=>{
+    const val=s.pops[k];const n=val<=0?0:Math.max(1,Math.min(4,Math.round(val/12)));
+    const span=document.createElement('span');
+    span.className='crit pop';span.style.animationDelay=(Math.random()*2)+'s';
+    span.textContent=val<=0?'':(SP[k].ico.repeat(n));
+    span.style.fontSize=(val<=0?0:20+Math.min(14,n*3))+'px';
+    layer.appendChild(span);
+  });
+  // weather reflects water/grass
+  $('weather').textContent = s.env.water<30?'🏜️':s.env.water>75?'🌧️':m.weather;
+}
+
+/* ============================ LOG + MODAL ============================ */
+function addLog(msg,cls){
+  S.log.unshift({msg,cls});
+  const box=$('log');box.innerHTML='';
+  S.log.slice(0,30).forEach(l=>{const d=document.createElement('div');d.className='logi '+(l.cls||'');d.textContent=l.msg;box.appendChild(d);});
+}
+function showModal(html){$('modal').innerHTML=html;$('overlay').classList.remove('hidden');}
+function closeModal(){$('overlay').classList.add('hidden');}
+
+/* ============================ END GAME ============================ */
+function endGame(survived){
+  const s=S,m=s.mission;
+  const alive=Object.values(s.pops).filter(v=>v>0).length;
+  const total=Object.keys(s.pops).length;
+  const extinctions=total-alive;
+  let inRange=0;for(const k in s.pops){const st=m.species[k];if(s.pops[k]>=st.ideal[0]&&s.pops[k]<=st.ideal[1])inRange++;}
+  // final bonus
+  let bonus=inRange*20 + (extinctions===0?100:0) + Math.round(s.env.health);
+  s.score+=bonus;
+  // stars
+  let stars=1;
+  if(extinctions===0 && s.env.health>=55) stars=2;
+  if(extinctions===0 && s.env.health>=70 && inRange>=total-1) stars=3;
+  if(!survived) stars=0;
+  // save
+  const prog=loadProg();
+  const prev=prog[m.id]||{stars:0,done:false};
+  prog[m.id]={stars:Math.max(prev.stars,stars),done:true,best:Math.max(prev.best||0,s.score)};
+  saveProg(prog);
+
+  const grade = !survived?'Ecosystem Collapsed':stars===3?'Master Keeper 🏆':stars===2?'Great Keeper 🌟':'Keeper';
+  const lesson = extinctions>0
+    ? `You lost ${extinctions} species. In real ecosystems, losing one species removes food or control for others — a chain reaction called a <b>trophic cascade</b>.`
+    : `Every species survived! You kept producers, herbivores, and predators in balance — that stability is what real conservation aims for.`;
+  const html=`
+   <h2 class="center">${grade}</h2>
+   <p class="center">${m.name}</p>
+   <div class="center" style="font-size:34px;margin:8px 0">${'★'.repeat(stars)}<span style="opacity:.2">${'★'.repeat(3-stars)}</span></div>
+   <div class="kpis">
+     <div class="kpi"><div class="v">${s.score}</div><div class="l">Final Score</div></div>
+     <div class="kpi"><div class="v">${alive}/${total}</div><div class="l">Species Alive</div></div>
+     <div class="kpi"><div class="v">${s.env.health}</div><div class="l">Health</div></div>
+     <div class="kpi"><div class="v">${inRange}/${total}</div><div class="l">In Balance</div></div>
+   </div>
+   <div class="factline">🎓 <b>What you learned:</b> ${lesson}</div>
+   <div style="display:flex;gap:10px;margin-top:16px;justify-content:center;flex-wrap:wrap">
+     <button class="btn" id="againBtn">Play Again</button>
+     <button class="btn ghost" id="menuBtn">Choose Mission</button>
+   </div>`;
+  showModal(html);
+  $('againBtn').onclick=()=>{closeModal();startMission(m);};
+  $('menuBtn').onclick=()=>{closeModal();$('game').classList.add('hidden');$('menu').classList.remove('hidden');renderMenu();};
+}
+
+/* ============================ BOOT ============================ */
+renderMenu();
+</script>

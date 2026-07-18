@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Craft Fair Flip</title>
+<style>
+  :root{
+    --bg:#fff7ef; --panel:#ffffff; --ink:#3a2a22; --soft:#8a7a70;
+    --accent:#e8622c; --accent2:#f7a23b; --good:#2e9e6b; --bad:#d24d4d;
+    --line:#f0e2d6; --shadow:0 6px 18px rgba(120,80,50,.14);
+  }
+  *{box-sizing:border-box;font-family:"Comic Sans MS","Segoe UI",system-ui,sans-serif}
+  body{margin:0;background:linear-gradient(160deg,#fff7ef,#ffe9d6);color:var(--ink);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
+  h1{margin:6px 0 2px;font-size:30px;color:var(--accent);text-shadow:1px 2px 0 #fff}
+  .sub{color:var(--soft);margin:0 0 12px;font-size:14px}
+  .wrap{width:100%;max-width:860px}
+  .hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+  .stat{background:var(--panel);border-radius:14px;padding:8px 14px;box-shadow:var(--shadow);
+    text-align:center;min-width:96px}
+  .stat b{display:block;font-size:22px}
+  .stat span{font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.5px}
+  .card{background:var(--panel);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+  .card h2{margin:0 0 4px;font-size:20px;color:var(--accent)}
+  .card .hint{color:var(--soft);font-size:13px;margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .item{border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;transition:.15s}
+  .item.locked{opacity:.5}
+  .item .emoji{font-size:38px}
+  .item .name{font-weight:bold;margin:4px 0}
+  .item .meta{font-size:12px;color:var(--soft);min-height:32px}
+  button{cursor:pointer;border:none;border-radius:12px;padding:9px 14px;font-weight:bold;
+    font-size:14px;background:var(--accent);color:#fff;box-shadow:0 3px 0 #c94e1e;transition:.1s}
+  button:active{transform:translateY(2px);box-shadow:0 1px 0 #c94e1e}
+  button:disabled{background:#d9cabe;box-shadow:0 3px 0 #c2b3a6;cursor:not-allowed}
+  button.ghost{background:#fff;color:var(--accent);border:2px solid var(--accent);box-shadow:0 3px 0 #f2d9c9}
+  button.big{font-size:17px;padding:12px 22px}
+  .row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .pill{background:var(--line);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:bold}
+  .qty{display:inline-flex;align-items:center;gap:6px;margin-top:6px}
+  .qty button{padding:4px 10px;background:#fff;color:var(--accent);border:2px solid var(--line);box-shadow:none;border-radius:8px}
+  .marginbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
+  .marginbar>div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--good))}
+  /* haggle */
+  #haggle{position:fixed;inset:0;background:rgba(58,42,34,.55);display:none;
+    align-items:center;justify-content:center;padding:16px;z-index:20}
+  #haggle .box{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:var(--shadow)}
+  #haggle .face{font-size:60px}
+  #haggle .speech{background:var(--bg);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:15px;min-height:44px}
+  .meter{margin:10px 0}
+  .meter input{width:100%}
+  .big-price{font-size:26px;color:var(--accent);font-weight:bold}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);
+    color:#fff;padding:10px 18px;border-radius:24px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:30}
+  .toast.show{opacity:1}
+  .tabbtns{display:flex;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+  .tabbtns button{background:#fff;color:var(--soft);box-shadow:none;border:2px solid var(--line)}
+  .tabbtns button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  footer{color:var(--soft);font-size:12px;margin:6px 0 20px;text-align:center;max-width:560px}
+  .learn{background:#fff3e8;border-radius:12px;padding:10px 14px;font-size:13px;color:#8a5a3a;margin-top:8px}
+
+  /* ============ FAIR FM (music dock) ============ */
+  .music-dock{position:fixed;top:16px;left:0;z-index:80;display:flex;align-items:flex-start;
+    transition:transform .3s ease;transform:translateX(-158px);}
+  .music-dock.open{transform:translateX(0);}
+  .music-panel{width:158px;background:#e8622c;border:3px solid #c94e1e;border-left:none;border-radius:0 16px 16px 0;
+    padding:10px 8px;display:flex;flex-direction:column;gap:6px;}
+  .music-panel .mp-title{color:#fff;font-weight:bold;font-size:13px;text-align:center;}
+  .mtrack{font-family:inherit;font-size:12px;font-weight:bold;color:#fff2e8;background:#c94e1e;border:2px solid #c94e1e;
+    border-radius:10px;padding:6px 6px;cursor:pointer;text-align:left;}
+  .mtrack.on{background:#f7a23b;color:#3a2a22;border-color:#fff;box-shadow:0 0 10px rgba(247,162,59,.7);}
+  .music-tab{width:38px;background:#e8622c;border:3px solid #c94e1e;border-left:none;border-radius:0 12px 12px 0;
+    color:#fff;font-size:18px;padding:8px 5px;cursor:pointer;font-family:inherit;}
+  .music-tab.playing{animation:mpulse 1s ease-in-out infinite;color:#fff;}
+  @keyframes mpulse{0%,100%{box-shadow:0 0 4px rgba(247,162,59,.4);}50%{box-shadow:0 0 14px rgba(247,162,59,.9);}}
+</style>
+</head>
+<body>
+  <!-- ============ FAIR FM ============ -->
+  <div class="music-dock" id="music-dock">
+    <div class="music-panel">
+      <div class="mp-title">🎧 FAIR FM</div>
+      <button class="mtrack" data-track="waltz">🎪 Fairground Waltz<br><small>carousel accordion</small></button>
+      <button class="mtrack" data-track="glitter">✨ Glitter Pop<br><small>sparkly craft-table bop</small></button>
+      <button class="mtrack" data-track="folk">🪕 Farmers Market Folk<br><small>banjo booth tune</small></button>
+      <button class="mtrack" data-track="off">🔇 Off</button>
+    </div>
+    <button class="music-tab" id="music-tab">🎵</button>
+  </div>
+  <div class="wrap">
+    <h1>🎨 Craft Fair Flip</h1>
+    <p class="sub">Buy supplies cheap → make cool stuff → haggle it for more. Grow your craft empire!</p>
+
+    <div class="hud">
+      <div class="stat"><b id="hCash">$20</b><span>Cash</span></div>
+      <div class="stat"><b id="hDay">1</b><span>Fair Day</span></div>
+      <div class="stat"><b id="hStock">0</b><span>In Basket</span></div>
+      <div class="stat"><b id="hSold">0</b><span>Sold</span></div>
+    </div>
+
+    <div class="tabbtns">
+      <button data-tab="buy" class="on">1. Buy Supplies</button>
+      <button data-tab="make">2. Make Products</button>
+      <button data-tab="sell">3. Sell at Fair</button>
+    </div>
+
+    <!-- BUY -->
+    <div class="card tab" id="tab-buy">
+      <h2>🛒 Wholesale Supplies</h2>
+      <p class="hint">Supplies come in packs. The more you buy per pack, the cheaper each piece — that's your <b>cost per item</b>.</p>
+      <div class="grid" id="buyGrid"></div>
+    </div>
+
+    <!-- MAKE -->
+    <div class="card tab" id="tab-make" style="display:none">
+      <h2>✂️ Craft Table</h2>
+      <p class="hint">Turn supplies into products. Fancier products need more supplies but sell for way more.</p>
+      <div class="grid" id="makeGrid"></div>
+    </div>
+
+    <!-- SELL -->
+    <div class="card tab" id="tab-sell" style="display:none">
+      <h2>🏷️ Your Booth</h2>
+      <p class="hint">Set a price, then customers walk up and haggle. Counter smart — too high and they walk away!</p>
+      <div class="grid" id="sellGrid"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="big" id="endDay">🌙 End Fair Day → Restock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HAGGLE MODAL -->
+  <div id="haggle">
+    <div class="box">
+      <div class="face" id="hgFace">🙂</div>
+      <div class="speech" id="hgSpeech">…</div>
+      <div class="big-price" id="hgProduct">Beaded Bracelet</div>
+      <div style="font-size:13px;color:var(--soft)">Your asking price: <b id="hgAsk">$5</b> · Cost to make: <span id="hgCost">$2</span></div>
+      <div class="meter">
+        <div style="font-size:13px">Counter-offer: <b id="hgVal" class="big-price">$5</b></div>
+        <input type="range" id="hgRange" min="0" max="100" value="50">
+      </div>
+      <div class="row">
+        <button id="hgOffer">Offer this price</button>
+        <button class="ghost" id="hgTake">Just take their offer (<span id="hgTheir">$4</span>)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <footer>💡 <b>Profit = Sell price − Cost to make.</b> Watch your margin bar go green as you learn to buy low and sell high!</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+(Math.round(n*100)/100).toString().replace(/\.00$/,'');
+
+// ================= FAIR FM: 3 GENERATED TRACKS =================
+let AC=null, currentTrack='off', musicTimer=null, musicStep=0, masterGain=null, noiseBuf=null, vinylSrc=null;
+function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); return AC; }
+function makeNoiseBuf(ctx){ const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); const d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*.25; return b; }
+function mtof(m){ return 440*Math.pow(2,(m-69)/12); }
+function drum(ctx,t,kind){
+  if(kind==='kick'){ const o=ctx.createOscillator(), g=ctx.createGain();
+    o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(38,t+.14);
+    g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.001,t+.22);
+    o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+.25);
+  } else if(kind==='snare'){ const n=ctx.createBufferSource(); n.buffer=noiseBuf;
+    const g=ctx.createGain(); g.gain.setValueAtTime(.45,t); g.gain.exponentialRampToValueAtTime(.001,t+.16);
+    const f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1800;
+    n.connect(f); f.connect(g); g.connect(masterGain); n.start(t); n.stop(t+.18);
+  } else if(kind==='hat'||kind==='hatq'){ const n=ctx.createBufferSource(); n.buffer=noiseBuf;
+    const g=ctx.createGain(); g.gain.setValueAtTime(kind==='hat'?.10:.05,t); g.gain.exponentialRampToValueAtTime(.001,t+.05);
+    const f=ctx.createBiquadFilter(); f.type='highpass'; f.frequency.value=7000;
+    n.connect(f); f.connect(g); g.connect(masterGain); n.start(t); n.stop(t+.06);
+  } else if(kind==='tri'){ [1200,900].forEach(fr=>{
+      const o=ctx.createOscillator(); o.type='triangle'; o.frequency.value=fr;
+      const g=ctx.createGain(); g.gain.setValueAtTime(.06,t); g.gain.exponentialRampToValueAtTime(.001,t+.35);
+      o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+.4); }); }
+}
+function tone(ctx,t,midi,dur,type,vol,detune){
+  const o=ctx.createOscillator(); o.type=type; o.frequency.value=mtof(midi);
+  if(detune) o.detune.value=detune;
+  const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02);
+  g.gain.setTargetAtTime(.0001,t+dur*.7,.06);
+  o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+dur+.3);
+}
+/* --- Fairground Waltz: carousel accordion, 3/4 feel --- */
+const WALTZ_MEL=[67,0,0, 71,0,0, 69,0,0, 65,0,0, 67,0,0, 64,0,0];
+function tickWaltz(ctx,stepDur){
+  const t=ctx.currentTime, s=musicStep%18;
+  if(s%6===0) drum(ctx,t,'kick');
+  if(s%6===3) drum(ctx,t,'tri');
+  if(s%2===0) tone(ctx,t,52+(s%6),stepDur*1.4,'sawtooth',.09);
+  const mel=WALTZ_MEL[s];
+  if(mel) tone(ctx,t,mel,stepDur*2.4,'triangle',.11);
+}
+/* --- Glitter Pop: sparkly craft-table bop --- */
+const GLITTER_CHORDS=[[60,64,67],[57,60,64],[65,69,72],[62,65,69]];
+const GLITTER_MEL=[72,0,74,76, 0,76,74,72, 77,0,76,0, 74,72,77,0];
+function tickGlitter(ctx,stepDur){
+  const t=ctx.currentTime, s=musicStep%16;
+  if(s%4===0) drum(ctx,t,'kick');
+  if(s===4||s===12) drum(ctx,t,'snare');
+  if(s%2===1) drum(ctx,t,'hatq');
+  const chord=GLITTER_CHORDS[Math.floor((musicStep%64)/16)];
+  if(s%4===0) chord.forEach(m=>tone(ctx,t,m,stepDur*3,'triangle',.06));
+  const mel=GLITTER_MEL[s];
+  if(mel) tone(ctx,t,mel,stepDur*1.5,'sine',.12);
+  if(s===14) tone(ctx,t,88+Math.floor(Math.random()*5),.3,'sine',.05);
+}
+/* --- Farmers Market Folk: banjo booth tune --- */
+const FOLK_ROLL=[57,60,64,60, 57,60,64,67, 55,59,62,59, 55,59,62,67];
+function tickFolk(ctx,stepDur){
+  const t=ctx.currentTime, s=musicStep%16;
+  if(s%4===0) drum(ctx,t,'kick');
+  if(s===4||s===12) drum(ctx,t,'snare');
+  drum(ctx,t, s%2?'hatq':'hat');
+  const roll=FOLK_ROLL[s];
+  tone(ctx,t,roll,stepDur*.8,'square',.07);
+  if(s%8===0) tone(ctx,t,roll-24,stepDur*1.8,'sawtooth',.11);
+}
+const TRACKS={
+  waltz:{bpm:132, tick:tickWaltz, vinyl:.012, lp:4600},
+  glitter:{bpm:124, tick:tickGlitter, vinyl:.006, lp:6500},
+  folk:{bpm:108, tick:tickFolk, vinyl:.014, lp:5000},
+};
+function stopMusic(){
+  if(musicTimer){ clearInterval(musicTimer); musicTimer=null; }
+  if(vinylSrc){ try{vinylSrc.stop();}catch(e){} vinylSrc=null; }
+  if(masterGain){ try{masterGain.disconnect();}catch(e){} masterGain=null; }
+  currentTrack='off'; updateMusicUI();
+}
+function playTrack(name){
+  stopMusic();
+  if(name==='off') return;
+  const T=TRACKS[name]; if(!T) return;
+  const ctx=ac(); if(ctx.state==='suspended') ctx.resume();
+  masterGain=ctx.createGain(); masterGain.gain.value=.5;
+  const lofi=ctx.createBiquadFilter(); lofi.type='lowpass'; lofi.frequency.value=T.lp;
+  masterGain.connect(lofi); lofi.connect(ctx.destination);
+  if(!noiseBuf) noiseBuf=makeNoiseBuf(ctx);
+  vinylSrc=ctx.createBufferSource(); vinylSrc.buffer=noiseBuf; vinylSrc.loop=true;
+  const vg=ctx.createGain(); vg.gain.value=T.vinyl;
+  const vf=ctx.createBiquadFilter(); vf.type='highpass'; vf.frequency.value=3000;
+  vinylSrc.connect(vf); vf.connect(vg); vg.connect(masterGain); vinylSrc.start();
+  musicStep=0;
+  const stepMs=60000/T.bpm/2;
+  musicTimer=setInterval(()=>{ try{ T.tick(ctx,stepMs/1000); musicStep++; }catch(e){} }, stepMs);
+  currentTrack=name; updateMusicUI();
+}
+function updateMusicUI(){
+  document.querySelectorAll('.mtrack').forEach(b=>{
+    b.classList.toggle('on', b.dataset.track===currentTrack || (currentTrack==='off'&&b.dataset.track==='off'));
+  });
+  $('music-tab').classList.toggle('playing', currentTrack!=='off');
+}
+$('music-tab').onclick=()=>$('music-dock').classList.toggle('open');
+document.querySelectorAll('.mtrack').forEach(b=>{ b.onclick=()=>playTrack(b.dataset.track); });
+
+// ---------- DATA ----------
+const supplies={
+  beads:{emoji:'🔴',name:'Beads',packs:[{n:10,price:3},{n:30,price:6},{n:100,price:15}]},
+  string:{emoji:'🧵',name:'String',packs:[{n:10,price:2},{n:30,price:4},{n:100,price:10}]},
+  rocks:{emoji:'🪨',name:'Plain Rocks',packs:[{n:10,price:2},{n:30,price:3},{n:100,price:8}]},
+  paint:{emoji:'🎨',name:'Paint',packs:[{n:10,price:4},{n:30,price:9},{n:100,price:24}]},
+  paper:{emoji:'📄',name:'Card Paper',packs:[{n:10,price:2},{n:30,price:5},{n:100,price:12}]},
+  glitter:{emoji:'✨',name:'Glitter',packs:[{n:10,price:6},{n:30,price:15},{n:100,price:40}]},
+};
+const products=[
+  {id:'bracelet',emoji:'📿',name:'Beaded Bracelet',needs:{beads:5,string:1},base:6,unlock:0},
+  {id:'card',emoji:'💌',name:'Greeting Card',needs:{paper:2,paint:1},base:5,unlock:0},
+  {id:'rockpet',emoji:'🐞',name:'Painted Rock Pet',needs:{rocks:1,paint:1},base:7,unlock:0},
+  {id:'necklace',emoji:'💎',name:'Fancy Necklace',needs:{beads:12,string:2,glitter:2},base:20,unlock:60},
+  {id:'artcard',emoji:'🖼️',name:'Glitter Art Card',needs:{paper:3,paint:2,glitter:3},base:16,unlock:60},
+  {id:'garden',emoji:'🌸',name:'Rock Garden Set',needs:{rocks:5,paint:3,glitter:2},base:28,unlock:120},
+];
+
+// ---------- STATE ----------
+let S={cash:20,day:1,sold:0,inv:{},made:{},price:{}};
+products.forEach(p=>{S.made[p.id]=0;S.price[p.id]=Math.round(p.base*1.8)});
+
+// ---------- HELPERS ----------
+function invCount(k){return S.inv[k]||0}
+function totalMade(){return products.reduce((a,p)=>a+S.made[p.id],0)}
+function costToMake(p){ // cheapest cost per item based on best pack rate
+  let c=0;
+  for(const k in p.needs){
+    const best=Math.min(...supplies[k].packs.map(pk=>pk.price/pk.n));
+    c+=best*p.needs[k];
+  }
+  return c;
+}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
+
+// ---------- RENDER ----------
+function renderHUD(){
+  $('hCash').textContent=money(S.cash);
+  $('hDay').textContent=S.day;
+  $('hStock').textContent=totalMade();
+  $('hSold').textContent=S.sold;
+}
+function renderBuy(){
+  const g=$('buyGrid');g.innerHTML='';
+  for(const k in supplies){
+    const s=supplies[k];
+    const el=document.createElement('div');el.className='item';
+    let packHtml=s.packs.map((pk,i)=>{
+      const per=(pk.price/pk.n);
+      return `<div class="qty"><span class="pill">${pk.n} for ${money(pk.price)}</span>
+        <button ${S.cash<pk.price?'disabled':''} data-buy="${k}" data-i="${i}">Buy</button></div>
+        <div style="font-size:11px;color:var(--soft)">${money(per)} each</div>`;
+    }).join('');
+    el.innerHTML=`<div class="emoji">${s.emoji}</div><div class="name">${s.name}</div>
+      <div class="meta">Have: <b>${invCount(k)}</b></div>${packHtml}`;
+    g.appendChild(el);
+  }
+  g.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.buy, pk=supplies[k].packs[+b.dataset.i];
+    if(S.cash<pk.price)return;
+    S.cash-=pk.price; S.inv[k]=invCount(k)+pk.n;
+    toast(`Bought ${pk.n} ${supplies[k].name} for ${money(pk.price)}`);
+    renderAll();
+  });
+}
+function renderMake(){
+  const g=$('makeGrid');g.innerHTML='';
+  products.forEach(p=>{
+    const locked=S.sold*0+ (p.unlock>0 && lifetimeProfit<p.unlock);
+    const canMake=Object.keys(p.needs).every(k=>invCount(k)>=p.needs[k]) && !locked;
+    const needStr=Object.entries(p.needs).map(([k,v])=>`${supplies[k].emoji}${v}`).join(' ');
+    const el=document.createElement('div');el.className='item'+(locked?' locked':'');
+    el.innerHTML=`<div class="emoji">${p.emoji}</div><div class="name">${p.name}</div>
+      <div class="meta">Needs: ${needStr}<br>Cost: <b>${money(costToMake(p))}</b> · Made: ${S.made[p.id]}</div>
+      ${locked?`<div class="pill">🔒 Earn ${money(p.unlock)} profit</div>`:
+      `<button data-make="${p.id}" ${canMake?'':'disabled'}>Make one</button>`}`;
+    g.appendChild(el);
+  });
+  g.querySelectorAll('[data-make]').forEach(b=>b.onclick=()=>{
+    const p=products.find(x=>x.id===b.dataset.make);
+    for(const k in p.needs)S.inv[k]-=p.needs[k];
+    S.made[p.id]++; toast(`Made a ${p.name}! ✨`); renderAll();
+  });
+}
+function renderSell(){
+  const g=$('sellGrid');g.innerHTML='';
+  products.forEach(p=>{
+    if(S.made[p.id]<=0 && S.price[p.id]===undefined)return;
+    if(S.made[p.id]<=0)return;
+    const cost=costToMake(p), price=S.price[p.id];
+    const margin=Math.max(0,Math.min(1,(price-cost)/price));
+    const el=document.createElement('div');el.className='item';
+    el.innerHTML=`<div class="emoji">${p.emoji}</div><div class="name">${p.name}</div>
+      <div class="meta">In booth: <b>${S.made[p.id]}</b> · Cost ${money(cost)}</div>
+      <div style="font-size:13px">Price: <b class="big-price" style="font-size:18px">${money(price)}</b></div>
+      <div class="qty">
+        <button data-price="${p.id}" data-d="-1">−</button>
+        <span class="pill">margin ${Math.round(margin*100)}%</span>
+        <button data-price="${p.id}" data-d="1">+</button>
+      </div>
+      <div class="marginbar"><div style="width:${margin*100}%"></div></div>
+      <button style="margin-top:8px" data-fair="${p.id}">🙋 Next customer</button>`;
+    g.appendChild(el);
+  });
+  if(!g.children.length)g.innerHTML='<p class="hint">Nothing made yet — go to the Make tab first!</p>';
+  g.querySelectorAll('[data-price]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.price; S.price[id]=Math.max(1,S.price[id]+ (+b.dataset.d));renderSell();
+  });
+  g.querySelectorAll('[data-fair]').forEach(b=>b.onclick=()=>startHaggle(b.dataset.fair));
+}
+function renderAll(){renderHUD();renderBuy();renderMake();renderSell();}
+
+// track lifetime profit for unlocks
+let lifetimeProfit=0;
+
+// ---------- HAGGLE MINI-GAME ----------
+let hg=null;
+const faces=['🙂','😀','🤨','😐','😏','🧐','👵','🧒','🤠'];
+function startHaggle(id){
+  const p=products.find(x=>x.id===id);
+  const cost=costToMake(p), ask=S.price[id];
+  // customer has a hidden max they'll pay: relates to ask & a fairness feeling
+  const generosity=0.7+Math.random()*0.6; // 0.7..1.3
+  const willPay=Math.max(cost*1.1, ask*generosity);
+  const firstOffer=Math.max(cost*0.9, willPay*(0.55+Math.random()*0.2));
+  hg={p,cost,ask,willPay,firstOffer,round:0,face:faces[Math.floor(Math.random()*faces.length)]};
+  $('hgFace').textContent=hg.face;
+  $('hgProduct').textContent=p.emoji+' '+p.name;
+  $('hgAsk').textContent=money(ask);
+  $('hgCost').textContent=money(cost);
+  $('hgTheir').textContent=money(firstOffer);
+  $('hgSpeech').textContent=pick([
+    `Ooh, I like this! But ${money(ask)} is a bit much… how about ${money(firstOffer)}?`,
+    `Cute! I'll give you ${money(firstOffer)} for it.`,
+    `Hmm, would you take ${money(firstOffer)}?`,
+  ]);
+  const r=$('hgRange');
+  r.min=Math.floor(cost); r.max=Math.ceil(ask*1.2); r.value=Math.round(ask);
+  updateRange();
+  $('haggle').style.display='flex';
+}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function updateRange(){const v=+$('hgRange').value;$('hgVal').textContent=money(v);}
+$('hgRange').oninput=updateRange;
+$('hgTake').onclick=()=>closeSale(hg.firstOffer,true);
+$('hgOffer').onclick=()=>{
+  const counter=+$('hgRange').value;
+  hg.round++;
+  if(counter<=hg.firstOffer){ // you went at or below their offer, instant yes
+    closeSale(counter,false,'Deal! You got it. 🤝');return;
+  }
+  if(counter<=hg.willPay){
+    $('hgFace').textContent='😄';
+    setTimeout(()=>closeSale(counter,false,'Sold! Thanks so much! 🤝'),350);
+    $('hgSpeech').textContent='Okay, deal!';
+    return;
+  }
+  // too high
+  if(hg.round>=2){ // they walk
+    $('hgFace').textContent='😤';
+    $('hgSpeech').textContent='That\'s too pricey for me. No thanks!';
+    setTimeout(()=>{ $('haggle').style.display='none'; toast('Customer walked away 😕'); },900);
+    return;
+  }
+  // meet in middle counter
+  hg.firstOffer=Math.round((hg.willPay+hg.firstOffer)/2*100)/100;
+  $('hgFace').textContent='😬';
+  $('hgSpeech').textContent=`Ooh that's steep. My best is ${money(hg.firstOffer)}.`;
+  $('hgTheir').textContent=money(hg.firstOffer);
+};
+function closeSale(amount,tookTheirs,msg){
+  amount=Math.round(amount*100)/100;
+  S.made[hg.p.id]--; S.cash+=amount; S.sold++;
+  const profit=amount-hg.cost; lifetimeProfit+=Math.max(0,profit);
+  $('haggle').style.display='none';
+  toast((msg||'Sold!')+` +${money(amount)} (profit ${money(profit)})`);
+  renderAll();
+}
+
+// ---------- TABS ----------
+document.querySelectorAll('.tabbtns button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabbtns button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  ['buy','make','sell'].forEach(t=>$('tab-'+t).style.display=t===b.dataset.tab?'block':'none');
+});
+
+$('endDay').onclick=()=>{
+  S.day++;
+  toast(`Fair Day ${S.day}! Fresh crowd — keep flipping. 🎪`);
+  renderAll();
+};
+
+renderAll();
+</script>
+</body>
+</html>

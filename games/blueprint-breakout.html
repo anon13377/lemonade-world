@@ -1,0 +1,697 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blueprint Breakout</title>
+<style>
+:root{
+  --bg:#0a1020; --bg2:#0d1730; --panel:#111c3a; --panel2:#152344;
+  --ink:#eaf1ff; --muted:#93a7d6; --line:#274070;
+  --blue:#4da3ff; --cyan:#38e0e0; --amber:#ffb454; --green:#57e39a; --pink:#ff7ac2; --danger:#ff6b6b;
+  --accent:#4da3ff; --grid:#1b2c55;
+  --shadow:0 14px 44px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(1000px 600px at 90% -10%,#1b3a6b44,transparent),
+    radial-gradient(900px 600px at -10% 110%,#153a6b33,transparent),
+    linear-gradient(160deg,var(--bg),var(--bg2));
+  min-height:100%;overflow-x:hidden;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 18px 60px}
+h1,h2,h3{margin:0}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+.hidden{display:none!important}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .mark{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:linear-gradient(145deg,#1c3a6b,#0e1f42);box-shadow:var(--shadow);border:1px solid #2c5599}
+.logo h1{font-size:22px;letter-spacing:.5px}
+.logo .sub{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;display:flex;align-items:center;gap:8px}
+.chip b{color:var(--cyan)}
+.music{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 8px}
+.music button{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-size:12px;color:var(--muted);transition:.15s}
+.music button:hover{color:var(--ink);border-color:#39619e}
+.music button.on{background:linear-gradient(145deg,#1f6ab0,#134a86);color:#eaf1ff;border-color:#4da3ff;box-shadow:0 0 0 1px #4da3ff inset}
+.music .lbl{font-size:11px;color:var(--muted);padding:0 4px}
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.panel h2{font-size:15px;letter-spacing:.4px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.small{font-size:12px;color:var(--muted)}
+.center{text-align:center}
+.btn{background:linear-gradient(160deg,var(--blue),#2f7fd0);color:#04122b;font-weight:800;border-radius:12px;padding:12px 18px;font-size:14px;transition:.15s;box-shadow:0 8px 22px rgba(77,163,255,.35)}
+.btn:hover{filter:brightness(1.09);transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);box-shadow:none;font-weight:600}
+.btn.ghost:hover{color:var(--ink);border-color:#39619e}
+.btn.amber{background:linear-gradient(160deg,var(--amber),#e8933a);color:#2a1600;box-shadow:0 8px 22px rgba(255,180,84,.3)}
+
+/* module select */
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:16px}
+.mod{background:#132649;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;transition:.15s;position:relative}
+.mod:hover:not(.locked){transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.mod.locked{opacity:.45;cursor:not-allowed}
+.mod .em{font-size:30px}
+.mod .mn{font-size:14px;font-weight:700;margin-top:6px}
+.mod .ms{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}
+.mod .badge{position:absolute;top:10px;right:10px;font-size:11px;background:#0c1c3a;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.mod .star{color:var(--amber)}
+.diff{display:inline-flex;gap:6px;margin:10px 0}
+.diff button{background:#132649;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--muted)}
+.diff button.on{background:linear-gradient(145deg,#1f6ab0,#134a86);color:#fff;border-color:#4da3ff}
+
+/* room layout */
+.roomgrid{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-top:14px}
+@media(max-width:840px){.roomgrid{grid-template-columns:1fr}}
+.stage{position:relative;background:
+   linear-gradient(#0c1830,#0a1428);
+   border:1px solid var(--line);border-radius:16px;padding:8px;overflow:hidden}
+.stage canvas{display:block;width:100%;border-radius:10px;background:
+   repeating-linear-gradient(0deg,#0c1a34,#0c1a34 23px,#12244a 24px),
+   repeating-linear-gradient(90deg,#0c1a34,#0c1a34 23px,#12244a 24px);
+   touch-action:none;cursor:pointer}
+.prompt{background:#0e1d3c;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.prompt .q{font-size:15px;font-weight:700;line-height:1.4}
+.prompt .h{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tool{background:#132649;border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:13px;transition:.15s;display:flex;align-items:center;gap:6px}
+.tool:hover{border-color:var(--cyan);color:var(--ink)}
+.tool:active{transform:scale(.96)}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.opt{text-align:left;background:#132649;border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:.15s;font-size:14px;display:flex;align-items:center;gap:10px}
+.opt:hover{border-color:var(--cyan);transform:translateX(3px)}
+.opt.correct{border-color:var(--green);background:#123a2c;box-shadow:0 0 0 1px var(--green) inset}
+.opt.wrong{border-color:var(--danger);background:#3a1420}
+.opt .k{width:26px;height:26px;border-radius:8px;background:#0c1c3a;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--cyan)}
+.answerRow{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.answerRow input{background:#0c1c3a;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:16px;color:var(--ink);width:120px;font-family:inherit}
+.answerRow input:focus{outline:none;border-color:var(--cyan)}
+.unit{color:var(--muted);font-size:13px}
+
+.clues{display:flex;flex-direction:column;gap:8px}
+.clue{background:#0e1d3c;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12px;color:var(--muted);line-height:1.4;display:flex;gap:8px}
+.clue b{color:var(--cyan)}
+.roomlist{display:flex;flex-direction:column;gap:6px}
+.rl{display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 9px;border-radius:9px;background:#0e1d3c;border:1px solid var(--line)}
+.rl.done{border-color:var(--green);color:#a9f0cf}
+.rl.cur{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
+.rl .n{width:22px;height:22px;border-radius:6px;background:#0c1c3a;display:grid;place-items:center;font-size:12px}
+
+.overlay{position:fixed;inset:0;background:rgba(4,8,20,.8);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:50;padding:20px}
+.modal{max-width:560px;width:100%;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid #2c5599;border-radius:22px;padding:26px;box-shadow:var(--shadow);max-height:90vh;overflow:auto}
+.modal h2{font-size:22px;margin-bottom:6px}
+.modal p{color:var(--muted);line-height:1.55;font-size:14px}
+.factline{font-size:13px;color:var(--muted);background:#0e1d3c;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;line-height:1.5}
+.factline b{color:var(--cyan)}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.kpi{background:#0e1d3c;border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:96px}
+.kpi .v{font-size:24px;font-weight:800;color:var(--cyan)}
+.kpi .l{font-size:11px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120%);background:#132649;border:1px solid var(--cyan);color:var(--ink);padding:12px 20px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);z-index:80;transition:transform .35s;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.progressbar{height:6px;background:#0a162e;border-radius:6px;overflow:hidden;margin-top:8px}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .4s}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#22375f;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+.badge-timer{font-variant-numeric:tabular-nums}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo">
+      <div class="mark">📐</div>
+      <div><h1>Blueprint Breakout</h1><div class="sub">Escape the inventor's workshop with geometry &amp; logic.</div></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="music">
+      <span class="lbl">🎵</span>
+      <button data-track="1">Clockwork</button>
+      <button data-track="2">Focus</button>
+      <button data-track="3">Puzzle</button>
+      <button data-track="0" class="on">Off</button>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div id="menu" class="panel">
+    <h2><span class="dot"></span> Choose a Workshop</h2>
+    <p class="small">Each workshop is a series of locked rooms (about 15 minutes). Solve every blueprint puzzle to escape. Fewer mistakes and fewer hints earn more stars. Later workshops unlock as you solve.</p>
+    <div class="diff">
+      <span class="small" style="align-self:center;margin-right:6px">Mode:</span>
+      <button id="diffM" class="on" data-diff="M">🙂 Maker (shapes &amp; patterns)</button>
+      <button id="diffE" data-diff="E">🔬 Engineer (measurement &amp; force)</button>
+    </div>
+    <div id="mods" class="mods"></div>
+  </div>
+
+  <!-- GAME -->
+  <div id="game" class="hidden">
+    <div class="top" style="margin-bottom:12px">
+      <button class="btn ghost" id="backBtn">← Workshops</button>
+      <div class="spacer"></div>
+      <div class="chip">Workshop: <b id="wName">—</b></div>
+      <div class="chip">Room <b id="wRoom">1</b>/<b id="wRooms">5</b></div>
+      <div class="chip">Keys <b id="wKeys">0</b></div>
+      <div class="chip">Score <b id="wScore">0</b></div>
+    </div>
+    <div class="progressbar"><i id="roomProg" style="width:0%"></i></div>
+
+    <div class="roomgrid">
+      <div>
+        <div class="prompt">
+          <div class="q" id="qText">—</div>
+          <div class="h" id="qHint"></div>
+        </div>
+        <div class="panel" style="padding:10px">
+          <div class="stage"><canvas id="cv" width="620" height="420"></canvas></div>
+          <div class="tools" id="tools"></div>
+          <div id="answerArea"></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="panel">
+          <h2><span class="dot"></span> Rooms</h2>
+          <div class="roomlist" id="roomlist"></div>
+        </div>
+        <div class="panel">
+          <h2><span class="dot"></span> Blueprint Notes</h2>
+          <div class="clues" id="clues"></div>
+          <button class="btn ghost" id="hintBtn" style="margin-top:12px;width:100%">💡 Reveal a hint (−1 star pt)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="overlay" class="overlay hidden"><div class="modal" id="modal"></div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ===================== MUSIC ENGINE ===================== */
+const Music=(()=>{
+  let ctx=null,master=null,cur=0,timer=null;
+  const scales={1:[0,3,5,7,10,12,15],2:[0,2,4,7,9,12],3:[0,2,3,5,7,9,10,12]};
+  const base={1:146,2:174,3:130};
+  function ensure(){if(ctx)return;ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);}
+  function note(f,t,dur,type,vol,pan){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;const p=ctx.createStereoPanner?ctx.createStereoPanner():null;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);if(p){p.pan.value=pan||0;g.connect(p);p.connect(master);}else g.connect(master);o.start(t);o.stop(t+dur+0.05);}
+  function schedule(){
+    const sc=scales[cur],f0=base[cur];let t=ctx.currentTime+0.05;
+    const beat=cur===1?0.30:(cur===2?0.5:0.4);
+    for(let i=0;i<64;i++){
+      const step=i%16;
+      if(cur===1){ // clockwork: steady ticking arpeggio
+        const n=sc[i%sc.length];note(f0*Math.pow(2,n/12),t,beat*0.7,'triangle',0.06,(i%2?0.3:-0.3));
+        if(step%4===0)note(f0/2,t,beat*1.4,'sine',0.09,0);
+        if(step%8===2)note(f0*3,t,0.05,'square',0.02,0.4); // tick
+      } else if(cur===2){ // focus: calm pads
+        if(step%4===0){const n=sc[(i*2)%sc.length];note(f0*Math.pow(2,n/12),t,beat*3,'sine',0.06,0);note(f0*Math.pow(2,(n+7)/12),t,beat*3,'sine',0.04,0.2);}
+        if(Math.random()<0.4){const n=sc[(i*3)%sc.length]+12;note(f0*Math.pow(2,n/12),t,beat*1.2,'triangle',0.04,Math.random()-0.5);}
+      } else { // puzzle: playful bounce
+        if(Math.random()<0.7){const n=sc[(i*5+i%3)%sc.length]+(step>10?12:0);note(f0*Math.pow(2,n/12),t,beat*0.8,'square',0.035,(i%2?0.35:-0.35));}
+        if(step%4===0)note(f0/2*Math.pow(2,sc[i%sc.length]/12),t,beat*1.6,'triangle',0.08,0);
+      }
+      t+=beat;
+    }
+    timer=setTimeout(schedule,(t-ctx.currentTime-0.1)*1000);
+  }
+  function play(track){ensure();if(ctx.state==='suspended')ctx.resume();if(track===cur&&track!==0)return;if(timer){clearTimeout(timer);timer=null;}cur=track;if(track===0){master.gain.linearRampToValueAtTime(0,ctx.currentTime+0.4);return;}master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(master.gain.value,ctx.currentTime);master.gain.linearRampToValueAtTime(0.5,ctx.currentTime+0.6);schedule();}
+  return{play};
+})();
+document.querySelectorAll('.music button').forEach(b=>{b.onclick=()=>{Music.play(+b.dataset.track);document.querySelectorAll('.music button').forEach(x=>x.classList.remove('on'));b.classList.add('on');};});
+
+/* ===================== CANVAS HELPERS ===================== */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height;
+function clear(){ctx.clearRect(0,0,W,H);}
+function poly(pts,fill,stroke,lw){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||3;ctx.stroke();}}
+function line(a,b,stroke,lw,dash){ctx.save();if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.stroke();ctx.restore();}
+function circle(x,y,r,fill,stroke,lw){ctx.beginPath();ctx.arc(x,y,r,0,7);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.stroke();}}
+function txt(s,x,y,col,size,align){ctx.fillStyle=col||'#eaf1ff';ctx.font=(size||16)+'px Segoe UI, sans-serif';ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillText(s,x,y);}
+function rotatePt(p,c,ang){const s=Math.sin(ang),co=Math.cos(ang),dx=p.x-c.x,dy=p.y-c.y;return{x:c.x+dx*co-dy*s,y:c.y+dx*s+dy*co};}
+function centroid(pts){let x=0,y=0;pts.forEach(p=>{x+=p.x;y+=p.y;});return{x:x/pts.length,y:y/pts.length};}
+
+/* ===================== PUZZLE TYPES =====================
+   Each puzzle returns {q, hint(diff), draw(state), setup(state), interact, check, clues, teach}
+   Rooms are built from a bank so each workshop has 5+ varied rooms.
+*/
+
+/* -- ROTATE: rotate a shape to match a target orientation -- */
+function makeRotate(shapeName,shapePts,targetTurns){
+  return {
+    type:'rotate',
+    q:'Rotate the blue part until it matches the dashed target outline.',
+    hint:d=>'Each click on ↻ turns the shape 90°. The target is turned '+targetTurns+' quarter-turn'+(targetTurns>1?'s':'')+' from the start.',
+    clues:['A quarter-turn is <b>90°</b>.','Symmetry hint: count the corners to line them up.'],
+    teach:'You matched an orientation by <b>rotating</b>. Rotating never changes a shape\'s size or side lengths, only its facing. This is a rigid transformation.',
+    setup(s){s.turns=0;s.target=targetTurns;s.shape=shapePts;s.c={x:220,y:210};s.tc={x:470,y:210};},
+    tools(s){return[{label:'↻ Rotate 90°',fn:()=>{s.turns=(s.turns+1)%4;draw();}},{label:'↺ Rotate back',fn:()=>{s.turns=(s.turns+3)%4;draw();}}];},
+    draw(s){
+      // target (dashed) at tc
+      const tgt=s.shape.map(p=>rotatePt({x:p.x+250,y:p.y},s.tc,s.target*Math.PI/2));
+      ctx.setLineDash([7,6]);poly(tgt,'rgba(56,224,224,.08)','#38e0e0',2);ctx.setLineDash([]);
+      txt('TARGET',s.tc.x,s.tc.y+140,'#38e0e0',13);
+      // player shape
+      const cur=s.shape.map(p=>rotatePt(p,s.c,s.turns*Math.PI/2));
+      poly(cur,'rgba(77,163,255,.25)','#4da3ff',3);
+      // orientation marker dot on first vertex
+      const m=rotatePt(s.shape[0],s.c,s.turns*Math.PI/2);circle(m.x,m.y,6,'#ffb454');
+      const tm=rotatePt({x:s.shape[0].x+250,y:s.shape[0].y},s.tc,s.target*Math.PI/2);circle(tm.x,tm.y,6,'#ffb454');
+      txt('YOUR PART',s.c.x,s.c.y+140,'#4da3ff',13);
+    },
+    submitLabel:'🔓 Lock orientation',
+    check(s){return s.turns===s.target;}
+  };
+}
+
+/* -- SYMMETRY: click grid cells to complete a mirror-symmetric pattern -- */
+function makeSymmetry(cols,rows,pattern,axis){
+  // pattern: array of filled cells on LEFT half; player fills the RIGHT to mirror
+  return {
+    type:'symmetry',
+    q:axis==='v'?'Complete the design so it is symmetric across the vertical mirror line.':'Complete the design so it is symmetric across the horizontal mirror line.',
+    hint:d=>'A mirror flips positions across the center line. A dot at 2 left of center must be matched 2 right of center.',
+    clues:['<b>Symmetry</b> = both halves are mirror images.','Fold along the dashed line: dots must land on dots.'],
+    teach:'You built a <b>line of symmetry</b>. Butterflies, faces, and many machine parts are symmetric so forces and weight are balanced.',
+    setup(s){s.cols=cols;s.rows=rows;s.given=pattern.slice();s.filled={};s.axis=axis;
+      // compute correct mirror cells
+      s.need={};pattern.forEach(([c,r])=>{const mc=axis==='v'?(cols-1-c):c;const mr=axis==='v'?r:(rows-1-r);s.need[mc+','+mr]=true;});
+    },
+    draw(s){
+      const pad=60,gw=W-pad*2,gh=H-pad*2,cw=gw/s.cols,ch=gh/s.rows;
+      // grid
+      for(let c=0;c<=s.cols;c++)line({x:pad+c*cw,y:pad},{x:pad+c*cw,y:pad+gh},'#1b2c55',1);
+      for(let r=0;r<=s.rows;r++)line({x:pad,y:pad+r*ch},{x:pad+gw,y:pad+r*ch},'#1b2c55',1);
+      // mirror line
+      if(s.axis==='v'){const mx=pad+gw/2;ctx.setLineDash([8,6]);line({x:mx,y:pad-14},{x:mx,y:pad+gh+14},'#ffb454',2);ctx.setLineDash([]);txt('mirror',mx,pad-24,'#ffb454',12);}
+      else{const my=pad+gh/2;ctx.setLineDash([8,6]);line({x:pad-14,y:my},{x:pad+gw+14,y:my},'#ffb454',2);ctx.setLineDash([]);}
+      // given cells
+      s.given.forEach(([c,r])=>fillCell(c,r,'#4da3ff'));
+      // filled by player
+      for(const k in s.filled){const[c,r]=k.split(',').map(Number);fillCell(c,r,'#57e39a');}
+      function fillCell(c,r,col){const x=pad+c*cw+3,y=pad+r*ch+3;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,cw-6,ch-6,6);ctx.fill();}
+    },
+    interact(s,mx,my){
+      const pad=60,gw=W-pad*2,gh=H-pad*2,cw=gw/s.cols,ch=gh/s.rows;
+      const c=Math.floor((mx-pad)/cw),r=Math.floor((my-pad)/ch);
+      if(c<0||r<0||c>=s.cols||r>=s.rows)return;
+      // can't toggle given cells
+      if(s.given.some(([gc,gr])=>gc===c&&gr===r))return;
+      const k=c+','+r;if(s.filled[k])delete s.filled[k];else s.filled[k]=true;
+      draw();
+    },
+    submitLabel:'🔓 Check symmetry',
+    check(s){
+      const keys=Object.keys(s.filled).sort().join('|');
+      const need=Object.keys(s.need).sort().join('|');
+      return keys===need;
+    }
+  };
+}
+
+/* -- STRONGEST SUPPORT: multiple-choice, pick the strongest truss/beam -- */
+function makeSupport(variant){
+  const V={
+    triangle:{correct:2,q:'A shelf sags under weight. Which support brace will hold the most weight?',
+      opts:[{k:'A',label:'A single vertical post'},{k:'B',label:'A horizontal bar only'},{k:'C',label:'A triangular brace'}],
+      correctIdx:2,
+      teach:'The <b>triangle</b> is the strongest shape. Its sides can\'t collapse without changing length, so bridges and cranes use triangular trusses.'},
+    arch:{correct:1,q:'Which bridge shape carries a heavy load best across a gap?',
+      opts:[{k:'A',label:'A flat plank'},{k:'B',label:'An arch'},{k:'C',label:'A single rope'}],
+      correctIdx:1,
+      teach:'An <b>arch</b> spreads weight outward into the supports instead of bending in the middle. Stone bridges lasted centuries using arches.'},
+    wide:{correct:0,q:'A tower keeps tipping over. What makes it most stable?',
+      opts:[{k:'A',label:'A wide, heavy base'},{k:'B',label:'A tall, narrow base'},{k:'C',label:'A base on wheels'}],
+      correctIdx:0,
+      teach:'A <b>wide, low base</b> keeps the center of gravity over the ground, so the tower resists tipping. That\'s why lighthouses flare at the bottom.'},
+  }[variant];
+  return {
+    type:'choice',
+    q:V.q,
+    hint:d=>'Think about which shape keeps its form when you push down hard on it.',
+    clues:['Some shapes squash; some hold.','Where does the weight go?'],
+    teach:V.teach,
+    setup(s){s.variant=variant;s.opts=V.opts;s.correctIdx=V.correctIdx;s.picked=null;},
+    draw(s){
+      // illustrate the three options as little diagrams
+      const bx=[130,310,490],by=250;
+      s.opts.forEach((o,i)=>{
+        const x=bx[i];
+        ctx.globalAlpha=s.picked==null?1:(i===s.correctIdx?1:.4);
+        drawSupportDiagram(variant,i,x,by);
+        txt(o.k,x,by+95,'#38e0e0',20);
+        ctx.globalAlpha=1;
+      });
+      txt('Push down and imagine which holds ⬇',W/2,60,'#93a7d6',14);
+    },
+    choices:s=>s.opts,
+    submitChoice:true,
+    check(s){return s.picked===s.correctIdx;}
+  };
+}
+function drawSupportDiagram(variant,i,x,y){
+  const c='#4da3ff';
+  if(variant==='triangle'){
+    // beam on top
+    poly([{x:x-55,y:y-60},{x:x+55,y:y-60},{x:x+55,y:y-48},{x:x-55,y:y-48}],'#2a3f6b',c,2);
+    if(i===0)line({x:x,y:y-48},{x:x,y:y+40},c,4);
+    else if(i===1)line({x:x-40,y:y-4},{x:x+40,y:y-4},c,4);
+    else{poly([{x:x-45,y:y+40},{x:x+45,y:y+40},{x:x,y:y-48}],'rgba(87,227,154,.15)','#57e39a',4);}
+    line({x:x-60,y:y+40},{x:x+60,y:y+40},'#274070',3);
+  } else if(variant==='arch'){
+    line({x:x-58,y:y+40},{x:x+58,y:y+40},'#274070',3);
+    if(i===0)poly([{x:x-50,y:y-10},{x:x+50,y:y-10},{x:x+50,y:y+2},{x:x-50,y:y+2}],'#2a3f6b',c,3);
+    else if(i===1){ctx.beginPath();ctx.arc(x,y+40,50,Math.PI,0);ctx.strokeStyle='#57e39a';ctx.lineWidth=6;ctx.stroke();}
+    else{line({x:x-40,y:y-30},{x:x+40,y:y-30},c,2);circle(x,y-24,5,c);}
+  } else { // wide
+    if(i===0)poly([{x:x-45,y:y+40},{x:x+45,y:y+40},{x:x+22,y:y-40},{x:x-22,y:y-40}],'rgba(87,227,154,.15)','#57e39a',4);
+    else if(i===1)poly([{x:x-14,y:y+40},{x:x+14,y:y+40},{x:x+10,y:y-50},{x:x-10,y:y-50}],'#2a3f6b',c,3);
+    else{poly([{x:x-30,y:y+28},{x:x+30,y:y+28},{x:x+20,y:y-40},{x:x-20,y:y-40}],'#2a3f6b',c,3);circle(x-22,y+38,8,c);circle(x+22,y+38,8,c);}
+    line({x:x-58,y:y+46},{x:x+58,y:y+46},'#274070',3);
+  }
+}
+
+/* -- MISSING LENGTH: compute perimeter/area/missing side -- */
+function makeMeasure(variant){
+  const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  let data;
+  if(variant==='perimeter'){const w=rand(4,9),h=rand(3,8);data={w,h,ans:2*(w+h),q:'A rectangular door frame is '+w+' units wide and '+h+' units tall. How many units of trim go all the way around it (perimeter)?',shape:'rect',unit:'units',teach:'<b>Perimeter</b> = distance around a shape. For a rectangle it is 2×(width+height) = 2×('+w+'+'+h+') = '+2*(w+h)+'.'};}
+  else if(variant==='area'){const w=rand(3,9),h=rand(3,8);data={w,h,ans:w*h,q:'A floor tile panel is '+w+' units by '+h+' units. How many square units of surface is that (area)?',shape:'rect',unit:'sq units',teach:'<b>Area</b> = space inside a shape. For a rectangle it is width×height = '+w+'×'+h+' = '+w*h+' square units.'};}
+  else if(variant==='missing'){const a=rand(3,7),b=rand(3,7);const c2=a*a+b*b;const c=Math.sqrt(c2);const cr=Math.round(c*10)/10;data={a,b,ans:cr,q:'A support beam is the diagonal of a right triangle with legs '+a+' and '+b+' units. How long is the beam? (round to 0.1)',shape:'tri',unit:'units',teach:'<b>Right-triangle rule (Pythagoras):</b> the diagonal² = '+a+'²+'+b+'² = '+c2+', so the beam = √'+c2+' ≈ '+cr+'.'};}
+  else{const w=rand(2,6);const scale=rand(2,4);data={w,scale,ans:w*scale,q:'On a blueprint, a beam is drawn '+w+' units long at a scale of 1:'+scale+'. How long is the real beam?',shape:'scale',unit:'units',teach:'<b>Scale</b> 1:'+scale+' means every 1 drawn unit is '+scale+' real units. Real length = '+w+'×'+scale+' = '+w*scale+'.'};}
+  return {
+    type:'number',
+    q:data.q,
+    hint:d=>data.teach.replace(/<[^>]+>/g,''),
+    clues:variant==='missing'?['Right triangle: <b>a²+b²=c²</b>.','c is the longest side (hypotenuse).']:variant==='area'?['Area fills the <b>inside</b>.','Count the square units.']:variant==='perimeter'?['Perimeter goes <b>around</b> the edge.','Add every side.']:['Scale multiplies the drawing.','1:'+data.scale+' → ×'+data.scale+'.'],
+    teach:data.teach,
+    setup(s){s.data=data;s.value='';},
+    draw(s){
+      const d=s.data;ctx.save();ctx.translate(0,10);
+      if(d.shape==='rect'){
+        const uw=42,x=W/2-d.w*uw/2,y=H/2-d.h*22/2,rw=d.w*uw,rh=d.h*36;
+        poly([{x,y},{x:x+rw,y},{x:x+rw,y:y+rh},{x,y:y+rh}],'rgba(77,163,255,.15)','#4da3ff',3);
+        // unit ticks
+        for(let i=1;i<d.w;i++)line({x:x+i*uw,y},{x:x+i*uw,y:y+8},'#38e0e0',2);
+        for(let i=1;i<d.h;i++)line({x,y:y+i*(rh/d.h)},{x:x+8,y:y+i*(rh/d.h)},'#38e0e0',2);
+        txt(d.w+' units',x+rw/2,y-16,'#38e0e0',15);
+        txt(d.h+' units',x-42,y+rh/2,'#38e0e0',15);
+        if(variant==='area'){ctx.globalAlpha=.5;for(let i=0;i<d.w;i++)for(let j=0;j<d.h;j++){ctx.strokeStyle='#274070';ctx.strokeRect(x+i*uw,y+j*(rh/d.h),uw,rh/d.h);}ctx.globalAlpha=1;}
+      } else if(d.shape==='tri'){
+        const u=34,x=W/2-90,y=H/2+70;const A={x,y},B={x:x+d.a*u,y},C={x,y:y-d.b*u};
+        poly([A,B,C],'rgba(87,227,154,.14)','#57e39a',3);
+        // right angle marker
+        poly([{x:x+12,y},{x:x+12,y:y-12},{x,y:y-12}],null,'#ffb454',2);
+        txt(d.a+' units',(A.x+B.x)/2,y+22,'#38e0e0',14);
+        txt(d.b+' units',x-42,(A.y+C.y)/2,'#38e0e0',14);
+        txt('beam = ?',(B.x+C.x)/2+10,(B.y+C.y)/2-14,'#ffb454',15);
+      } else {
+        const uw=44,x=W/2-d.w*uw/2,y=H/2;
+        line({x,y},{x:x+d.w*uw,y},'#4da3ff',6);
+        for(let i=0;i<=d.w;i++)line({x:x+i*uw,y:y-8},{x:x+i*uw,y:y+8},'#38e0e0',2);
+        txt('drawing: '+d.w+' units  ·  scale 1:'+d.scale,W/2,y-30,'#38e0e0',15);
+        txt('real length = ?',W/2,y+34,'#ffb454',15);
+      }
+      ctx.restore();
+    },
+    numberInput:true,
+    unit:data.unit,
+    submitLabel:'🔓 Enter measurement',
+    check(s){const v=parseFloat(s.value);return Math.abs(v-s.data.ans)<0.15;}
+  };
+}
+
+/* -- BRIDGE BEAM: drag a beam to bridge a gap correctly (place endpoints) -- */
+function makeBridge(){
+  return {
+    type:'bridge',
+    q:'Place the bridge beam so it rests on BOTH stone pillars and spans the gap. Drag its two ends onto the pillar tops.',
+    hint:d=>'Both circular ends must sit on top of the two pillars. Drag each end (glowing dot) onto a pillar top.',
+    clues:['A beam needs support at <b>both</b> ends.','Line up the ends with the pillar tops.'],
+    teach:'A beam bridge must be <b>supported at both ends</b>, or it falls. Weight travels through the beam into each pillar and down to the ground.',
+    setup(s){
+      s.pillars=[{x:150,y:300},{x:470,y:300}];
+      s.ends=[{x:220,y:150},{x:400,y:190}]; // start off the pillars
+      s.drag=-1;
+    },
+    draw(s){
+      // ground + gap
+      poly([{x:0,y:300},{x:200,y:300},{x:200,y:420},{x:0,y:420}],'#14264a','#274070',2);
+      poly([{x:420,y:300},{x:620,y:300},{x:620,y:420},{x:420,y:420}],'#14264a','#274070',2);
+      txt('GAP',W/2,360,'#93a7d6',16);
+      // pillars
+      s.pillars.forEach(p=>{poly([{x:p.x-26,y:p.y},{x:p.x+26,y:p.y},{x:p.x+20,y:p.y+120},{x:p.x-20,y:p.y+120}],'#2a3f6b','#4da3ff',2);
+        // target glow on top
+        ctx.globalAlpha=.5;circle(p.x,p.y,20,'rgba(56,224,224,.25)');ctx.globalAlpha=1;});
+      // beam
+      line(s.ends[0],s.ends[1],'#ffb454',10);
+      s.ends.forEach((e,i)=>{circle(e.x,e.y,11,'#ffcf88','#fff',2);});
+    },
+    interact:null, // uses drag handlers below
+    onDown(s,mx,my){s.drag=-1;s.ends.forEach((e,i)=>{if(Math.hypot(e.x-mx,e.y-my)<22)s.drag=i;});},
+    onMove(s,mx,my){if(s.drag>=0){s.ends[s.drag].x=Math.max(20,Math.min(600,mx));s.ends[s.drag].y=Math.max(20,Math.min(400,my));draw();}},
+    onUp(s){s.drag=-1;},
+    submitLabel:'🔓 Test the bridge',
+    check(s){
+      // each end near a distinct pillar top
+      const near=(e,p)=>Math.hypot(e.x-p.x,e.y-p.y)<26;
+      const [e0,e1]=s.ends,[p0,p1]=s.pillars;
+      return (near(e0,p0)&&near(e1,p1))||(near(e0,p1)&&near(e1,p0));
+    }
+  };
+}
+
+/* ===================== WORKSHOP (MODULE) DEFINITIONS ===================== */
+// Shapes for rotate puzzles
+const L_SHAPE=[{x:-40,y:-40},{x:20,y:-40},{x:20,y:0},{x:60,y:0},{x:60,y:40},{x:-40,y:40}];
+const T_SHAPE=[{x:-50,y:-40},{x:50,y:-40},{x:50,y:-10},{x:15,y:-10},{x:15,y:50},{x:-15,y:50},{x:-15,y:-10},{x:-50,y:-10}];
+const ARROW=[{x:-50,y:-20},{x:10,y:-20},{x:10,y:-45},{x:60,y:0},{x:10,y:45},{x:10,y:20},{x:-50,y:20}];
+
+// builders that vary by difficulty picked at runtime
+const WORKSHOPS=[
+ {id:'gears',name:'Gear Room',em:'⚙️',blurb:'Learn rotation and symmetry to open the gearworks.',
+  rooms:[
+    ()=>makeRotate('L',L_SHAPE,1),
+    ()=>makeSymmetry(8,6,[[1,1],[2,1],[1,2],[1,3],[2,4]],'v'),
+    ()=>makeSupport('triangle'),
+    ()=>makeRotate('arrow',ARROW,2),
+    ()=>makeSymmetry(8,8,[[1,2],[2,1],[3,1],[2,3],[1,4],[3,4]],'v'),
+  ]},
+ {id:'draft',name:'Drafting Room',em:'📏',blurb:'Measure frames, floors, and beams to unlock the door.',
+  rooms:[
+    ()=>makeMeasure('perimeter'),
+    ()=>makeMeasure('area'),
+    ()=>makeRotate('T',T_SHAPE,3),
+    ()=>makeMeasure('scale'),
+    ()=>makeSupport('arch'),
+    ()=>makeMeasure('perimeter'),
+  ]},
+ {id:'span',name:'Bridge Hall',em:'🌉',blurb:'Build supports and span gaps with strong structures.',
+  rooms:[
+    ()=>makeSupport('triangle'),
+    ()=>makeBridge(),
+    ()=>makeSupport('wide'),
+    ()=>makeSymmetry(9,6,[[1,1],[2,2],[3,1],[1,4],[3,4]],'v'),
+    ()=>makeBridge(),
+    ()=>makeSupport('arch'),
+  ]},
+ {id:'forge',name:'The Forge',em:'🔥',blurb:'Right-triangle beams and scale drawings for master smiths.',
+  rooms:[
+    ()=>makeMeasure('missing'),
+    ()=>makeRotate('L',L_SHAPE,2),
+    ()=>makeMeasure('area'),
+    ()=>makeSupport('wide'),
+    ()=>makeMeasure('missing'),
+    ()=>makeBridge(),
+  ]},
+ {id:'vault',name:'Inventor\'s Vault',em:'🗝️',blurb:'The final escape: every skill, one master workshop.',
+  rooms:[
+    ()=>makeRotate('arrow',ARROW,3),
+    ()=>makeSymmetry(10,8,[[1,2],[2,1],[3,2],[2,3],[1,5],[3,5],[2,6]],'v'),
+    ()=>makeMeasure('missing'),
+    ()=>makeSupport('triangle'),
+    ()=>makeBridge(),
+    ()=>makeMeasure('scale'),
+    ()=>makeSupport('arch'),
+  ]},
+];
+
+/* ===================== STATE ===================== */
+let diff='M',G=null,P=null,S=null; // G=workshop game, P=current puzzle def, S=puzzle state
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400);}
+const SAVE_KEY='blueprint_breakout_progress';
+function loadProg(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){return{}}}
+function saveProg(p){try{localStorage.setItem(SAVE_KEY,JSON.stringify(p))}catch(e){}}
+
+/* ===================== MENU ===================== */
+function renderMenu(){
+  const prog=loadProg(),mods=$('mods');mods.innerHTML='';
+  WORKSHOPS.forEach((w,i)=>{
+    const unlocked=i===0||(prog[WORKSHOPS[i-1].id]&&prog[WORKSHOPS[i-1].id].done);
+    const stars=prog[w.id]?prog[w.id].stars:0;
+    const el=document.createElement('button');el.className='mod'+(unlocked?'':' locked');
+    el.innerHTML=`<div class="em">${w.em}</div><div class="mn">${w.name}</div><div class="ms">${w.blurb}</div>
+      <div class="badge">${unlocked?(stars?'<span class="star">'+'★'.repeat(stars)+'</span>':'Enter'):'🔒'}</div>`;
+    if(unlocked)el.onclick=()=>startWorkshop(w);
+    mods.appendChild(el);
+  });
+}
+document.querySelectorAll('.diff button').forEach(b=>{b.onclick=()=>{diff=b.dataset.diff;document.querySelectorAll('.diff button').forEach(x=>x.classList.remove('on'));b.classList.add('on');};});
+$('backBtn').onclick=()=>{$('game').classList.add('hidden');$('menu').classList.remove('hidden');renderMenu();};
+
+/* ===================== START WORKSHOP ===================== */
+function startWorkshop(w){
+  // build rooms; in Engineer mode prefer measurement variants where a room offers both — here we just add extra measure difficulty by shuffling
+  let rooms=w.rooms.map(fn=>fn());
+  // shuffle order a touch for replay (keep first as intro)
+  const rest=rooms.slice(1).sort(()=>Math.random()-0.5);
+  rooms=[rooms[0],...rest];
+  G={w,rooms,idx:0,keys:0,score:0,mistakes:0,hints:0,solved:new Array(rooms.length).fill(false)};
+  $('menu').classList.add('hidden');$('game').classList.remove('hidden');
+  $('wName').textContent=w.name;$('wRooms').textContent=rooms.length;
+  loadRoom();
+}
+function loadRoom(){
+  P=G.rooms[G.idx];S={};
+  if(P.setup)P.setup(S);
+  $('wRoom').textContent=G.idx+1;$('wKeys').textContent=G.keys;$('wScore').textContent=G.score;
+  $('roomProg').style.width=(G.idx/G.rooms.length*100)+'%';
+  $('qText').textContent=P.q;
+  $('qHint').textContent = diff==='E' && P.type==='number' ? 'Engineer mode: give the exact number.' : '';
+  // room list
+  const rl=$('roomlist');rl.innerHTML='';
+  G.rooms.forEach((r,i)=>{const d=document.createElement('div');d.className='rl'+(G.solved[i]?' done':'')+(i===G.idx?' cur':'');
+    d.innerHTML=`<div class="n">${G.solved[i]?'✔':i+1}</div><div>${roomTitle(r)}</div>`;rl.appendChild(d);});
+  // clues
+  const cl=$('clues');cl.innerHTML='';
+  (P.clues||[]).forEach(c=>{const d=document.createElement('div');d.className='clue';d.innerHTML='<span>🔎</span><span>'+c+'</span>';cl.appendChild(d);});
+  // tools
+  buildTools();
+  buildAnswer();
+  draw();
+}
+function roomTitle(r){return{rotate:'Rotation lock',symmetry:'Symmetry design',choice:'Structure test',number:'Measurement',bridge:'Span the gap'}[r.type]||'Puzzle';}
+
+/* ===================== TOOLS + ANSWER AREA ===================== */
+function buildTools(){
+  const t=$('tools');t.innerHTML='';
+  if(P.tools){P.tools(S).forEach(tt=>{const b=document.createElement('button');b.className='tool';b.textContent=tt.label;b.onclick=tt.fn;t.appendChild(b);});}
+  if(P.type==='symmetry'){const b=document.createElement('button');b.className='tool';b.textContent='🧹 Clear my dots';b.onclick=()=>{S.filled={};draw();};t.appendChild(b);}
+  if(P.type==='bridge'){const b=document.createElement('button');b.className='tool';b.textContent='↺ Reset beam';b.onclick=()=>{P.setup(S);draw();};t.appendChild(b);}
+}
+function buildAnswer(){
+  const a=$('answerArea');a.innerHTML='';
+  if(P.type==='choice'){
+    const wrap=document.createElement('div');wrap.className='opts';
+    P.choices(S).forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="k">${o.k}</span><span>${o.label}</span>`;
+      b.onclick=()=>{S.picked=i;submit();};wrap.appendChild(b);});
+    a.appendChild(wrap);
+  } else if(P.type==='number'){
+    const row=document.createElement('div');row.className='answerRow';
+    row.innerHTML=`<input id="numIn" type="number" step="0.1" placeholder="?"> <span class="unit">${P.unit||''}</span>`;
+    const b=document.createElement('button');b.className='btn';b.textContent=P.submitLabel||'Submit';b.onclick=submit;row.appendChild(b);
+    a.appendChild(row);
+    setTimeout(()=>{const inp=$('numIn');inp.focus();inp.onkeydown=e=>{if(e.key==='Enter')submit();};inp.oninput=()=>S.value=inp.value;},30);
+  } else {
+    const b=document.createElement('button');b.className='btn';b.style.marginTop='10px';b.textContent=P.submitLabel||'🔓 Check';b.onclick=submit;a.appendChild(b);
+  }
+}
+
+/* ===================== DRAW ===================== */
+function draw(){clear();
+  // subtle blueprint frame
+  ctx.strokeStyle='#274070';ctx.lineWidth=2;ctx.strokeRect(10,10,W-20,H-20);
+  if(P&&P.draw)P.draw(S);
+}
+
+/* ===================== CANVAS INPUT ===================== */
+function cvPos(e){const r=cv.getBoundingClientRect();const sx=cv.width/r.width,sy=cv.height/r.height;const cx=(e.touches?e.touches[0].clientX:e.clientX),cy=(e.touches?e.touches[0].clientY:e.clientY);return{x:(cx-r.left)*sx,y:(cy-r.top)*sy};}
+cv.addEventListener('mousedown',e=>{const p=cvPos(e);if(P.onDown)P.onDown(S,p.x,p.y);else if(P.interact)P.interact(S,p.x,p.y);});
+cv.addEventListener('mousemove',e=>{if(P.onMove){const p=cvPos(e);P.onMove(S,p.x,p.y);}});
+window.addEventListener('mouseup',()=>{if(P&&P.onUp)P.onUp(S);});
+cv.addEventListener('touchstart',e=>{e.preventDefault();const p=cvPos(e);if(P.onDown)P.onDown(S,p.x,p.y);else if(P.interact)P.interact(S,p.x,p.y);},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();if(P.onMove){const p=cvPos(e);P.onMove(S,p.x,p.y);}},{passive:false});
+cv.addEventListener('touchend',()=>{if(P&&P.onUp)P.onUp(S);});
+
+/* ===================== SUBMIT / CHECK ===================== */
+function submit(){
+  if(P.type==='number'){const inp=$('numIn');if(inp)S.value=inp.value;}
+  const ok=P.check(S);
+  if(ok){
+    G.solved[G.idx]=true;G.keys++;
+    const base=100, penalty=0; // per-room base
+    G.score+=base;
+    $('wScore').textContent=G.score;$('wKeys').textContent=G.keys;
+    roomSolved();
+  } else {
+    G.mistakes++;G.score=Math.max(0,G.score-10);
+    if(P.type==='choice'){
+      // show correct/wrong
+      const opts=document.querySelectorAll('#answerArea .opt');
+      opts.forEach((o,i)=>{if(i===S.picked)o.classList.add('wrong');if(i===S.correctIdx)o.classList.add('correct');});
+      setTimeout(()=>{opts.forEach(o=>o.classList.remove('wrong','correct'));S.picked=null;draw();buildAnswer();},1400);
+    }
+    toast('❌ Not quite — try again. (−10)');
+    draw();
+  }
+}
+function roomSolved(){
+  const html=`
+    <h2 class="center">🔓 Room Unlocked!</h2>
+    <p class="center">You solved <b>${roomTitle(P)}</b>.</p>
+    <div class="factline">🎓 ${P.teach}</div>
+    <div class="center" style="margin-top:16px"><button class="btn" id="nextRoom">${G.idx+1<G.rooms.length?'Next Room →':'Escape the Workshop! 🏆'}</button></div>`;
+  showModal(html);
+  $('nextRoom').onclick=()=>{closeModal();G.idx++;if(G.idx>=G.rooms.length)endGame();else loadRoom();};
+}
+
+/* ===================== HINTS ===================== */
+$('hintBtn').onclick=()=>{
+  G.hints++;G.score=Math.max(0,G.score-15);$('wScore').textContent=G.score;
+  const h=P.hint?P.hint(diff):'Look carefully at the shapes.';
+  showModal(`<h2>💡 Hint</h2><p>${h}</p><div class="center" style="margin-top:16px"><button class="btn ghost" id="closeHint">Got it</button></div>`);
+  $('closeHint').onclick=closeModal;
+};
+
+/* ===================== END ===================== */
+function endGame(){
+  const rooms=G.rooms.length;
+  let stars=1;
+  if(G.mistakes<=2&&G.hints<=2)stars=2;
+  if(G.mistakes===0&&G.hints===0)stars=3;
+  const bonus=stars*80+Math.max(0,60-G.mistakes*10-G.hints*10);
+  G.score+=bonus;
+  const prog=loadProg();const prev=prog[G.w.id]||{stars:0};
+  prog[G.w.id]={stars:Math.max(prev.stars,stars),done:true,best:Math.max(prev.best||0,G.score)};
+  saveProg(prog);
+  const html=`
+    <h2 class="center">🏆 Workshop Escaped!</h2>
+    <p class="center">${G.w.name}</p>
+    <div class="center" style="font-size:34px;margin:8px 0">${'★'.repeat(stars)}<span style="opacity:.2">${'★'.repeat(3-stars)}</span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${G.score}</div><div class="l">Score</div></div>
+      <div class="kpi"><div class="v">${rooms}</div><div class="l">Rooms Solved</div></div>
+      <div class="kpi"><div class="v">${G.mistakes}</div><div class="l">Mistakes</div></div>
+      <div class="kpi"><div class="v">${G.hints}</div><div class="l">Hints Used</div></div>
+    </div>
+    <div class="factline">🎓 You used <b>rotation, symmetry, structure, and measurement</b> — the same reasoning real architects and engineers use to design safe, balanced buildings.</div>
+    <div style="display:flex;gap:10px;margin-top:16px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="againBtn">Play Again</button>
+      <button class="btn ghost" id="menuBtn">Choose Workshop</button>
+    </div>`;
+  showModal(html);
+  $('againBtn').onclick=()=>{closeModal();startWorkshop(G.w);};
+  $('menuBtn').onclick=()=>{closeModal();$('game').classList.add('hidden');$('menu').classList.remove('hidden');renderMenu();};
+}
+
+/* ===================== MODAL ===================== */
+function showModal(html){$('modal').innerHTML=html;$('overlay').classList.remove('hidden');}
+function closeModal(){$('overlay').classList.add('hidden');}
+
+/* polyfill roundRect for older engines */
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);return this;};}
+
+renderMenu();
+</script>

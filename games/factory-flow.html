@@ -1,0 +1,632 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory Flow</title>
+<style>
+:root{
+  --bg:#141018; --bg2:#1a1420; --panel:#221a2c; --panel2:#2a2036;
+  --ink:#f6eefc; --muted:#c3a7d6; --line:#3d2f4d;
+  --belt:#4a3b58; --amber:#ffb454; --green:#57e39a; --red:#ff6b6b; --cyan:#4fd6e0; --purple:#b98cff; --gold:#ffd166;
+  --accent:#b98cff;
+  --shadow:0 14px 44px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(1000px 600px at 85% -10%,#3a2a5544,transparent),
+    radial-gradient(800px 600px at -10% 110%,#4a2a5533,transparent),
+    linear-gradient(160deg,var(--bg),var(--bg2));
+  min-height:100%;overflow-x:hidden;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 18px 60px}
+h1,h2,h3{margin:0}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+.hidden{display:none!important}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .mark{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:linear-gradient(145deg,#5a3d7a,#33244a);box-shadow:var(--shadow);border:1px solid #6b4d8f}
+.logo h1{font-size:22px;letter-spacing:.5px}
+.logo .sub{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;display:flex;align-items:center;gap:8px}
+.chip b{color:var(--purple)}
+.music{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 8px}
+.music button{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-size:12px;color:var(--muted);transition:.15s}
+.music button:hover{color:var(--ink);border-color:#5a4570}
+.music button.on{background:linear-gradient(145deg,#7a4fb0,#5a3a86);color:#fff;border-color:#b98cff;box-shadow:0 0 0 1px #b98cff inset}
+.music .lbl{font-size:11px;color:var(--muted);padding:0 4px}
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.panel h2{font-size:15px;letter-spacing:.4px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--purple)}
+.small{font-size:12px;color:var(--muted)}
+.center{text-align:center}
+.btn{background:linear-gradient(160deg,var(--purple),#8a5fd0);color:#160b26;font-weight:800;border-radius:12px;padding:12px 18px;font-size:14px;transition:.15s;box-shadow:0 8px 22px rgba(185,140,255,.35)}
+.btn:hover{filter:brightness(1.09);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);box-shadow:none;font-weight:600}
+.btn.ghost:hover{color:var(--ink);border-color:#5a4570}
+.btn.green{background:linear-gradient(160deg,var(--green),#3ab97a);color:#052718;box-shadow:0 8px 22px rgba(87,227,154,.3)}
+
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:16px}
+.mod{background:#2a2036;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;transition:.15s;position:relative}
+.mod:hover:not(.locked){transform:translateY(-3px);border-color:var(--purple);box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.mod.locked{opacity:.45;cursor:not-allowed}
+.mod .em{font-size:30px}
+.mod .mn{font-size:14px;font-weight:700;margin-top:6px}
+.mod .ms{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}
+.mod .badge{position:absolute;top:10px;right:10px;font-size:11px;background:#1c1428;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.mod .star{color:var(--gold)}
+.diff{display:inline-flex;gap:6px;margin:10px 0}
+.diff button{background:#2a2036;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--muted)}
+.diff button.on{background:linear-gradient(145deg,#7a4fb0,#5a3a86);color:#fff;border-color:#b98cff}
+
+.factorygrid{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-top:14px}
+@media(max-width:880px){.factorygrid{grid-template-columns:1fr}}
+.stage{background:linear-gradient(#1a1424,#140f1c);border:1px solid var(--line);border-radius:16px;padding:8px}
+.stage canvas{display:block;width:100%;border-radius:10px;background:#120c1a}
+
+.order{background:#1c1428;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.order .em{font-size:32px}
+.order .info{flex:1}
+.order .t{font-size:14px;font-weight:700}
+.order .d{font-size:12px;color:var(--muted);margin-top:2px}
+
+.stations{display:flex;flex-direction:column;gap:8px}
+.st{background:#1c1428;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.st .row1{display:flex;align-items:center;gap:10px}
+.st .em{font-size:22px;width:30px;text-align:center}
+.st .nm{font-size:13px;font-weight:600;flex:1}
+.st .time{font-size:12px;color:var(--muted)}
+.st.bottleneck{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.st .bar{height:8px;border-radius:6px;background:#0f0a16;overflow:hidden;margin-top:8px;position:relative}
+.st .bar i{display:block;height:100%;border-radius:6px;transition:width .3s}
+.st .ctrls{display:flex;gap:6px;margin-top:8px}
+.miniBtn{background:#2a2036;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11px;color:var(--muted);transition:.15s}
+.miniBtn:hover{border-color:var(--purple);color:var(--ink)}
+.miniBtn:disabled{opacity:.35;cursor:not-allowed}
+.tagB{font-size:10px;background:#3a1420;color:#ff9b9b;border:1px solid #6b2a3a;border-radius:6px;padding:1px 6px;margin-left:6px}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.stat{background:#1c1428;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.stat .v{font-size:19px;font-weight:800}
+.stat .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.v.good{color:var(--green)}.v.bad{color:var(--red)}.v.warn{color:var(--amber)}.v.cash{color:var(--gold)}
+
+.controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.log{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.logi{font-size:12px;line-height:1.4;padding:7px 9px;border-radius:9px;background:#1c1428;border-left:3px solid var(--line)}
+.logi.good{border-left-color:var(--green)}.logi.bad{border-left-color:var(--red)}.logi.warn{border-left-color:var(--amber)}
+
+.overlay{position:fixed;inset:0;background:rgba(10,6,16,.82);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:50;padding:20px}
+.modal{max-width:600px;width:100%;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid #6b4d8f;border-radius:22px;padding:26px;box-shadow:var(--shadow);max-height:90vh;overflow:auto}
+.modal h2{font-size:22px;margin-bottom:6px}
+.modal p{color:var(--muted);line-height:1.55;font-size:14px}
+.factline{font-size:13px;color:var(--muted);background:#1c1428;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;line-height:1.5}
+.factline b{color:var(--purple)}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.kpi{background:#1c1428;border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:96px}
+.kpi .v{font-size:24px;font-weight:800;color:var(--purple)}
+.kpi .l{font-size:11px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120%);background:#2a2036;border:1px solid var(--purple);color:var(--ink);padding:12px 20px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);z-index:80;transition:transform .35s;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.progressbar{height:6px;background:#0f0a16;border-radius:6px;overflow:hidden;margin-top:8px}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));transition:width .3s}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#3a2f4a;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+.upsell{display:flex;flex-direction:column;gap:9px}
+.up{text-align:left;background:#1c1428;border:1px solid var(--line);border-radius:12px;padding:11px 13px;transition:.15s}
+.up:hover:not(:disabled){border-color:var(--purple);transform:translateX(3px)}
+.up:disabled{opacity:.4;cursor:not-allowed}
+.up .ut{font-size:13px;font-weight:700;display:flex;justify-content:space-between}
+.up .ud{font-size:11px;color:var(--muted);margin-top:3px}
+.cost{color:var(--gold);font-weight:700}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo">
+      <div class="mark">🏭</div>
+      <div><h1>Factory Flow</h1><div class="sub">Design the line. Beat the bottleneck. Ship on time.</div></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="music">
+      <span class="lbl">🎵</span>
+      <button data-track="1">Assembly</button>
+      <button data-track="2">Groove</button>
+      <button data-track="3">Rush</button>
+      <button data-track="0" class="on">Off</button>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div id="menu" class="panel">
+    <h2><span class="dot"></span> Choose a Factory</h2>
+    <p class="small">Each factory is a full production shift (about 15 minutes). Arrange and upgrade your workstations to fill customer orders before the shift ends. Higher profit and quality earn more stars. New factories unlock as you succeed.</p>
+    <div class="diff">
+      <span class="small" style="align-self:center;margin-right:6px">Mode:</span>
+      <button id="diffM" class="on" data-diff="M">🙂 Foreman (watch the flow)</button>
+      <button id="diffE" data-diff="E">🔬 Manager (units, cost &amp; profit)</button>
+    </div>
+    <div id="mods" class="mods"></div>
+  </div>
+
+  <!-- GAME -->
+  <div id="game" class="hidden">
+    <div class="top" style="margin-bottom:12px">
+      <button class="btn ghost" id="backBtn">← Factories</button>
+      <div class="spacer"></div>
+      <div class="chip">Factory: <b id="fName">—</b></div>
+      <div class="chip">Order <b id="fOrder">1</b>/<b id="fOrders">5</b></div>
+      <div class="chip">💰 <b id="fCash">0</b></div>
+    </div>
+
+    <div class="order" id="orderCard">
+      <div class="em" id="oEm">📦</div>
+      <div class="info"><div class="t" id="oTitle">—</div><div class="d" id="oDesc">—</div></div>
+      <div style="text-align:right"><div class="small">Time left</div><div style="font-size:22px;font-weight:800" id="oTimer" class="badge-timer">--</div></div>
+    </div>
+    <div class="progressbar"><i id="oProg" style="width:0%"></i></div>
+
+    <div class="factorygrid">
+      <div>
+        <div class="stage"><canvas id="cv" width="720" height="360"></canvas></div>
+        <div class="stats" style="margin-top:10px">
+          <div class="stat"><div class="v" id="sMade">0</div><div class="l">Shipped / Goal</div></div>
+          <div class="stat"><div class="v" id="sRate">0</div><div class="l">Units / min</div></div>
+          <div class="stat"><div class="v" id="sQual">100%</div><div class="l">Quality (pass)</div></div>
+          <div class="stat"><div class="v cash" id="sProfit">$0</div><div class="l">Profit so far</div></div>
+        </div>
+        <div class="controls">
+          <button class="btn green" id="runBtn">▶ Start Line</button>
+          <button class="btn ghost" id="pauseBtn" disabled>⏸ Pause</button>
+          <button class="btn ghost" id="speedBtn">⏩ Speed: 1×</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="panel">
+          <h2><span class="dot"></span> Workstations</h2>
+          <div class="stations" id="stations"></div>
+          <div class="small" style="margin-top:8px">🔴 The slowest station is the <b style="color:#ff9b9b">bottleneck</b> — it limits your whole line.</div>
+        </div>
+        <div class="panel">
+          <h2><span class="dot"></span> Shift Log</h2>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="overlay" class="overlay hidden"><div class="modal" id="modal"></div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ===================== MUSIC ENGINE ===================== */
+const Music=(()=>{
+  let ctx=null,master=null,cur=0,timer=null;
+  const scales={1:[0,3,5,7,10,12],2:[0,2,3,5,7,9,10],3:[0,2,5,7,9,12,14]};
+  const base={1:110,2:130,3:98};
+  function ensure(){if(ctx)return;ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);}
+  function note(f,t,dur,type,vol,pan){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;const p=ctx.createStereoPanner?ctx.createStereoPanner():null;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);if(p){p.pan.value=pan||0;g.connect(p);p.connect(master);}else g.connect(master);o.start(t);o.stop(t+dur+0.05);}
+  function schedule(){
+    const sc=scales[cur],f0=base[cur];let t=ctx.currentTime+0.05;
+    const beat=cur===3?0.24:(cur===2?0.34:0.3);
+    for(let i=0;i<64;i++){
+      const step=i%16;
+      // industrial kick
+      if(step%4===0)note(f0/2,t,0.18,'sine',0.14,0);
+      // clank on offbeats
+      if(step%4===2)note(f0*4,t,0.04,'square',0.03,(i%2?0.3:-0.3));
+      // bass groove
+      if(step%2===0){const n=sc[(i)%sc.length];note(f0*Math.pow(2,n/12),t,beat*1.2,'triangle',0.09,0);}
+      // lead
+      if(cur!==1?Math.random()<0.65:step%4===0){const n=sc[(i*3+i%4)%sc.length]+12;note(f0*Math.pow(2,n/12),t,beat*0.8,cur===2?'sawtooth':'square',0.045,(i%2?0.35:-0.35));}
+      // hats for rush
+      if(cur===3)note(f0*8,t,0.02,'square',0.015,0.2);
+      t+=beat;
+    }
+    timer=setTimeout(schedule,(t-ctx.currentTime-0.1)*1000);
+  }
+  function play(track){ensure();if(ctx.state==='suspended')ctx.resume();if(track===cur&&track!==0)return;if(timer){clearTimeout(timer);timer=null;}cur=track;if(track===0){master.gain.linearRampToValueAtTime(0,ctx.currentTime+0.4);return;}master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(master.gain.value,ctx.currentTime);master.gain.linearRampToValueAtTime(0.42,ctx.currentTime+0.6);schedule();}
+  return{play};
+})();
+document.querySelectorAll('.music button').forEach(b=>{b.onclick=()=>{Music.play(+b.dataset.track);document.querySelectorAll('.music button').forEach(x=>x.classList.remove('on'));b.classList.add('on');};});
+
+/* ===================== PRODUCTS + FACTORIES ===================== */
+/* Each factory = a product with a set of stations. Each station: name, emoji,
+   baseTime (seconds per unit), can be upgraded (faster) / add worker (parallel).
+   Orders (5+) scale the goal, deadline, and add twists (defects, rush, breakdown). */
+
+const FACTORIES=[
+ {id:'toycar',name:'Toy Car Works',em:'🚗',prod:'Toy Cars',blurb:'Your first line. Learn stations, timing, and the bottleneck.',
+  stations:[
+    {nm:'Mold body',em:'🧱',base:3.0},
+    {nm:'Attach wheels',em:'⚙️',base:4.5},
+    {nm:'Paint',em:'🎨',base:3.5},
+    {nm:'Box up',em:'📦',base:2.5},
+  ],
+  price:12, matCost:3,
+  orders:[
+    {em:'🧸',t:'Corner Toy Store',n:8,secs:70,defectRisk:0.05},
+    {em:'🏪',t:'Mega Mart',n:14,secs:95,defectRisk:0.06},
+    {em:'🎁',t:'Birthday Rush',n:12,secs:60,defectRisk:0.05,rush:true},
+    {em:'🏭',t:'Wholesale Order',n:20,secs:120,defectRisk:0.08},
+    {em:'⭐',t:'Quality Contract',n:16,secs:110,defectRisk:0.10,qualityTarget:0.9},
+  ]},
+ {id:'birdhouse',name:'Birdhouse Workshop',em:'🏠',prod:'Birdhouses',blurb:'Wood cutting is slow. Where\'s the bottleneck?',
+  stations:[
+    {nm:'Cut wood',em:'🪚',base:5.0},
+    {nm:'Sand pieces',em:'🧽',base:3.0},
+    {nm:'Assemble',em:'🔨',base:4.0},
+    {nm:'Seal &amp; paint',em:'🖌️',base:3.5},
+  ],
+  price:18, matCost:5,
+  orders:[
+    {em:'🌳',t:'Garden Center',n:7,secs:80,defectRisk:0.06},
+    {em:'🐦',t:'Bird Society',n:12,secs:105,defectRisk:0.07},
+    {em:'🏫',t:'School Craft Fair',n:10,secs:70,defectRisk:0.05,rush:true},
+    {em:'🛒',t:'Home Store Chain',n:16,secs:125,defectRisk:0.09,breakdown:true},
+    {em:'⭐',t:'Handmade Boutique',n:12,secs:110,defectRisk:0.10,qualityTarget:0.92},
+  ]},
+ {id:'bracelet',name:'Bracelet Studio',em:'💎',prod:'Bracelets',blurb:'Fast, delicate work — quality control matters most here.',
+  stations:[
+    {nm:'String beads',em:'🔵',base:4.0},
+    {nm:'Add charm',em:'✨',base:2.5},
+    {nm:'Clasp',em:'🔗',base:3.0},
+    {nm:'Inspect',em:'🔍',base:2.0,qc:true},
+    {nm:'Gift wrap',em:'🎀',base:2.5},
+  ],
+  price:15, matCost:4,
+  orders:[
+    {em:'💐',t:'Gift Shop',n:10,secs:75,defectRisk:0.10},
+    {em:'💍',t:'Jewelry Boutique',n:14,secs:95,defectRisk:0.12,qualityTarget:0.9},
+    {em:'🎉',t:'Party Favors',n:18,secs:80,defectRisk:0.10,rush:true},
+    {em:'🏬',t:'Department Store',n:22,secs:130,defectRisk:0.11},
+    {em:'⭐',t:'Luxury Line',n:16,secs:120,defectRisk:0.14,qualityTarget:0.95},
+  ]},
+ {id:'snackbox',name:'Snack Box Packers',em:'🍿',prod:'Snack Boxes',blurb:'High volume, tight deadlines. Balance the whole line.',
+  stations:[
+    {nm:'Fill snacks',em:'🍪',base:2.5},
+    {nm:'Add drink',em:'🧃',base:2.0},
+    {nm:'Seal box',em:'🔒',base:3.5},
+    {nm:'Label',em:'🏷️',base:1.8},
+    {nm:'Load pallet',em:'🚚',base:2.2},
+  ],
+  price:9, matCost:3,
+  orders:[
+    {em:'🏟️',t:'Stadium Kiosk',n:16,secs:85,defectRisk:0.05},
+    {em:'✈️',t:'Airline Catering',n:24,secs:120,defectRisk:0.06,qualityTarget:0.9},
+    {em:'🎬',t:'Movie Night Rush',n:20,secs:70,defectRisk:0.05,rush:true},
+    {em:'🏢',t:'Office Delivery',n:28,secs:140,defectRisk:0.07,breakdown:true},
+    {em:'⭐',t:'Premium Subscription',n:22,secs:130,defectRisk:0.08,qualityTarget:0.93},
+  ]},
+ {id:'gigafactory',name:'The Giga-Line',em:'🤖',prod:'Robot Kits',blurb:'Final challenge: 6 stations, breakdowns, and quality contracts.',
+  stations:[
+    {nm:'Cut chassis',em:'🔩',base:4.5},
+    {nm:'Wire circuits',em:'⚡',base:5.0},
+    {nm:'Attach motor',em:'🔧',base:4.0},
+    {nm:'Program chip',em:'💾',base:3.5},
+    {nm:'Test unit',em:'🧪',base:3.0,qc:true},
+    {nm:'Package',em:'📦',base:2.5},
+  ],
+  price:28, matCost:8,
+  orders:[
+    {em:'🏫',t:'STEM Classroom',n:9,secs:90,defectRisk:0.08},
+    {em:'🛰️',t:'Science Museum',n:12,secs:110,defectRisk:0.09,qualityTarget:0.9},
+    {em:'🎮',t:'Toy Expo Rush',n:14,secs:80,defectRisk:0.08,rush:true},
+    {em:'🏭',t:'Distributor Bulk',n:20,secs:150,defectRisk:0.10,breakdown:true},
+    {em:'⭐',t:'Flagship Contract',n:16,secs:140,defectRisk:0.12,qualityTarget:0.95},
+  ]},
+];
+
+/* ===================== STATE ===================== */
+let diff='M',F=null;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');const W=cv.width,H=cv.height;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400);}
+const SAVE_KEY='factory_flow_progress';
+function loadProg(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){return{}}}
+function saveProg(p){try{localStorage.setItem(SAVE_KEY,JSON.stringify(p))}catch(e){}}
+
+/* ===================== MENU ===================== */
+function renderMenu(){
+  const prog=loadProg(),mods=$('mods');mods.innerHTML='';
+  FACTORIES.forEach((f,i)=>{
+    const unlocked=i===0||(prog[FACTORIES[i-1].id]&&prog[FACTORIES[i-1].id].done);
+    const stars=prog[f.id]?prog[f.id].stars:0;
+    const el=document.createElement('button');el.className='mod'+(unlocked?'':' locked');
+    el.innerHTML=`<div class="em">${f.em}</div><div class="mn">${f.name}</div><div class="ms">${f.blurb}</div>
+      <div class="badge">${unlocked?(stars?'<span class="star">'+'★'.repeat(stars)+'</span>':'Open'):'🔒'}</div>`;
+    if(unlocked)el.onclick=()=>startFactory(f);
+    mods.appendChild(el);
+  });
+}
+document.querySelectorAll('.diff button').forEach(b=>{b.onclick=()=>{diff=b.dataset.diff;document.querySelectorAll('.diff button').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(F)renderStations();};});
+$('backBtn').onclick=()=>{stopLoop();$('game').classList.add('hidden');$('menu').classList.remove('hidden');renderMenu();};
+
+/* ===================== START FACTORY / ORDER ===================== */
+function startFactory(f){
+  F={
+    f, orderIdx:0, cash:0, totalProfit:0,
+    stations:f.stations.map(s=>({...s,workers:1,upgrades:0,time:s.base,down:false,downTimer:0,prog:0,queue:0})),
+    running:false, speed:1, loopH:null, lastTs:0,
+    made:0, defects:0, shipped:0, boxes:[], t:0,
+  };
+  $('menu').classList.add('hidden');$('game').classList.remove('hidden');
+  $('fName').textContent=f.name;$('fOrders').textContent=f.orders.length;
+  loadOrder();
+}
+function loadOrder(){
+  const f=F.f,o=f.orders[F.orderIdx];
+  F.order=o;F.made=0;F.defects=0;F.shipped=0;F.t=0;F.boxes=[];F.running=false;
+  // reset transient station state but KEEP upgrades/workers across orders
+  F.stations.forEach(s=>{s.prog=0;s.queue=0;s.down=false;s.downTimer=0;});
+  F.stations[0].queue=o.n; // raw materials waiting at first station
+  $('fOrder').textContent=F.orderIdx+1;$('fCash').textContent='$'+F.cash;
+  $('oEm').textContent=o.em;$('oTitle').textContent=o.t+' — '+o.n+' '+f.prod;
+  let twists=[];if(o.rush)twists.push('⏰ Rush order (short deadline)');if(o.breakdown)twists.push('🔧 Machines may break down');if(o.qualityTarget)twists.push('⭐ Needs '+(o.qualityTarget*100)+'% quality');
+  $('oDesc').textContent=twists.length?twists.join('  ·  '):'Standard order. Ship '+o.n+' good units before time runs out.';
+  $('runBtn').disabled=false;$('runBtn').textContent='▶ Start Line';$('pauseBtn').disabled=true;
+  F.log=[];addLog('New order: '+o.t+' wants '+o.n+' '+f.prod+' in '+o.secs+'s.','');
+  renderStations();updateStats();drawFactory();
+  $('oTimer').textContent=o.secs+'s';$('oProg').style.width='0%';
+}
+
+/* ===================== STATIONS UI ===================== */
+function renderStations(){
+  const box=$('stations');box.innerHTML='';
+  const bn=bottleneckIdx();
+  F.stations.forEach((s,i)=>{
+    const el=document.createElement('div');el.className='st'+(i===bn?' bottleneck':'');
+    const rate=(60/effTime(s)).toFixed(1);
+    const detail = diff==='E'
+      ? `${effTime(s).toFixed(1)}s/unit · ${rate}/min${s.workers>1?' · '+s.workers+' workers':''}`
+      : `${s.workers>1?s.workers+' workers · ':''}${effTime(s)<=2.5?'⚡ fast':effTime(s)<=4?'steady':'🐌 slow'}`;
+    el.innerHTML=`
+      <div class="row1">
+        <div class="em">${s.em}</div>
+        <div class="nm">${s.nm}${i===bn?'<span class="tagB">BOTTLENECK</span>':''}${s.qc?' 🔍':''}</div>
+        <div class="time">${detail}</div>
+      </div>
+      <div class="bar"><i style="width:${Math.min(100,s.prog*100)}%;background:${s.down?'#ff6b6b':i===bn?'linear-gradient(90deg,#ff8a5c,#ffb454)':'linear-gradient(90deg,#7a4fb0,#b98cff)'}"></i></div>
+      <div class="ctrls">
+        <button class="miniBtn" data-act="upgrade" data-i="${i}" ${F.cash<upgradeCost(s)?'disabled':''}>⬆ Upgrade <span class="cost">$${upgradeCost(s)}</span></button>
+        <button class="miniBtn" data-act="worker" data-i="${i}" ${F.cash<workerCost(s)?'disabled':''}>➕ Worker <span class="cost">$${workerCost(s)}</span></button>
+      </div>`;
+    box.appendChild(el);
+  });
+  box.querySelectorAll('.miniBtn').forEach(b=>{b.onclick=()=>{const i=+b.dataset.i;b.dataset.act==='upgrade'?upgradeStation(i):addWorker(i);};});
+}
+function effTime(s){return s.time/s.workers;}
+function upgradeCost(s){return 20+s.upgrades*15;}
+function workerCost(s){return 25+(s.workers-1)*20;}
+function upgradeStation(i){const s=F.stations[i];const c=upgradeCost(s);if(F.cash<c)return;F.cash-=c;s.upgrades++;s.time=Math.max(1.0,s.time*0.78);addLog('⬆ Upgraded '+s.nm+' — 22% faster.','good');F.cash=Math.round(F.cash);refresh();}
+function addWorker(i){const s=F.stations[i];const c=workerCost(s);if(F.cash<c)return;F.cash-=c;s.workers++;addLog('➕ Added worker to '+s.nm+' — now runs in parallel.','good');refresh();}
+function refresh(){$('fCash').textContent='$'+F.cash;renderStations();updateStats();drawFactory();}
+
+function bottleneckIdx(){
+  let idx=0,mx=-1;F.stations.forEach((s,i)=>{const t=effTime(s);if(t>mx){mx=t;idx=i;}});return idx;
+}
+
+/* ===================== SIMULATION LOOP ===================== */
+$('runBtn').onclick=()=>{if(!F.running){F.running=true;$('runBtn').disabled=true;$('pauseBtn').disabled=false;$('pauseBtn').textContent='⏸ Pause';F.lastTs=performance.now();startLoop();addLog('▶ Line started!','');}};
+$('pauseBtn').onclick=()=>{if(F.running){F.running=false;stopLoop();$('runBtn').disabled=false;$('runBtn').textContent='▶ Resume';$('pauseBtn').disabled=true;}};
+$('speedBtn').onclick=()=>{F.speed=F.speed===1?2:(F.speed===2?3:1);$('speedBtn').textContent='⏩ Speed: '+F.speed+'×';};
+
+function startLoop(){stopLoop();F.loopH=requestAnimationFrame(tick);}
+function stopLoop(){if(F&&F.loopH){cancelAnimationFrame(F.loopH);F.loopH=null;}}
+function tick(ts){
+  if(!F||!F.running){return;}
+  let dt=(ts-F.lastTs)/1000;F.lastTs=ts;dt=Math.min(0.1,dt)*F.speed;
+  step(dt);
+  F.loopH=requestAnimationFrame(tick);
+}
+function step(dt){
+  const o=F.order;F.t+=dt;
+  // breakdowns
+  if(o.breakdown){
+    F.stations.forEach(s=>{
+      if(s.down){s.downTimer-=dt;if(s.downTimer<=0){s.down=false;addLog('🔧 '+s.nm+' is fixed and running again.','good');}}
+      else if(Math.random()<0.0025*dt*60){s.down=true;s.downTimer=3+Math.random()*3;addLog('⚠️ '+s.nm+' broke down! Fixing...','bad');}
+    });
+  }
+  // process each station: a unit flows station 0 -> last
+  for(let i=0;i<F.stations.length;i++){
+    const s=F.stations[i];
+    if(s.down)continue;
+    if(s.queue>0 || s.prog>0){
+      if(s.prog===0 && s.queue>0){s.queue--;s.prog=0.001;}
+      if(s.prog>0){
+        s.prog+=dt/effTime(s);
+        if(s.prog>=1){
+          s.prog=0;
+          // unit completed at station i -> move to next station's queue
+          if(i<F.stations.length-1){
+            F.stations[i+1].queue++;
+          } else {
+            // finished product! quality check
+            let good=true;
+            if(Math.random()<o.defectRisk){
+              // QC station catches most defects
+              const hasQC=F.stations.some(st=>st.qc);
+              if(hasQC && Math.random()<0.75){good=false;/*caught, scrapped*/F.defects++;addLog('🔍 Caught a defect — scrapped before shipping.','warn');}
+              else{good=false;F.defects++;addLog('❌ A defective unit slipped out!','bad');}
+            }
+            F.made++;
+            if(good){F.shipped++;}
+          }
+        }
+      }
+    }
+  }
+  // spawn visual box occasionally
+  updateStats();drawFactory();
+  // timer
+  const left=Math.max(0,o.secs-F.t);
+  $('oTimer').textContent=Math.ceil(left)+'s';
+  $('oProg').style.width=(F.t/o.secs*100)+'%';
+  if(left<=0){F.running=false;stopLoop();endOrder(false);return;}
+  if(F.shipped>=o.n){F.running=false;stopLoop();endOrder(true);return;}
+  // periodic bottleneck refresh (cheap)
+  if(Math.floor(F.t*2)%2===0){/* keep UI light */}
+  renderStationsBars();
+}
+function renderStationsBars(){
+  // update only bar widths + bottleneck class cheaply
+  const bn=bottleneckIdx();
+  const els=$('stations').children;
+  F.stations.forEach((s,i)=>{const el=els[i];if(!el)return;const bar=el.querySelector('.bar i');if(bar)bar.style.width=Math.min(100,s.prog*100)+'%';el.classList.toggle('bottleneck',i===bn);});
+}
+
+/* ===================== STATS + DRAW ===================== */
+function updateStats(){
+  const o=F.order;
+  $('sMade').textContent=F.shipped+' / '+o.n;
+  const rate=(60/effTime(F.stations[bottleneckIdx()])).toFixed(1); // line rate ≈ slowest station
+  $('sRate').textContent=diff==='E'?rate:(rate>18?'Fast':rate>10?'OK':'Slow');
+  const q=F.made>0?Math.round(F.shipped/F.made*100):100;
+  $('sQual').textContent=q+'%';
+  $('sQual').className='v '+(q>=90?'good':q>=75?'warn':'bad');
+  const profit=F.shipped*F.f.price - F.made*F.f.matCost;
+  $('sProfit').textContent='$'+profit;
+}
+function drawFactory(){
+  ctx.clearRect(0,0,W,H);
+  const n=F.stations.length;
+  const beltY=H/2;
+  // belt
+  ctx.fillStyle='#241a30';ctx.fillRect(30,beltY-26,W-60,52);
+  ctx.strokeStyle='#3d2f4d';ctx.lineWidth=2;ctx.strokeRect(30,beltY-26,W-60,52);
+  // belt treads (animated)
+  const off=(F?F.t*40*F.speed:0)%24;
+  ctx.strokeStyle='#4a3b58';ctx.lineWidth=3;
+  for(let x=40-off;x<W-40;x+=24){ctx.beginPath();ctx.moveTo(x,beltY-26);ctx.lineTo(x,beltY+26);ctx.stroke();}
+  // stations along belt
+  const gap=(W-120)/n;
+  const bn=bottleneckIdx();
+  for(let i=0;i<n;i++){
+    const s=F.stations[i];const x=60+gap*i+gap/2;
+    // machine box
+    ctx.fillStyle=s.down?'#3a1420':(i===bn?'#3a2a1a':'#2a2036');
+    ctx.strokeStyle=s.down?'#ff6b6b':(i===bn?'#ffb454':'#6b4d8f');ctx.lineWidth=2;
+    roundRect(x-42,beltY-88,84,52,10);ctx.fill();ctx.stroke();
+    ctx.font='26px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(s.down?'🔧':s.em,x,beltY-62);
+    // progress ring under machine
+    ctx.fillStyle='#c3a7d6';ctx.font='11px Segoe UI';ctx.fillText('#'+(i+1),x,beltY-100);
+    // queue count (WIP piling up = bottleneck visual)
+    if(s.queue>0){
+      ctx.fillStyle=i===bn?'#ffb454':'#b98cff';ctx.font='bold 13px Segoe UI';
+      ctx.fillText('▣'.repeat(Math.min(6,s.queue)),x,beltY-30);
+    }
+    // worker dots
+    for(let w=0;w<s.workers;w++){ctx.fillStyle='#4fd6e0';ctx.beginPath();ctx.arc(x-30+w*14,beltY-100,4,0,7);ctx.fill();}
+    // progress bar on machine
+    ctx.fillStyle='#120c1a';roundRect(x-34,beltY-44,68,6,3);ctx.fill();
+    ctx.fillStyle=i===bn?'#ffb454':'#b98cff';roundRect(x-34,beltY-44,68*Math.min(1,s.prog),6,3);ctx.fill();
+  }
+  // input pile + output shipping
+  ctx.font='24px sans-serif';ctx.textAlign='center';
+  ctx.fillStyle='#c3a7d6';ctx.font='12px Segoe UI';
+  ctx.fillText('RAW',52,beltY+44);ctx.fillText('SHIP →',W-58,beltY+44);
+  ctx.font='22px sans-serif';
+  const rawLeft=F.stations[0].queue;
+  ctx.fillText('📥',52,beltY);
+  ctx.fillText('🚚',W-52,beltY);
+  // shipped counter
+  ctx.fillStyle='#57e39a';ctx.font='bold 14px Segoe UI';
+  ctx.fillText('✓ '+F.shipped,W-52,beltY+62);
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+/* ===================== LOG ===================== */
+function addLog(msg,cls){if(!F.log)F.log=[];F.log.unshift({msg,cls});const box=$('log');box.innerHTML='';F.log.slice(0,25).forEach(l=>{const d=document.createElement('div');d.className='logi '+(l.cls||'');d.textContent=l.msg;box.appendChild(d);});}
+
+/* ===================== END ORDER ===================== */
+function endOrder(success){
+  const o=F.order,f=F.f;
+  const q=F.made>0?F.shipped/F.made:1;
+  const profit=F.shipped*f.price - F.made*f.matCost;
+  F.cash+=Math.max(0,profit);F.cash=Math.round(F.cash);
+  F.totalProfit+=profit;
+  const metQuality = !o.qualityTarget || q>=o.qualityTarget;
+  const metGoal = F.shipped>=o.n;
+  let bonus=0;
+  if(metGoal){bonus+=30;}
+  if(metQuality && o.qualityTarget){bonus+=40;}
+  F.cash+=bonus;
+  const teach = teachForOrder(success,metGoal,metQuality,q);
+  const title = metGoal ? (o.qualityTarget&&metQuality?'⭐ Contract Fulfilled!':'✅ Order Shipped!') : '⏰ Time\'s Up';
+  const html=`
+    <h2 class="center">${title}</h2>
+    <p class="center">${o.t}</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${F.shipped}/${o.n}</div><div class="l">Shipped</div></div>
+      <div class="kpi"><div class="v">${Math.round(q*100)}%</div><div class="l">Quality</div></div>
+      <div class="kpi"><div class="v">$${profit}</div><div class="l">Profit</div></div>
+      <div class="kpi"><div class="v">$${bonus}</div><div class="l">Bonus</div></div>
+    </div>
+    <div class="factline">🎓 ${teach}</div>
+    <div class="center" style="margin-top:16px">
+      ${F.orderIdx+1<f.orders.length
+        ? `<button class="btn" id="nextOrder">Next Order →</button> <button class="btn ghost" id="retryOrder">Retry This Order</button>`
+        : `<button class="btn" id="finishShift">Finish Shift 🏁</button>`}
+    </div>`;
+  showModal(html);
+  if($('nextOrder'))$('nextOrder').onclick=()=>{closeModal();F.orderIdx++;loadOrder();};
+  if($('retryOrder'))$('retryOrder').onclick=()=>{closeModal();loadOrder();};
+  if($('finishShift'))$('finishShift').onclick=()=>{closeModal();endShift();};
+}
+function teachForOrder(success,metGoal,metQuality,q){
+  const bn=F.stations[bottleneckIdx()];
+  if(!metGoal){
+    return `You ran out of time. Your <b>bottleneck</b> was <b>${bn.nm}</b> — the slowest station sets the speed of the whole line. Upgrade it or add a worker there next time, not the fast stations.`;
+  }
+  if(F.order.qualityTarget && !metQuality){
+    return `You shipped enough, but quality was only ${Math.round(q*100)}%. A <b>quality-control (🔍) station</b> catches defects before they reach the customer — worth the extra second per unit.`;
+  }
+  if(F.defects>0){
+    return `Nicely done! You had ${F.defects} defect(s). Faster isn't always better — pushing a line too hard can create defects. <b>Quality control</b> protects your profit.`;
+  }
+  return `Great flow! When every station takes about the <b>same time</b>, products move smoothly with no pile-ups. That balance is called a <b>balanced line</b> — the goal of production planning.`;
+}
+
+/* ===================== END SHIFT ===================== */
+function endShift(){
+  const f=F.f;
+  const prog=loadProg();
+  // stars from total profit vs a target
+  const target=f.orders.reduce((a,o)=>a+o.n,0)*f.price*0.4;
+  let stars=1;
+  if(F.totalProfit>=target)stars=2;
+  if(F.totalProfit>=target*1.6)stars=3;
+  const prev=prog[f.id]||{stars:0};
+  prog[f.id]={stars:Math.max(prev.stars,stars),done:true,best:Math.max(prev.best||0,Math.round(F.totalProfit))};
+  saveProg(prog);
+  const html=`
+    <h2 class="center">🏁 Shift Complete!</h2>
+    <p class="center">${f.name}</p>
+    <div class="center" style="font-size:34px;margin:8px 0">${'★'.repeat(stars)}<span style="opacity:.2">${'★'.repeat(3-stars)}</span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">$${Math.round(F.totalProfit)}</div><div class="l">Total Profit</div></div>
+      <div class="kpi"><div class="v">${f.orders.length}</div><div class="l">Orders Run</div></div>
+      <div class="kpi"><div class="v">$${F.cash}</div><div class="l">Cash on Hand</div></div>
+    </div>
+    <div class="factline">🎓 <b>What you learned:</b> A factory is only as fast as its <b>bottleneck</b>. Smart managers balance every station, add <b>quality control</b> to stop defects, and spend money where it removes the real slowdown — not everywhere at once.</div>
+    <div style="display:flex;gap:10px;margin-top:16px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="againBtn">Run Again</button>
+      <button class="btn ghost" id="menuBtn">Choose Factory</button>
+    </div>`;
+  showModal(html);
+  $('againBtn').onclick=()=>{closeModal();startFactory(f);};
+  $('menuBtn').onclick=()=>{closeModal();$('game').classList.add('hidden');$('menu').classList.remove('hidden');renderMenu();};
+}
+
+/* ===================== MODAL ===================== */
+function showModal(html){$('modal').innerHTML=html;$('overlay').classList.remove('hidden');}
+function closeModal(){$('overlay').classList.add('hidden');}
+
+renderMenu();
+</script>

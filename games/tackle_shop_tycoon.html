@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tackle Shop Tycoon</title>
+<style>
+  :root{
+    --bg:#eef7fb; --panel:#fff; --ink:#12384a; --soft:#5f8296;
+    --accent:#0e88b8; --accent2:#1fb6a6; --good:#2e9e6b; --bad:#d24d4d; --warn:#e0912a;
+    --line:#dcecf3; --shadow:0 6px 18px rgba(20,80,110,.14);
+  }
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif}
+  body{margin:0;background:linear-gradient(170deg,#eef7fb,#d7edf6);color:var(--ink);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
+  h1{margin:6px 0 2px;font-size:30px;color:var(--accent)}
+  .sub{color:var(--soft);margin:0 0 12px;font-size:14px}
+  .wrap{width:100%;max-width:900px}
+  .hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+  .stat{background:var(--panel);border-radius:14px;padding:8px 14px;box-shadow:var(--shadow);text-align:center;min-width:90px}
+  .stat b{display:block;font-size:22px}
+  .stat span{font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.5px}
+  .weather{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;
+    border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px;display:flex;
+    align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+  .weather .big{font-size:44px}
+  .weather h2{margin:0;font-size:22px}
+  .weather p{margin:2px 0 0;font-size:13px;opacity:.92}
+  .weather .demand{font-size:12px;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:20px;margin-top:6px;display:inline-block}
+  .card{background:var(--panel);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+  .card h2{margin:0 0 4px;font-size:20px;color:var(--accent)}
+  .card .hint{color:var(--soft);font-size:13px;margin:0 0 12px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px 6px;text-align:center;font-size:14px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;text-transform:uppercase;color:var(--soft);letter-spacing:.5px}
+  td.name{text-align:left;font-weight:bold}
+  .em{font-size:22px;vertical-align:middle;margin-right:4px}
+  .spoil{font-size:11px;color:var(--warn);font-weight:bold}
+  button{cursor:pointer;border:none;border-radius:10px;padding:7px 12px;font-weight:bold;font-size:13px;
+    background:var(--accent);color:#fff;box-shadow:0 3px 0 #0a6a90;transition:.1s}
+  button:active{transform:translateY(2px);box-shadow:0 1px 0 #0a6a90}
+  button:disabled{background:#c3d6df;box-shadow:0 3px 0 #aec5d0;cursor:not-allowed}
+  button.sm{padding:3px 9px;box-shadow:none;background:#fff;color:var(--accent);border:2px solid var(--line)}
+  button.big{font-size:18px;padding:14px 26px;background:var(--good);box-shadow:0 4px 0 #21734f}
+  button.big:active{box-shadow:0 1px 0 #21734f}
+  .stepper{display:inline-flex;align-items:center;gap:6px}
+  .pricebox{width:56px;text-align:center;border:2px solid var(--line);border-radius:8px;padding:4px;font-size:14px;font-weight:bold}
+  .demand-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 1px}
+  .row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);
+    color:#fff;padding:10px 18px;border-radius:24px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:30}
+  .toast.show{opacity:1}
+  /* day report */
+  #report{position:fixed;inset:0;background:rgba(18,56,74,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  #report .box{background:#fff;border-radius:20px;padding:22px;max-width:460px;width:100%;box-shadow:var(--shadow)}
+  #report h2{margin:0 0 8px;color:var(--accent)}
+  #report .line{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  #report .tot{font-weight:bold;font-size:18px;border:none;margin-top:6px}
+  footer{color:var(--soft);font-size:12px;margin:6px 0 20px;text-align:center;max-width:600px}
+  .tag{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:bold}
+  .tag.hot{background:#ffe3d0;color:#c85a1e}
+  .tag.cold{background:#dbeefb;color:#1f6fa8}
+
+  /* ============ DOCK FM (music dock) ============ */
+  .music-dock{position:fixed;top:16px;left:0;z-index:80;display:flex;align-items:flex-start;
+    transition:transform .3s ease;transform:translateX(-158px);}
+  .music-dock.open{transform:translateX(0);}
+  .music-panel{width:158px;background:#0e88b8;border:3px solid #12384a;border-left:none;border-radius:0 16px 16px 0;
+    padding:10px 8px;display:flex;flex-direction:column;gap:6px;}
+  .music-panel .mp-title{color:#fff;font-weight:bold;font-size:13px;text-align:center;}
+  .mtrack{font-family:inherit;font-size:12px;font-weight:bold;color:#e6f6ff;background:#0a6a90;border:2px solid #0a6a90;
+    border-radius:10px;padding:6px 6px;cursor:pointer;text-align:left;}
+  .mtrack.on{background:#1fb6a6;color:#08202b;border-color:#fff;box-shadow:0 0 10px rgba(31,182,166,.6);}
+  .music-tab{width:38px;background:#0e88b8;border:3px solid #12384a;border-left:none;border-radius:0 12px 12px 0;
+    color:#fff;font-size:18px;padding:8px 5px;cursor:pointer;font-family:inherit;}
+  .music-tab.playing{animation:mpulse 1s ease-in-out infinite;color:#fff;}
+  @keyframes mpulse{0%,100%{box-shadow:0 0 4px rgba(31,182,166,.4);}50%{box-shadow:0 0 14px rgba(31,182,166,.9);}}
+</style>
+</head>
+<body>
+  <!-- ============ DOCK FM ============ -->
+  <div class="music-dock" id="music-dock">
+    <div class="music-panel">
+      <div class="mp-title">🎧 DOCK FM</div>
+      <button class="mtrack" data-track="blues">🌅 Dockside Blues<br><small>slow morning harmonica</small></button>
+      <button class="mtrack" data-track="swing">🎣 Tackle Box Swing<br><small>upbeat shop shuffle</small></button>
+      <button class="mtrack" data-track="reel">🌊 Reel 'Em Rock<br><small>splashy surf rock</small></button>
+      <button class="mtrack" data-track="off">🔇 Off</button>
+    </div>
+    <button class="music-tab" id="music-tab">🎵</button>
+  </div>
+  <div class="wrap">
+    <h1>🎣 Tackle Shop Tycoon</h1>
+    <p class="sub">Run a bait &amp; tackle shop. Read the weather, stock smart, price right — get rich without letting the bait spoil!</p>
+
+    <div class="hud">
+      <div class="stat"><b id="hCash">$50</b><span>Cash</span></div>
+      <div class="stat"><b id="hDay">1</b><span>Day</span></div>
+      <div class="stat"><b id="hProfit">$0</b><span>Total Profit</span></div>
+      <div class="stat"><b id="hRep">★★★</b><span>Reputation</span></div>
+    </div>
+
+    <div class="weather" id="weatherCard">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="big" id="wxEmoji">☀️</div>
+        <div>
+          <h2 id="wxName">Sunny</h2>
+          <p id="wxDesc">Nice calm day on the water.</p>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px;opacity:.85">Fish are biting on:</div>
+        <div class="demand" id="wxDemand">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📦 Stock &amp; Price</h2>
+      <p class="hint">Order stock (buy price shown). Set your sell price. Green dots = high demand today, so anglers will pay more!</p>
+      <div style="overflow-x:auto">
+      <table id="shopTable">
+        <thead><tr>
+          <th class="name" style="text-align:left">Item</th>
+          <th>Demand<br>Today</th><th>On Shelf</th><th>Buy @</th><th>Order</th><th>Sell Price</th>
+        </tr></thead>
+        <tbody id="shopBody"></tbody>
+      </table>
+      </div>
+      <div class="row">
+        <button class="big" id="openBtn">🔔 Open Shop for the Day</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY REPORT -->
+  <div id="report"><div class="box">
+    <h2 id="rTitle">Day 1 Results</h2>
+    <div id="rLines"></div>
+    <div class="line tot"><span>Profit today</span><span id="rProfit">$0</span></div>
+    <p id="rNote" style="font-size:13px;color:var(--soft);margin:10px 0 4px"></p>
+    <div class="row"><button class="big" id="nextDay">Start Next Day →</button></div>
+  </div></div>
+
+  <div class="toast" id="toast"></div>
+  <footer>💡 <b>Supply &amp; demand:</b> when demand is high you can raise prices; overstock perishable bait and it spoils overnight = wasted money. Plan ahead!</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+(Math.round(n*100)/100).toString().replace(/\.00$/,'');
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
+
+// ================= DOCK FM: 3 GENERATED TRACKS =================
+let AC=null, currentTrack='off', musicTimer=null, musicStep=0, masterGain=null, noiseBuf=null, vinylSrc=null;
+function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); return AC; }
+function makeNoiseBuf(ctx){ const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); const d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*.25; return b; }
+function mtof(m){ return 440*Math.pow(2,(m-69)/12); }
+function drum(ctx,t,kind){
+  if(kind==='kick'){ const o=ctx.createOscillator(), g=ctx.createGain();
+    o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(38,t+.14);
+    g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.001,t+.22);
+    o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+.25);
+  } else if(kind==='snare'){ const n=ctx.createBufferSource(); n.buffer=noiseBuf;
+    const g=ctx.createGain(); g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.001,t+.16);
+    const f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1800;
+    n.connect(f); f.connect(g); g.connect(masterGain); n.start(t); n.stop(t+.18);
+  } else if(kind==='hat'||kind==='hatq'){ const n=ctx.createBufferSource(); n.buffer=noiseBuf;
+    const g=ctx.createGain(); g.gain.setValueAtTime(kind==='hat'?.10:.05,t); g.gain.exponentialRampToValueAtTime(.001,t+.05);
+    const f=ctx.createBiquadFilter(); f.type='highpass'; f.frequency.value=7000;
+    n.connect(f); f.connect(g); g.connect(masterGain); n.start(t); n.stop(t+.06);
+  } else if(kind==='shaker'){ const n=ctx.createBufferSource(); n.buffer=noiseBuf;
+    const g=ctx.createGain(); g.gain.setValueAtTime(.06,t); g.gain.exponentialRampToValueAtTime(.001,t+.08);
+    const f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=5000;
+    n.connect(f); f.connect(g); g.connect(masterGain); n.start(t); n.stop(t+.09); }
+}
+function tone(ctx,t,midi,dur,type,vol,detune){
+  const o=ctx.createOscillator(); o.type=type; o.frequency.value=mtof(midi);
+  if(detune) o.detune.value=detune;
+  const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02);
+  g.gain.setTargetAtTime(.0001,t+dur*.7,.06);
+  o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+dur+.3);
+}
+/* --- Dockside Blues: slow morning harmonica --- */
+const BLUES_WALK=[43,0,47,0, 50,0,53,0, 52,0,48,0, 45,0,41,0];
+function tickBlues(ctx,stepDur){
+  const t=ctx.currentTime, s=musicStep%16;
+  if(s===0||s===10) drum(ctx,t,'kick');
+  if(s===4||s===12) drum(ctx,t,'snare');
+  if(s%2===0) drum(ctx,t,'hatq');
+  const walk=BLUES_WALK[s];
+  if(walk) tone(ctx,t,walk,stepDur*1.8,'sine',.17);
+  if(musicStep%32===8) [60,64,67].forEach(m=>tone(ctx,t,m,2.6,'triangle',.06,Math.random()*8-4));
+  if(musicStep%64===40) tone(ctx,t,79,1.1,'sawtooth',.07); // lonesome harmonica bend
+}
+/* --- Tackle Box Swing: upbeat shop shuffle --- */
+const SWING_CHORDS=[[57,60,64],[60,64,67],[55,59,62],[53,57,60]];
+function tickSwing(ctx,stepDur){
+  const t=ctx.currentTime, s=musicStep%16;
+  if(s%4===0) drum(ctx,t,'kick');
+  if(s===4||s===12) drum(ctx,t,'snare');
+  if(s%2===1) drum(ctx,t,'hatq');
+  const chord=SWING_CHORDS[Math.floor((musicStep%64)/16)];
+  if(s===0) chord.forEach(m=>tone(ctx,t,m,stepDur*2.6,'triangle',.08));
+  if(s%2===0) tone(ctx,t,chord[0]-24,stepDur*.9,'square',.12);
+  if(s===6||s===14) drum(ctx,t,'shaker');
+}
+/* --- Reel 'Em Rock: splashy surf rock --- */
+const SURF_LEAD=[64,67,71,74, 71,67,64,60, 64,67,71,76, 74,71,67,64];
+function tickReel(ctx,stepDur){
+  const t=ctx.currentTime, s=musicStep%16;
+  if(s%4===0) drum(ctx,t,'kick');
+  if(s===4||s===12) drum(ctx,t,'snare');
+  drum(ctx,t,'hat');
+  tone(ctx,t,SURF_LEAD[s],stepDur*.9,'sawtooth',.09,Math.random()*6-3);
+  if(s%8===0) tone(ctx,t,SURF_LEAD[s]-24,stepDur*1.6,'triangle',.13);
+}
+const TRACKS={
+  blues:{bpm:78, tick:tickBlues, vinyl:.014, lp:4000},
+  swing:{bpm:112, tick:tickSwing, vinyl:.008, lp:5800},
+  reel:{bpm:134, tick:tickReel, vinyl:.01, lp:5200},
+};
+function stopMusic(){
+  if(musicTimer){ clearInterval(musicTimer); musicTimer=null; }
+  if(vinylSrc){ try{vinylSrc.stop();}catch(e){} vinylSrc=null; }
+  if(masterGain){ try{masterGain.disconnect();}catch(e){} masterGain=null; }
+  currentTrack='off'; updateMusicUI();
+}
+function playTrack(name){
+  stopMusic();
+  if(name==='off') return;
+  const T=TRACKS[name]; if(!T) return;
+  const ctx=ac(); if(ctx.state==='suspended') ctx.resume();
+  masterGain=ctx.createGain(); masterGain.gain.value=.5;
+  const lofi=ctx.createBiquadFilter(); lofi.type='lowpass'; lofi.frequency.value=T.lp;
+  masterGain.connect(lofi); lofi.connect(ctx.destination);
+  if(!noiseBuf) noiseBuf=makeNoiseBuf(ctx);
+  vinylSrc=ctx.createBufferSource(); vinylSrc.buffer=noiseBuf; vinylSrc.loop=true;
+  const vg=ctx.createGain(); vg.gain.value=T.vinyl;
+  const vf=ctx.createBiquadFilter(); vf.type='highpass'; vf.frequency.value=3000;
+  vinylSrc.connect(vf); vf.connect(vg); vg.connect(masterGain); vinylSrc.start();
+  musicStep=0;
+  const stepMs=60000/T.bpm/2;
+  musicTimer=setInterval(()=>{ try{ T.tick(ctx,stepMs/1000); musicStep++; }catch(e){} }, stepMs);
+  currentTrack=name; updateMusicUI();
+}
+function updateMusicUI(){
+  document.querySelectorAll('.mtrack').forEach(b=>{
+    b.classList.toggle('on', b.dataset.track===currentTrack || (currentTrack==='off'&&b.dataset.track==='off'));
+  });
+  $('music-tab').classList.toggle('playing', currentTrack!=='off');
+}
+$('music-tab').onclick=()=>$('music-dock').classList.toggle('open');
+document.querySelectorAll('.mtrack').forEach(b=>{ b.onclick=()=>playTrack(b.dataset.track); });
+
+// ---------- ITEMS ----------
+// perishable = spoils overnight if unsold
+const items=[
+  {id:'worms',   em:'🪱', name:'Live Worms',   buy:1.0, base:2.5, perish:true,  cat:'bait'},
+  {id:'minnows', em:'🐟', name:'Live Minnows', buy:1.5, base:3.5, perish:true,  cat:'bait'},
+  {id:'crickets',em:'🦗', name:'Crickets',     buy:1.2, base:3.0, perish:true,  cat:'bait'},
+  {id:'lures',   em:'🎏', name:'Shiny Lures',  buy:3.0, base:7.0, perish:false, cat:'gear'},
+  {id:'hooks',   em:'🪝', name:'Hooks Pack',   buy:1.0, base:2.5, perish:false, cat:'gear'},
+  {id:'line',    em:'🧵', name:'Fishing Line', buy:2.0, base:5.0, perish:false, cat:'gear'},
+];
+
+// ---------- WEATHER ----------
+// demand multiplier per item id
+const weathers=[
+  {name:'Sunny', em:'☀️', desc:'Calm, warm — steady casual crowd.',
+   d:{worms:1.1,minnows:1.0,crickets:1.2,lures:1.1,hooks:1.0,line:1.0}, crowd:1.0},
+  {name:'Rainy', em:'🌧️', desc:'Rain! Fish feed like crazy — worms fly off the shelf.',
+   d:{worms:1.8,minnows:1.5,crickets:0.7,lures:0.8,hooks:1.1,line:1.0}, crowd:1.15},
+  {name:'Heat Wave', em:'🔥', desc:'Scorcher. Fish go deep — lures & minnows win.',
+   d:{worms:0.6,minnows:1.6,crickets:0.9,lures:1.7,hooks:1.0,line:1.1}, crowd:1.05},
+  {name:'Windy', em:'💨', desc:'Choppy water. Fewer anglers, but they buy strong gear.',
+   d:{worms:0.8,minnows:0.9,crickets:0.8,lures:1.3,hooks:1.2,line:1.5}, crowd:0.75},
+  {name:'Cool Morning', em:'🌫️', desc:'Crisp dawn — crickets & worms are hot.',
+   d:{worms:1.4,minnows:1.0,crickets:1.6,lures:0.9,hooks:1.0,line:1.0}, crowd:0.95},
+];
+
+// ---------- STATE ----------
+let S={cash:50,day:1,profit:0,rep:3, shelf:{}, order:{}, price:{}, wx:null};
+items.forEach(i=>{S.shelf[i.id]=0;S.order[i.id]=0;S.price[i.id]=i.base;});
+
+function rollWeather(){
+  // day 1 always sunny-ish for gentle start
+  S.wx = S.day===1 ? weathers[0] : weathers[Math.floor(Math.random()*weathers.length)];
+}
+rollWeather();
+
+// ---------- RENDER ----------
+function demandDots(mult){
+  const n=mult>=1.5?3:mult>=1.15?2:mult>=0.95?1:0;
+  const colors=['#d24d4d','#e0912a','#2e9e6b'];
+  let h='';
+  for(let i=0;i<3;i++){
+    const on=i<n;
+    h+=`<span class="demand-dot" style="background:${on?colors[Math.min(n-1,2)]:'#d9e6ee'}"></span>`;
+  }
+  return h;
+}
+function renderHUD(){
+  $('hCash').textContent=money(S.cash);
+  $('hDay').textContent=S.day;
+  $('hProfit').textContent=money(S.profit);
+  $('hRep').textContent='★'.repeat(S.rep)+'☆'.repeat(5-S.rep);
+}
+function renderWeather(){
+  const w=S.wx;
+  $('wxEmoji').textContent=w.em; $('wxName').textContent=w.name; $('wxDesc').textContent=w.desc;
+  const top=Object.entries(w.d).sort((a,b)=>b[1]-a[1]).slice(0,2)
+    .map(([id])=>items.find(i=>i.id===id).em+' '+items.find(i=>i.id===id).name);
+  $('wxDemand').textContent=top.join('  &  ');
+}
+function renderShop(){
+  const b=$('shopBody');b.innerHTML='';
+  items.forEach(i=>{
+    const mult=S.wx.d[i.id];
+    const tr=document.createElement('tr');
+    const orderCost=S.order[i.id]*i.buy;
+    tr.innerHTML=`
+      <td class="name"><span class="em">${i.em}</span>${i.name}
+        ${i.perish?'<div class="spoil">perishable · spoils overnight</div>':'<div style="font-size:11px;color:var(--soft)">keeps fresh</div>'}</td>
+      <td>${demandDots(mult)}</td>
+      <td><b>${S.shelf[i.id]}</b></td>
+      <td>${money(i.buy)}</td>
+      <td><div class="stepper">
+        <button class="sm" data-ord="${i.id}" data-d="-5">−5</button>
+        <span style="min-width:26px;display:inline-block"><b>${S.order[i.id]}</b></span>
+        <button class="sm" data-ord="${i.id}" data-d="5">+5</button>
+      </div><div style="font-size:11px;color:var(--soft)">cost ${money(orderCost)}</div></td>
+      <td><div class="stepper">
+        <button class="sm" data-pr="${i.id}" data-d="-0.5">−</button>
+        <span class="pricebox">${money(S.price[i.id])}</span>
+        <button class="sm" data-pr="${i.id}" data-d="0.5">+</button>
+      </div></td>`;
+    b.appendChild(tr);
+  });
+  const totOrder=items.reduce((a,i)=>a+S.order[i.id]*i.buy,0);
+  $('openBtn').textContent = totOrder>0 ? `🛒 Buy stock (${money(totOrder)}) & Open Shop` : '🔔 Open Shop for the Day';
+  $('openBtn').disabled = totOrder>S.cash;
+  b.querySelectorAll('[data-ord]').forEach(btn=>btn.onclick=()=>{
+    const id=btn.dataset.ord;S.order[id]=Math.max(0,S.order[id]+ (+btn.dataset.d));renderShop();
+  });
+  b.querySelectorAll('[data-pr]').forEach(btn=>btn.onclick=()=>{
+    const id=btn.dataset.pr;S.price[id]=Math.max(0.5,Math.round((S.price[id]+ (+btn.dataset.d))*2)/2);renderShop();
+  });
+}
+function renderAll(){renderHUD();renderWeather();renderShop();}
+
+// ---------- OPEN SHOP (simulate the day) ----------
+$('openBtn').onclick=()=>{
+  const w=S.wx;
+  // pay for order
+  let orderCost=0;
+  items.forEach(i=>{orderCost+=S.order[i.id]*i.buy; S.shelf[i.id]+=S.order[i.id];});
+  S.cash-=orderCost;
+  let revenue=0, cogs=orderCost*0; // profit tracked vs revenue - stock cost this day + spoilage
+  const lines=[];
+  let spoilLoss=0, happy=0, missed=0;
+  items.forEach(i=>{
+    const mult=w.d[i.id];
+    // base shoppers wanting this item today
+    let want=Math.round((4*mult)*w.crowd*(S.rep/3));
+    // price sensitivity: higher price vs base reduces sales
+    const priceRatio=S.price[i.id]/i.base;
+    const priceFactor=Math.max(0, 1.6-priceRatio); // 1.0 at base, 0 around 1.6x
+    want=Math.round(want*Math.min(1.3,priceFactor));
+    const sold=Math.min(want, S.shelf[i.id]);
+    const rev=sold*S.price[i.id];
+    revenue+=rev; S.shelf[i.id]-=sold; happy+=sold;
+    if(want>S.shelf[i.id]+sold){} // n/a
+    if(sold<want) missed+=(want-sold);
+    // spoilage
+    let spoiled=0;
+    if(i.perish){spoiled=S.shelf[i.id]; spoilLoss+=spoiled*i.buy; S.shelf[i.id]=0;}
+    if(sold>0||spoiled>0)
+      lines.push({em:i.em,name:i.name,sold,rev,spoiled});
+  });
+  S.cash+=revenue;
+  const dayProfit=revenue-orderCost-0; // spoilage already sunk in orderCost
+  S.profit+=dayProfit;
+  // reputation: happy customers up, missed sales / spoilage down
+  if(missed>=6 && S.rep>1)S.rep--;
+  else if(happy>=10 && missed<=2 && S.rep<5)S.rep++;
+  showReport(lines,dayProfit,revenue,orderCost,spoilLoss,missed);
+  renderHUD();
+};
+
+function showReport(lines,profit,rev,cost,spoil,missed){
+  $('rTitle').textContent=`Day ${S.day} Results — ${S.wx.em} ${S.wx.name}`;
+  const c=$('rLines');c.innerHTML='';
+  lines.forEach(l=>{
+    c.innerHTML+=`<div class="line"><span>${l.em} ${l.name}${l.spoiled?` <span class="spoil">(${l.spoiled} spoiled 🗑️)</span>`:''}</span>
+      <span>${l.sold} sold · ${money(l.rev)}</span></div>`;
+  });
+  c.innerHTML+=`<div class="line"><span>Revenue</span><span>${money(rev)}</span></div>`;
+  c.innerHTML+=`<div class="line"><span>Stock bought</span><span>−${money(cost)}</span></div>`;
+  if(spoil>0)c.innerHTML+=`<div class="line"><span class="spoil">Spoiled bait wasted</span><span>−${money(spoil)}</span></div>`;
+  $('rProfit').textContent=money(profit);
+  $('rProfit').style.color = profit>=0?'var(--good)':'var(--bad)';
+  let note=[];
+  if(spoil>2)note.push('You over-ordered bait — it spoiled. Order less perishable stock next time.');
+  if(missed>=5)note.push('You sold out and turned customers away! Stock more of the hot items.');
+  if(profit>25)note.push('Great pricing — you rode the demand perfectly! 🎉');
+  if(!note.length)note.push('Solid day. Watch tomorrow\'s weather to plan your stock.');
+  $('rNote').textContent='💡 '+note.join(' ');
+  $('report').style.display='flex';
+}
+
+$('nextDay').onclick=()=>{
+  $('report').style.display='none';
+  S.day++; items.forEach(i=>S.order[i.id]=0);
+  rollWeather(); renderAll();
+  toast(`Day ${S.day}: ${S.wx.em} ${S.wx.name} forecast!`);
+};
+
+renderAll();
+</script>
+</body>
+</html>

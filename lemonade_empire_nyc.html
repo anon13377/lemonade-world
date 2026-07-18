@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lemonade Empire: NYC 🍋🗽</title>
+<style>
+  :root{
+    --sky1:#aee6ff; --sky2:#fff3c4; --lemon:#ffd93b; --lemon-d:#e8b400;
+    --pink:#ff7ba9; --pink-d:#e0517f; --ink:#3a2c1c; --cream:#fffbef;
+    --blue:#3aa0ff; --blue-d:#1f7ad1; --good:#2fbf6b; --good-d:#1e9950;
+    --bad:#ff5b6e; --gold:#ffcf3f; --sec:#8e6bff; --sec-d:#6a48d8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Comic Sans MS","Baloo 2","Trebuchet MS",system-ui,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--sky1) 0%,#d9f2ff 45%,var(--sky2) 100%);
+    overflow:hidden;-webkit-font-smoothing:antialiased;
+  }
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;
+    padding:16px;overflow:auto;}
+  .screen.active{display:flex;animation:fade .35s ease;}
+  @keyframes fade{from{opacity:0;transform:scale(.98);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;}}
+
+  h1.logo{font-size:clamp(30px,6vw,58px);color:var(--pink-d);
+    text-shadow:3px 3px 0 #fff,6px 6px 0 rgba(0,0,0,.08);letter-spacing:1px;text-align:center;}
+  .tagline{font-size:clamp(14px,2vw,19px);color:#7a6242;margin-top:4px;text-align:center;}
+
+  .btn{font-family:inherit;font-size:19px;font-weight:bold;color:#fff;
+    background:var(--pink);border:none;border-bottom:5px solid var(--pink-d);
+    border-radius:18px;padding:13px 24px;cursor:pointer;transition:transform .08s,filter .15s;
+    box-shadow:0 6px 14px rgba(224,81,127,.3);}
+  .btn:hover{filter:brightness(1.06);} .btn:active{transform:translateY(3px);border-bottom-width:2px;}
+  .btn:focus-visible{outline:4px solid #fff;outline-offset:2px;}
+  .btn.blue{background:var(--blue);border-bottom-color:var(--blue-d);}
+  .btn.green{background:var(--good);border-bottom-color:var(--good-d);}
+  .btn.purple{background:var(--sec);border-bottom-color:var(--sec-d);}
+  .btn.dark{background:#2a2438;border-bottom-color:#161222;}
+  .btn.ghost{background:#fff;color:var(--pink-d);border-bottom-color:#f0d8c8;box-shadow:0 6px 14px rgba(0,0,0,.08);}
+  .btn.sm{font-size:14px;padding:7px 12px;border-radius:12px;border-bottom-width:4px;}
+  .btn:disabled{filter:grayscale(.7);opacity:.55;cursor:not-allowed;transform:none;}
+
+  .card{background:rgba(255,255,255,.88);backdrop-filter:blur(4px);border-radius:24px;
+    padding:16px 20px;box-shadow:0 14px 32px rgba(0,0,0,.12);width:100%;max-width:860px;}
+  .card-menu{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:640px;
+    background:rgba(255,255,255,.88);border-radius:28px;padding:26px 30px;box-shadow:0 18px 40px rgba(0,0,0,.12);}
+
+  .hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:860px;margin-bottom:10px;}
+  .hud .chip{background:#fff;border:3px solid var(--lemon);border-radius:16px;padding:7px 13px;
+    font-size:16px;font-weight:bold;box-shadow:0 4px 0 rgba(0,0,0,.06);}
+  .hud .chip.jar{border-color:var(--blue);}
+  .hud .chip.day{border-color:var(--pink);}
+  .hud .chip.sec{border-color:var(--sec);}
+  .hud .chip.loc{border-color:#ff9b3a;}
+  .hud .chip.icec{border-color:#6ec6ff;}
+  .icebar{display:inline-block;width:52px;height:10px;border-radius:5px;background:#e0eef7;vertical-align:middle;overflow:hidden;border:1px solid #a8cfe8;}
+  .icebar i{display:block;height:100%;background:linear-gradient(90deg,#6ec6ff,#b8e6ff);}
+
+  .sect-title{font-size:19px;font-weight:bold;color:var(--pink-d);margin-bottom:8px;
+    display:flex;align-items:center;gap:8px;}
+  .hint{font-size:13px;color:#8a7355;margin-top:4px;}
+
+  .forecast{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .forecast .wx{font-size:52px;line-height:1;}
+  .forecast .wx-name{font-size:21px;font-weight:bold;}
+
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;}
+  .item{background:var(--cream);border:3px solid #f2dfae;border-radius:18px;padding:10px;
+    display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;}
+  .item.secitem{border-color:#d9c8ff;background:#f6f1ff;}
+  .item .emo{font-size:36px;line-height:1;}
+  .item .nm{font-weight:bold;font-size:15px;}
+  .item .desc{font-size:12px;color:#8a7355;min-height:44px;}
+  .item .own{font-size:13px;font-weight:bold;color:var(--good-d);}
+
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;}
+  .pill{font-size:21px;font-weight:bold;background:#fff;border:3px solid #ffd9b8;color:#8a6b54;
+    border-radius:16px;padding:9px 20px;cursor:pointer;transition:.12s;user-select:none;}
+  .pill.on{background:var(--gold);border-color:#e8a800;color:#5b4500;transform:translateY(-2px);
+    box-shadow:0 5px 0 #e8a800;}
+  .pill:focus-visible{outline:4px solid var(--blue);}
+
+  .jar-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;}
+  .jar-emo{font-size:46px;}
+  .morning-grid{display:flex;flex-direction:column;gap:12px;width:100%;max-width:860px;}
+
+  /* ============ NYC STAGE ============ */
+  .stage{position:relative;width:100%;max-width:860px;height:380px;border-radius:24px;overflow:hidden;
+    box-shadow:0 14px 32px rgba(0,0,0,.2);}
+  .sky{position:absolute;inset:0;background:linear-gradient(180deg,#7ec8f7 0%,#bfe6ff 60%,#ffe9c9 100%);transition:background 1s;}
+  .stage.rainy .sky{background:linear-gradient(180deg,#5e7186 0%,#8fa2b5 60%,#b8c4cf 100%);}
+  .stage.hot .sky{background:linear-gradient(180deg,#ffb35c 0%,#ffd98a 55%,#fff0c4 100%);}
+  .stage.cloudy .sky{background:linear-gradient(180deg,#93aabd 0%,#c3d6e4 60%,#e6eef4 100%);}
+  .stage.night .sky{background:linear-gradient(180deg,#0e1533 0%,#26305e 60%,#4a3f6b 100%);}
+  .sun{position:absolute;top:10px;left:18px;font-size:48px;z-index:3;}
+  .rainfx{position:absolute;inset:0;z-index:6;pointer-events:none;display:none;
+    background:repeating-linear-gradient(75deg,transparent 0 6px,rgba(190,215,240,.35) 6px 7px);
+    animation:rainm .5s linear infinite;}
+  @keyframes rainm{from{background-position:0 0;}to{background-position:-30px 60px;}}
+  .stage.rainy .rainfx{display:block;}
+
+  .skyline{position:absolute;left:0;right:0;display:flex;align-items:flex-end;z-index:1;}
+  .skyline.far{bottom:130px;height:180px;opacity:.55;filter:saturate(.6);}
+  .skyline.near{bottom:118px;height:210px;z-index:2;}
+  .bld{position:relative;flex:0 0 auto;margin-right:4px;border-radius:3px 3px 0 0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,244,180,0) 0 6px, rgba(20,25,40,.28) 6px 8px, rgba(255,244,180,0) 8px 14px),
+      repeating-linear-gradient(90deg, transparent 0 5px, rgba(20,25,40,.22) 5px 7px, transparent 7px 12px);
+  }
+  .stage.night .bld{background-image:
+      repeating-linear-gradient(0deg, rgba(255,224,120,.75) 0 6px, rgba(10,12,25,.9) 6px 8px, rgba(255,224,120,.75) 8px 14px),
+      repeating-linear-gradient(90deg, transparent 0 5px, rgba(10,12,25,.9) 5px 7px, transparent 7px 12px);}
+  .bld .roof{position:absolute;top:-12px;left:35%;width:4px;height:12px;background:#333;}
+  .bld .tank{position:absolute;top:-14px;right:12%;width:14px;height:14px;background:#7a5a3a;border-radius:3px 3px 0 0;}
+
+  .street{position:absolute;left:0;right:0;bottom:0;height:130px;z-index:4;
+    background:linear-gradient(180deg,#8f8f96 0 14px,#55565e 14px 100%);}
+  .street::before{content:"";position:absolute;left:0;right:0;top:52px;height:5px;
+    background:repeating-linear-gradient(90deg,#f4d341 0 34px,transparent 34px 62px);}
+  .sidewalk{position:absolute;left:0;right:0;bottom:0;height:44px;background:#b9b3a6;z-index:5;
+    background-image:repeating-linear-gradient(90deg,transparent 0 58px,rgba(0,0,0,.15) 58px 61px);}
+  .car{position:absolute;height:26px;width:58px;z-index:4;border-radius:8px 12px 4px 4px;
+    animation:driveR linear infinite;}
+  .car.left{animation-name:driveL;}
+  .car .cab{position:absolute;top:-11px;left:12px;width:30px;height:13px;border-radius:6px 8px 0 0;
+    background:rgba(180,220,255,.85);border:2px solid rgba(0,0,0,.25);}
+  .car .wl,.car .wr{position:absolute;bottom:-7px;width:14px;height:14px;border-radius:50%;
+    background:#1d1d1f;border:3px solid #555;}
+  .car .wl{left:6px;} .car .wr{right:6px;}
+  .car .lite{position:absolute;top:8px;width:6px;height:6px;border-radius:50%;background:#fff8c9;box-shadow:0 0 8px 3px rgba(255,240,150,.7);}
+  @keyframes driveR{from{left:-80px;}to{left:110%;}}
+  @keyframes driveL{from{left:110%;}to{left:-80px;}}
+
+  .stand{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);text-align:center;z-index:7;}
+  .booth{position:relative;width:120px;height:74px;margin:0 auto;background:linear-gradient(180deg,#e8b45a,#c98a4b);
+    border:3px solid #8a5a28;border-radius:6px;}
+  .booth::before{content:"";position:absolute;left:-10px;right:-10px;top:-26px;height:24px;border-radius:8px;
+    background:repeating-linear-gradient(90deg,#ffd93b 0 18px,#fff 18px 36px);border:3px solid #d9a400;}
+  .booth .pitcher{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:34px;}
+  .banner{background:var(--lemon);border:3px solid var(--lemon-d);border-radius:10px;
+    padding:2px 10px;font-weight:bold;display:inline-block;margin-top:6px;font-size:14px;}
+
+  /* ============ PEOPLE ============ */
+  .person{position:absolute;bottom:34px;width:34px;height:86px;z-index:8;transition:left 1.4s linear;
+    animation:bob .55s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-3px);}}
+  .p-head{position:absolute;top:0;left:7px;width:20px;height:20px;border-radius:50%;}
+  .p-hair{position:absolute;top:-3px;left:5px;width:24px;height:12px;border-radius:12px 12px 4px 4px;}
+  .p-hair.pony::after{content:"";position:absolute;right:-6px;top:6px;width:7px;height:18px;border-radius:4px;background:inherit;}
+  .p-hair.cap{border-radius:12px 12px 2px 2px;}
+  .p-hair.cap::after{content:"";position:absolute;left:-6px;top:7px;width:10px;height:5px;border-radius:3px;background:inherit;}
+  .p-hair.bob{height:17px;border-radius:12px 12px 8px 8px;}
+  .p-mask{position:absolute;top:6px;left:6px;width:22px;height:8px;background:#222;border-radius:4px;z-index:2;}
+  .p-body{position:absolute;top:19px;left:4px;width:26px;height:34px;border-radius:8px 8px 4px 4px;}
+  .p-arm{position:absolute;top:21px;width:7px;height:26px;border-radius:4px;transform-origin:top center;}
+  .p-arm.l{left:-1px;animation:swing .55s ease-in-out infinite;}
+  .p-arm.r{right:-1px;animation:swing .55s ease-in-out infinite reverse;}
+  @keyframes swing{0%,100%{transform:rotate(18deg);}50%{transform:rotate(-18deg);}}
+  .p-leg{position:absolute;top:52px;width:9px;height:30px;border-radius:4px;transform-origin:top center;}
+  .p-leg.l{left:6px;animation:step .55s ease-in-out infinite;}
+  .p-leg.r{right:6px;animation:step .55s ease-in-out infinite reverse;}
+  @keyframes step{0%,100%{transform:rotate(20deg);}50%{transform:rotate(-20deg);}}
+  .p-leg::after{content:"";position:absolute;bottom:-4px;left:-2px;width:14px;height:6px;border-radius:3px;background:#222;}
+  .person.still, .person.still *{animation:none !important;}
+
+  .dog{position:absolute;bottom:34px;width:44px;height:30px;z-index:8;transition:left 1.4s linear;animation:bob .4s ease-in-out infinite;}
+  .dog .d-body{position:absolute;bottom:8px;left:6px;width:30px;height:16px;border-radius:8px;}
+  .dog .d-head{position:absolute;bottom:16px;left:-2px;width:16px;height:14px;border-radius:6px;}
+  .dog .d-ear{position:absolute;bottom:28px;left:0;width:6px;height:8px;border-radius:3px;}
+  .dog .d-tail{position:absolute;bottom:18px;right:0;width:10px;height:5px;border-radius:3px;transform-origin:left center;animation:wag .3s ease-in-out infinite;}
+  @keyframes wag{0%,100%{transform:rotate(20deg);}50%{transform:rotate(-25deg);}}
+  .dog .d-leg{position:absolute;bottom:0;width:5px;height:10px;border-radius:2px;}
+
+  .bubble{position:absolute;background:#fff;border-radius:12px;padding:4px 10px;font-weight:bold;
+    font-size:14px;box-shadow:0 4px 10px rgba(0,0,0,.15);animation:pop .3s ease;z-index:10;max-width:230px;}
+  @keyframes pop{from{transform:scale(.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .day-counter{font-size:19px;font-weight:bold;margin:10px 0;background:#fff;border-radius:16px;
+    padding:8px 18px;box-shadow:0 6px 14px rgba(0,0,0,.1);}
+
+  /* ============ COIN FLIP / OVERLAYS ============ */
+  .overlay{position:fixed;inset:0;background:rgba(15,18,40,.78);z-index:50;display:none;
+    align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+  .overlay.show{display:flex;animation:fade .3s;}
+  .flipbox{background:#fff;border-radius:24px;padding:24px 30px;text-align:center;max-width:440px;box-shadow:0 20px 50px rgba(0,0,0,.4);}
+  .coin{width:110px;height:110px;margin:14px auto;border-radius:50%;font-size:58px;line-height:110px;
+    background:radial-gradient(circle at 35% 30%,#ffe98a,#e8a800);border:6px solid #b47f00;
+    box-shadow:0 8px 20px rgba(0,0,0,.3);}
+  .coin.spin{animation:coinspin 1.6s cubic-bezier(.3,.7,.4,1) forwards;}
+  @keyframes coinspin{0%{transform:rotateX(0);}100%{transform:rotateX(1800deg);}}
+
+  /* ============ MUSIC SIDE PANEL ============ */
+  .music-dock{position:fixed;top:70px;left:0;z-index:45;display:flex;align-items:flex-start;transition:transform .3s ease;transform:translateX(-172px);}
+  .music-dock.open{transform:translateX(0);}
+  .music-panel{width:172px;background:#1c1633;border:3px solid #6a48d8;border-left:none;border-radius:0 18px 18px 0;
+    padding:12px 10px;display:flex;flex-direction:column;gap:8px;}
+  .music-panel .mp-title{color:#cdb5ff;font-weight:bold;font-size:14px;text-align:center;}
+  .mtrack{font-family:inherit;font-size:13px;font-weight:bold;color:#cdb5ff;background:#2a2148;border:2px solid #4a3a80;
+    border-radius:12px;padding:8px 8px;cursor:pointer;text-align:left;}
+  .mtrack.on{background:#4a3a90;color:#fff;border-color:#9d7bff;box-shadow:0 0 12px rgba(142,107,255,.7);}
+  .music-tab{width:44px;background:#1c1633;border:3px solid #6a48d8;border-left:none;border-radius:0 14px 14px 0;
+    color:#cdb5ff;font-size:20px;padding:10px 6px;cursor:pointer;font-family:inherit;}
+  .music-tab.playing{animation:pulse 1s ease-in-out infinite;color:#fff;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 4px rgba(142,107,255,.4);}50%{box-shadow:0 0 16px rgba(142,107,255,.9);}}
+
+  /* ============ MAKE THE LEMONADE ============ */
+  .make-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:560px;width:100%;}
+  .make-stage{font-size:80px;line-height:1;min-height:96px;user-select:none;}
+  .meter{width:100%;height:26px;background:#f0e7d0;border-radius:13px;overflow:hidden;border:3px solid #e0cfa0;}
+  .meter .fill{height:100%;width:0%;border-radius:10px;background:linear-gradient(90deg,#ffd93b,#ffb43b);transition:width .12s;}
+  .meter .fill.sugar{background:linear-gradient(90deg,#fff,#ffb0d5);}
+  .bigkey{font-size:26px;padding:18px 40px;}
+  .squirt{position:fixed;font-size:26px;pointer-events:none;animation:squirt .7s ease-out forwards;z-index:60;}
+  @keyframes squirt{from{opacity:1;transform:translateY(0) scale(1);}to{opacity:0;transform:translateY(-70px) scale(1.6);}}
+
+  /* ============ TRAVEL / ARCADE ============ */
+  .boro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:100%;}
+  .boro{background:var(--cream);border:3px solid #f2dfae;border-radius:18px;padding:14px;cursor:pointer;text-align:left;font-family:inherit;transition:.12s;}
+  .boro:hover{transform:translateY(-2px);border-color:var(--gold);}
+  .boro.here{border-color:var(--good);background:#eefff2;cursor:default;}
+  .boro .b-nm{font-weight:bold;font-size:18px;}
+  .boro .b-desc{font-size:13px;color:#8a7355;margin-top:4px;}
+  .boro .b-stats{font-size:13px;font-weight:bold;margin-top:6px;}
+
+  .arcade-shell{background:#12101f;border:6px solid #3a2f68;border-radius:22px;padding:14px;
+    box-shadow:0 0 0 4px #191430,0 24px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .arcade-marquee{font-size:20px;font-weight:bold;color:#ffd93b;text-shadow:0 0 12px rgba(255,217,59,.8);letter-spacing:2px;}
+  #arc-canvas{background:#000;border-radius:10px;border:3px solid #3a2f68;touch-action:none;}
+  .arc-hud{color:#8fffb0;font-size:14px;font-weight:bold;font-family:monospace;}
+  .arc-ctl{display:flex;gap:8px;}
+  .arc-ctl .btn{font-size:22px;padding:8px 18px;}
+  .machine-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%;max-width:700px;}
+  .machine{background:#191430;border:4px solid #3a2f68;border-radius:16px;padding:14px 10px;cursor:pointer;text-align:center;
+    color:#fff;font-family:inherit;transition:.12s;}
+  .machine:hover{transform:translateY(-3px);border-color:#ffd93b;box-shadow:0 0 18px rgba(255,217,59,.4);}
+  .machine .m-emo{font-size:44px;}
+  .machine .m-nm{font-weight:bold;font-size:15px;color:#ffd93b;margin-top:4px;}
+  .machine .m-desc{font-size:12px;color:#a99ad8;margin-top:4px;}
+
+  .ledger{width:100%;border-collapse:collapse;font-size:18px;}
+  .ledger td{padding:7px 6px;border-bottom:2px dashed #efe0bd;}
+  .ledger td:last-child{text-align:right;font-weight:bold;}
+  .ledger tr.total td{border-bottom:none;font-size:22px;font-weight:bold;}
+  .money-in{color:var(--good-d);} .money-out{color:var(--bad);}
+  .profit-pos{color:var(--good-d);} .profit-neg{color:var(--bad);}
+  .lesson{background:#fff6d8;border:3px dashed var(--lemon-d);border-radius:16px;padding:10px 14px;
+    font-size:15px;margin-top:10px;}
+
+  .event-emo{font-size:76px;line-height:1;margin-bottom:6px;}
+  .event-text{font-size:19px;text-align:center;max-width:560px;}
+  .choice-col{display:flex;flex-direction:column;gap:12px;margin-top:14px;width:100%;max-width:440px;}
+  .choice-col .btn{width:100%;}
+
+  .chart{display:flex;align-items:flex-end;gap:8px;height:160px;padding:10px;background:var(--cream);
+    border-radius:16px;border:3px solid #f2dfae;}
+  .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;}
+  .bar{width:100%;max-width:44px;border-radius:8px 8px 0 0;background:var(--good);transition:height .6s ease;}
+  .bar.neg{background:var(--bad);border-radius:0 0 8px 8px;}
+  .bar-lbl{font-size:11px;font-weight:bold;}
+  .bar-val{font-size:11px;font-weight:bold;}
+
+  .badge{display:inline-flex;align-items:center;gap:8px;background:var(--gold);border:3px solid #e8a800;
+    border-radius:16px;padding:7px 14px;font-weight:bold;font-size:15px;margin:4px;}
+  .stars{font-size:52px;letter-spacing:6px;}
+  .big-emo{font-size:88px;line-height:1;}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:10px 20px;border-radius:14px;font-weight:bold;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99;}
+  .toast.show{opacity:1;}
+  .footer-note{font-size:12px;color:#9a8668;margin-top:12px;text-align:center;}
+
+  /* ============ EMPIRE MODE ============ */
+  .emp-bg{background:linear-gradient(180deg,#141a2e 0%,#20294a 60%,#3a2f4a 100%) !important;}
+  .emp-card{background:rgba(24,28,52,.92);color:#e8ecff;border:3px solid #3a4a80;border-radius:22px;
+    padding:16px 20px;width:100%;max-width:920px;box-shadow:0 16px 40px rgba(0,0,0,.5);}
+  .emp-card .sect-title{color:#ffd93b;}
+  .emp-card .hint{color:#94a0cc;}
+  .emp-hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:920px;margin-bottom:10px;}
+  .emp-hud .chip{background:#20294a;border:3px solid #ffd93b;color:#fff;border-radius:16px;padding:7px 13px;font-size:15px;font-weight:bold;}
+  .emp-hud .chip.riv{border-color:#ff5b6e;}
+  .stand-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;}
+  .stand-card{background:#20294a;border:3px solid #3a4a80;border-radius:16px;padding:12px;font-size:14px;}
+  .stand-card.rivaled{border-color:#ff5b6e;}
+  .stand-card .s-nm{font-weight:bold;font-size:16px;color:#ffd93b;}
+  .stand-card .s-mgr{margin:6px 0;font-size:13px;color:#c8d2f8;}
+  .stand-card .s-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .mgr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+  .mgr{background:#20294a;border:3px solid #3a4a80;border-radius:14px;padding:10px;font-size:13px;color:#e8ecff;
+    cursor:pointer;font-family:inherit;text-align:left;transition:.12s;}
+  .mgr:hover{border-color:#ffd93b;transform:translateY(-2px);}
+  .mgr .g-nm{font-weight:bold;color:#ffd93b;font-size:15px;}
+  .mgr .g-quirk{color:#94a0cc;font-style:italic;margin-top:3px;}
+  .ticker{background:#0d1122;border:2px solid #3a4a80;border-radius:12px;padding:8px 12px;margin-top:10px;
+    font-family:monospace;font-size:13px;color:#8fffb0;overflow:hidden;white-space:nowrap;}
+  .ticker span{display:inline-block;animation:tick 18s linear infinite;padding-left:100%;}
+  @keyframes tick{from{transform:translateX(0);}to{transform:translateX(-200%);}}
+  .newsline{font-size:14px;padding:5px 0;border-bottom:1px dashed #3a4a80;color:#c8d2f8;}
+  .emp-ledger{width:100%;border-collapse:collapse;font-size:15px;color:#e8ecff;}
+  .emp-ledger td{padding:6px;border-bottom:1px dashed #3a4a80;}
+  .emp-ledger td:last-child{text-align:right;font-weight:bold;}
+  .share-bar{height:22px;border-radius:11px;overflow:hidden;display:flex;border:2px solid #3a4a80;margin-top:6px;}
+  .share-bar .you{background:linear-gradient(90deg,#ffd93b,#ffb43b);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#4a3500;transition:width .8s;}
+  .share-bar .them{background:linear-gradient(90deg,#ff5b6e,#c23a4a);flex:1;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#fff;}
+
+  /* ============ v4 BEAUTY PASS ============ */
+  h1.logo{background:linear-gradient(90deg,#e0517f,#ff9b3a,#e8b400,#e0517f);background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    animation:logoshift 6s linear infinite;filter:drop-shadow(3px 3px 0 #fff);}
+  @keyframes logoshift{to{background-position:300% 0;}}
+  .btn{position:relative;overflow:hidden;}
+  .btn::after{content:"";position:absolute;top:0;left:-80%;width:40%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);pointer-events:none;}
+  .btn:hover::after{animation:shine .7s ease;}
+  @keyframes shine{to{left:130%;}}
+  .card,.card-menu{border-top:4px solid rgba(255,217,59,.95);}
+  .lemon-float{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
+  .lemon-float span{position:absolute;bottom:-70px;font-size:34px;animation:floatUp linear infinite;opacity:.8;}
+  @keyframes floatUp{from{transform:translateY(0) rotate(0);}to{transform:translateY(-115vh) rotate(340deg);}}
+  #secret-toggle{position:absolute;bottom:6px;left:6px;background:none;border:none;font-size:20px;
+    opacity:.22;cursor:pointer;z-index:30;transition:opacity .2s;
+    padding:10px;min-width:44px;min-height:44px;line-height:1;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  #secret-toggle:hover,#secret-toggle:active{opacity:.85;}
+  .card-menu{position:relative;z-index:1;}
+  /* bubbles v2: bigger, stacked, longer-lived */
+  .bubble{font-size:18px;padding:8px 14px;border:3px solid var(--lemon);border-radius:16px;
+    transition:bottom .4s ease,opacity .4s ease;box-shadow:0 6px 18px rgba(0,0,0,.22);max-width:280px;}
+  /* people v2: shadows, faces, accessories, cup in hand */
+  .person{filter:drop-shadow(0 6px 4px rgba(0,0,0,.28));}
+  .p-eyes{position:absolute;top:8px;left:11px;width:4px;height:4px;border-radius:50%;background:#1a1a1a;box-shadow:8px 0 0 #1a1a1a;z-index:3;}
+  .p-smile{position:absolute;top:13px;left:13px;width:8px;height:4px;border-bottom:2px solid #7a3b2a;border-radius:0 0 8px 8px;z-index:3;}
+  .p-acc{position:absolute;top:-18px;left:6px;font-size:15px;z-index:4;}
+  .p-cup{position:absolute;top:28px;left:-12px;font-size:15px;z-index:4;}
+  .dog{filter:drop-shadow(0 4px 3px rgba(0,0,0,.25));}
+  .cloud{position:absolute;font-size:44px;z-index:2;opacity:.85;animation:clouddrift linear infinite;}
+  @keyframes clouddrift{from{transform:translateX(-140px);}to{transform:translateX(980px);}}
+  .coinpop{position:absolute;font-size:20px;font-weight:bold;color:#1e9950;text-shadow:0 1px 0 #fff;
+    z-index:11;animation:coinup 1.2s ease-out forwards;pointer-events:none;}
+  @keyframes coinup{from{opacity:1;transform:translateY(0) scale(1);}to{opacity:0;transform:translateY(-64px) scale(1.5);}}
+  /* arcade level picker */
+  .lvl-row{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap;}
+  .lvl{background:#191430;border:4px solid #3a2f68;border-radius:14px;color:#fff;font-family:inherit;font-weight:bold;
+    padding:12px 20px;cursor:pointer;font-size:15px;text-align:center;transition:.12s;}
+  .lvl:hover{border-color:#ffd93b;transform:translateY(-2px);box-shadow:0 0 14px rgba(255,217,59,.4);}
+  .lvl small{display:block;color:#a99ad8;font-weight:normal;margin-top:3px;}
+  /* HQ tower */
+  .tower{display:flex;flex-direction:column-reverse;gap:4px;max-width:320px;margin:8px auto 0;}
+  .floor{background:linear-gradient(90deg,#2a3560,#3a4a80);border:2px solid #5a6ab0;border-radius:8px;
+    padding:8px 10px;font-size:13px;color:#e8ecff;text-align:center;animation:pop .3s ease;}
+  .floor b{color:#ffd93b;}
+  .tower-base{background:#151b33;border:2px solid #3a4a80;border-radius:0 0 12px 12px;padding:7px;
+    text-align:center;color:#94a0cc;font-size:12px;max-width:320px;margin:0 auto;}
+  .floor-shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<!-- ============ MUSIC SIDE PANEL ============ -->
+<div class="music-dock" id="music-dock">
+  <div class="music-panel">
+    <div class="mp-title">🎛️ LEMON FM</div>
+    <button class="mtrack" data-track="dubstep">🐉 Lo-Fi Dubstep<br><small>wobble city</small></button>
+    <button class="mtrack" data-track="pop">💖 Bubblegum Pop<br><small>sparkle mode</small></button>
+    <button class="mtrack" data-track="mystery">🎲 Mystery Track<br><small id="mystery-name">???</small></button>
+    <button class="mtrack" data-track="shanty">🧌 Viking Sea Shanty<br><small>row. ROW.</small></button>
+    <button class="mtrack" data-track="alien">👽 Alien Mall Muzak<br><small>aisle ∞, dept. of goo</small></button>
+    <button class="mtrack" data-track="yeehaw">🤠 Yeehaw Hyperdrive<br><small>country @ 174bpm</small></button>
+    <button class="mtrack" data-track="off">🔇 Off</button>
+  </div>
+  <button class="music-tab" id="music-tab">🎧</button>
+</div>
+
+<!-- ============ TITLE ============ -->
+<div class="screen active" id="scr-title">
+  <div class="lemon-float">
+    <span style="left:6%;animation-duration:11s;animation-delay:0s">🍋</span>
+    <span style="left:20%;animation-duration:15s;animation-delay:3s">🥤</span>
+    <span style="left:38%;animation-duration:12s;animation-delay:6s">🍋</span>
+    <span style="left:58%;animation-duration:17s;animation-delay:1.5s">🗽</span>
+    <span style="left:74%;animation-duration:13s;animation-delay:5s">🍋</span>
+    <span style="left:88%;animation-duration:16s;animation-delay:8s">🥤</span>
+  </div>
+  <button id="secret-toggle" title="???">🗝️</button>
+  <div style="flex:1"></div>
+  <div class="card-menu">
+    <div class="big-emo">🍋🗽</div>
+    <h1 class="logo">Lemonade Empire: NYC</h1>
+    <p class="tagline">14 days on the streets of New York City.<br>Squeeze lemons. Set prices. Watch your back. Build the empire! 💰</p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn green" id="btn-continue" style="display:none">▶️ Continue Day <span id="cont-day"></span></button>
+      <button class="btn" id="btn-new">🌇 New Game</button>
+    </div>
+    <button class="btn dark" id="btn-empire" style="display:none">🏙️ FRANCHISE MODE <span style="font-size:12px;background:#ffd93b;color:#4a3500;border-radius:8px;padding:1px 7px;margin-left:4px">PRO</span></button>
+    <button class="btn ghost sm" id="btn-how">❓ How to Play</button>
+    <p class="footer-note">Saves automatically. Slide out the 🎧 tab on the left for LEMON FM.</p>
+  </div>
+  <div style="flex:1.4"></div>
+</div>
+
+<!-- ============ HOW TO PLAY ============ -->
+<div class="screen" id="scr-how">
+  <div style="flex:.3"></div>
+  <div class="card-menu" style="align-items:flex-start;gap:12px">
+    <h1 class="logo" style="font-size:32px;align-self:center">How to Play 📖</h1>
+    <div style="font-size:16px;line-height:1.6">
+      🌤️ <b>Check the forecast.</b> Hot days = thirsty New Yorkers. Rain = empty sidewalks.<br><br>
+      🛒 <b>Buy supplies.</b> A Lemonade Kit makes 5 cups. A Bag of Ice lasts <b>2 days</b> (watch the ice meter!). Wrong buy? <b>Sell it back for 50%.</b><br><br>
+      🍋 <b>MAKE the lemonade.</b> Press <b>S</b> to squeeze, then LOTS of sugar!<br><br>
+      🛡️ <b>Security Rating.</b> Gloves, taser, fence, Big Tony. Thieves challenge you to a <b>coin flip</b>!<br><br>
+      🚗 <b>The Lemon-Mobile</b> drives you to other neighborhoods — and you can stop at <b>Nugglez Arcade</b> on the way to win prize money! 🕹️<br><br>
+      🏙️ <b>EMPIRE MODE (Pro):</b> beat the regular game's tutorial vibes and run MULTIPLE stands across the whole city like a boss — hire managers, crush Big Lemon Corp, own New York.
+    </div>
+    <button class="btn blue" id="btn-how-back" style="align-self:center">👍 Got it!</button>
+  </div>
+  <div style="flex:1"></div>
+</div>
+
+<!-- ============ MORNING ============ -->
+<div class="screen" id="scr-morning">
+  <div class="hud">
+    <div class="chip day">📅 Day <span id="m-day"></span>/14</div>
+    <div class="chip">💵 $<span id="m-cash"></span></div>
+    <div class="chip jar">🏦 Jar $<span id="m-jar"></span></div>
+    <div class="chip">🥤 Cups: <span id="m-cups"></span></div>
+    <div class="chip">🦴 Dog: <span id="m-dogcups"></span></div>
+    <div class="chip icec">🧊 <span class="icebar"><i id="m-icebar"></i></span> <span id="m-icetxt"></span></div>
+    <div class="chip sec">🛡️ <span id="m-sec"></span>/10</div>
+    <div class="chip loc">📍 <span id="m-loc"></span></div>
+  </div>
+
+  <div class="morning-grid">
+    <div class="card">
+      <div class="sect-title">🔭 Today's Forecast — <span id="m-loc2"></span></div>
+      <div class="forecast">
+        <div class="wx" id="m-wx-emo">☀️</div>
+        <div>
+          <div class="wx-name" id="m-wx-name">Sunny</div>
+          <div class="hint" id="m-wx-hint"></div>
+        </div>
+      </div>
+      <div class="hint" id="m-crime-hint"></div>
+      <div id="m-notice" class="lesson" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <div class="sect-title">🛒 Corner Store <span style="font-weight:normal;font-size:13px;color:#8a7355">(wrong buy? sell it back for 50%)</span></div>
+      <div class="shop-grid" id="shop-grid"></div>
+      <div class="hint">🧾 1 kit = 5 cups for $5 → each cup costs $1 to make. Dog kit = 4 dog cups, dogs pay $2 flat. Ice = 2 days per bag.</div>
+    </div>
+
+    <div class="card">
+      <div class="sect-title">💲 Price per Cup</div>
+      <div class="row" id="price-row"></div>
+      <div class="hint" id="price-hint"></div>
+    </div>
+
+    <div class="card">
+      <div class="sect-title">🏦 Rainy Day Jar <span style="font-weight:normal;font-size:13px;color:#8a7355">(thieves can NEVER touch it)</span></div>
+      <div class="jar-row">
+        <div class="jar-emo">🫙</div>
+        <button class="btn blue sm" id="jar-in">➕ Put in $1</button>
+        <button class="btn ghost sm" id="jar-out">➖ Take out $1</button>
+        <div style="font-weight:bold;font-size:17px">Jar: $<span id="jar-amt"></span></div>
+      </div>
+    </div>
+
+    <div class="row" style="margin:4px 0 20px">
+      <button class="btn purple" id="btn-travel">🚗 Drive somewhere</button>
+      <button class="btn purple" id="btn-portal" style="display:none;background:linear-gradient(135deg,#5b2a86,#1c9c8c)">🌀 Travel to Another World</button>
+      <button class="btn green" id="btn-open" style="font-size:22px">🍋 Make the Lemonade!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TRAVEL ============ -->
+<div class="screen" id="scr-travel">
+  <div style="flex:.2"></div>
+  <div class="card" style="max-width:720px">
+    <h1 class="logo" style="font-size:30px;text-align:center">🚗 Where to, boss?</h1>
+    <p class="hint" style="text-align:center;margin-bottom:10px">Gas costs $1 per trip. Word is Nugglez Arcade is on the way to everywhere… 🕹️</p>
+    <div class="boro-grid" id="boro-grid"></div>
+    <div style="display:flex;justify-content:center;margin-top:14px">
+      <button class="btn ghost" id="btn-travel-back">↩️ Stay here</button>
+    </div>
+  </div>
+  <div style="flex:1"></div>
+</div>
+
+<!-- ============ PORTAL / OTHER WORLDS ============ -->
+<div class="screen" id="scr-portal" style="background:linear-gradient(180deg,#0a1e14,#12082e)">
+  <div style="flex:.2"></div>
+  <div class="card" style="max-width:720px">
+    <h1 class="logo" style="font-size:30px;text-align:center">🌀 The Portal Hums…</h1>
+    <p class="hint" style="text-align:center;margin-bottom:12px">Three doors shimmer in the air behind the lemonade stand. Your NYC game is saved — step through, come back whenever.</p>
+    <div class="boro-grid">
+      <button class="item" style="cursor:pointer;text-align:center" onclick="enterWorld('games/ecosystem-keeper.html','🌿 Ecosystem Keeper')">
+        <div class="emo" style="font-size:34px">🌿</div><div class="nm">Ecosystem Keeper</div>
+        <div class="desc">A living wild world that needs a guardian. Keep the balance!</div>
+      </button>
+      <button class="item" style="cursor:pointer;text-align:center" onclick="enterWorld('games/craft_fair_flip.html','🧶 Craft Fair Flip')">
+        <div class="emo" style="font-size:34px">🧶</div><div class="nm">Craft Fair Flip</div>
+        <div class="desc">A world of makers and markets. Craft it, price it, flip it!</div>
+      </button>
+      <button class="item" style="cursor:pointer;text-align:center" onclick="enterWorld('games/tackle_shop_tycoon.html','🎣 Tackle Shop Tycoon')">
+        <div class="emo" style="font-size:34px">🎣</div><div class="nm">Tackle Shop Tycoon</div>
+        <div class="desc">A sleepy lakeside world. Run the bait &amp; tackle shop!</div>
+      </button>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:14px">
+      <button class="btn ghost" id="btn-portal-back">↩️ Back to NYC</button>
+    </div>
+  </div>
+  <div style="flex:1"></div>
+</div>
+
+<!-- fullscreen frame for other-world games -->
+<div id="world-frame-wrap" style="display:none;position:fixed;inset:0;z-index:9999;background:#000;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;background:#12082e">
+    <button class="btn ghost sm" id="btn-world-exit">🌀 Back to NYC</button>
+    <span id="world-frame-title" style="color:#cbbcf0;font-weight:bold;font-size:14px"></span>
+  </div>
+  <iframe id="world-frame" style="flex:1;border:0;width:100%;background:#fff"></iframe>
+</div>
+
+<!-- ============ ARCADE ============ -->
+<div class="screen" id="scr-arcade" style="background:linear-gradient(180deg,#0d0a1e,#1d1440)">
+  <div style="flex:.2"></div>
+  <div class="arcade-shell" style="max-width:720px;width:100%">
+    <div class="arcade-marquee">🕹️ NUGGLEZ ARCADE 🕹️</div>
+    <div id="arc-pick" style="width:100%">
+      <p style="color:#a99ad8;text-align:center;font-size:14px;margin-bottom:10px" id="arc-flavor">The Lemon-Mobile idles outside. Neon buzzes. Somewhere, a claw machine steals someone's dollar. $1 a play — win up to $5!</p>
+      <div class="machine-row">
+        <button class="machine" data-game="frog">
+          <div class="m-emo">🐸</div><div class="m-nm">STREET HOPPER</div>
+          <div class="m-desc">Cross 5 lanes of NYC traffic. Arrows to hop. Don't get flattened.</div>
+        </button>
+        <button class="machine" data-game="race">
+          <div class="m-emo">🏎️</div><div class="m-nm">TAXI DASH</div>
+          <div class="m-desc">Dodge traffic in the Lemon-Mobile. ◀ ▶ to steer. Survive the run!</div>
+        </button>
+        <button class="machine" data-game="pigeon">
+          <div class="m-emo">🕊️</div><div class="m-nm">PIGEON INVADERS</div>
+          <div class="m-desc">The pigeons want your lemonade. ◀ ▶ move, SPACE squirts. Clear the flock!</div>
+        </button>
+        <button class="machine" data-game="duck">
+          <div class="m-emo">🦆</div><div class="m-nm">DUCKY POND</div>
+          <div class="m-desc">Central Park ducks are ESCAPING. Click/tap them! Golden ducks = 2 points.</div>
+        </button>
+        <button class="machine" data-game="rat">
+          <div class="m-emo">🐀</div><div class="m-nm">WHACK-A-RAT</div>
+          <div class="m-desc">Rats popping out of trash cans, after your sugar. Click 'em back down!</div>
+        </button>
+        <button class="machine" data-game="tetris">
+          <div class="m-emo">🧱</div><div class="m-nm">BRICK BODEGA</div>
+          <div class="m-desc">Stack the delivery crates, clear lines. ◀ ▶ move, ▲ spin, ▼ drop. Very zen. Until it isn't.</div>
+        </button>
+      </div>
+      <div style="display:flex;justify-content:center;margin-top:14px">
+        <button class="btn ghost" id="btn-arc-leave">🚗 Back to business</button>
+      </div>
+    </div>
+    <div id="arc-lvl" style="display:none;width:100%;text-align:center">
+      <div style="color:#ffd93b;font-weight:bold;font-size:18px" id="arc-lvl-title">Pick your level!</div>
+      <div class="lvl-row">
+        <button class="lvl" data-lvl="1">😎 ROOKIE<small>win $3</small></button>
+        <button class="lvl" data-lvl="2">🔥 PRO<small>win $5</small></button>
+        <button class="lvl" data-lvl="3">💀 WILD<small>win $8</small></button>
+      </div>
+      <div style="display:flex;justify-content:center;margin-top:12px">
+        <button class="btn ghost sm" id="btn-lvl-back">↩️ Other machines</button>
+      </div>
+    </div>
+    <div id="arc-play" style="display:none;flex-direction:column;align-items:center;gap:8px">
+      <div class="arc-hud" id="arc-hud"></div>
+      <canvas id="arc-canvas" width="440" height="320"></canvas>
+      <div class="arc-ctl">
+        <button class="btn blue sm" data-k="ArrowLeft">◀</button>
+        <button class="btn blue sm" data-k="ArrowUp">▲</button>
+        <button class="btn blue sm" data-k="ArrowDown">▼</button>
+        <button class="btn blue sm" data-k="ArrowRight">▶</button>
+        <button class="btn sm" data-k=" ">🔫</button>
+        <button class="btn ghost sm" id="btn-arc-quit">✖ Quit</button>
+      </div>
+    </div>
+  </div>
+  <div style="flex:1"></div>
+</div>
+
+<!-- ============ MAKE THE LEMONADE ============ -->
+<div class="screen" id="scr-make">
+  <div style="flex:.3"></div>
+  <div class="card make-wrap">
+    <h1 class="logo" style="font-size:28px">🍋 Chapter: Make the Lemonade!</h1>
+    <div class="make-stage" id="make-emo">🍋</div>
+    <div style="font-size:17px;font-weight:bold" id="make-text">Press S (or SQUEEZE) to squeeze the lemons!</div>
+    <div class="meter"><div class="fill" id="make-fill"></div></div>
+    <button class="btn green bigkey" id="btn-make">🖐️ SQUEEZE! (S)</button>
+    <div class="hint" id="make-hint"></div>
+  </div>
+  <div style="flex:1"></div>
+</div>
+
+<!-- ============ DAY RUN ============ -->
+<div class="screen" id="scr-day">
+  <div style="flex:.2"></div>
+  <div class="day-counter">📅 Day <span id="d-day"></span> — <span id="d-loc"></span> — <span id="d-wx"></span></div>
+  <div class="stage" id="stage">
+    <div class="sky"></div>
+    <div class="sun" id="stage-sun">☀️</div>
+    <div class="skyline far" id="sky-far"></div>
+    <div class="skyline near" id="sky-near"></div>
+    <div class="street" id="street"></div>
+    <div class="sidewalk"></div>
+    <div class="rainfx"></div>
+    <div class="stand">
+      <div class="booth"><div class="pitcher">🥤</div></div>
+      <div class="banner">🍋 $<span id="d-price"></span> a cup!</div>
+    </div>
+  </div>
+  <div class="day-counter">Sold: <span id="d-sold">0</span> 🥤 &nbsp; Dog cups: <span id="d-dogsold">0</span> 🦴 &nbsp; Made: $<span id="d-rev">0</span></div>
+  <button class="btn ghost sm" id="btn-skip" style="margin-top:8px">⏭️ Skip to Report</button>
+  <div style="flex:1"></div>
+</div>
+
+<!-- ============ COIN FLIP OVERLAY ============ -->
+<div class="overlay" id="ov-flip">
+  <div class="flipbox">
+    <div style="font-size:44px">🥷</div>
+    <div style="font-size:19px;font-weight:bold;margin-top:6px" id="flip-text">A lemonade thief challenges you!</div>
+    <div class="coin" id="coin">🍋</div>
+    <div class="hint" id="flip-odds"></div>
+    <button class="btn" id="btn-flip" style="margin-top:8px">🪙 FLIP THE COIN!</button>
+    <button class="btn green" id="btn-flip-done" style="margin-top:8px;display:none">➡️ Continue</button>
+  </div>
+</div>
+
+<!-- ============ REPORT ============ -->
+<div class="screen" id="scr-report">
+  <div style="flex:.2"></div>
+  <div class="card" style="max-width:560px">
+    <h1 class="logo" style="font-size:30px;text-align:center">📋 Day <span id="r-day"></span> Report</h1>
+    <p style="text-align:center;font-size:16px;margin:6px 0" id="r-summary"></p>
+    <table class="ledger">
+      <tr><td>💵 Lemonade (<span id="r-sold"></span> × $<span id="r-price"></span>)</td><td class="money-in">+$<span id="r-rev"></span></td></tr>
+      <tr><td>🦴 Dog lemonade (<span id="r-dogsold"></span> × $2)</td><td class="money-in">+$<span id="r-dogrev"></span></td></tr>
+      <tr><td>😈 Thief / trouble</td><td class="money-out">−$<span id="r-stolen"></span></td></tr>
+      <tr><td>🛒 Supplies today</td><td class="money-out">−$<span id="r-cost"></span></td></tr>
+      <tr class="total"><td>⭐ Today's profit</td><td id="r-profit-cell">$<span id="r-profit"></span></td></tr>
+    </table>
+    <div class="lesson" id="r-lesson"></div>
+    <div style="display:flex;justify-content:center;margin-top:14px">
+      <button class="btn" id="btn-report-next">➡️ Continue</button>
+    </div>
+  </div>
+  <div style="flex:1"></div>
+</div>
+
+<!-- ============ EVENT ============ -->
+<div class="screen" id="scr-event">
+  <div style="flex:.4"></div>
+  <div class="card-menu">
+    <div class="event-emo" id="e-emo">🌙</div>
+    <div class="event-text" id="e-text"></div>
+    <div class="choice-col" id="e-choices"></div>
+  </div>
+  <div style="flex:1"></div>
+</div>
+
+<!-- ============ WEEK REPORT ============ -->
+<div class="screen" id="scr-week">
+  <div style="flex:.15"></div>
+  <div class="card" style="max-width:680px">
+    <h1 class="logo" style="font-size:30px;text-align:center">📊 Week <span id="w-num"></span> Report!</h1>
+    <div class="chart" id="w-chart"></div>
+    <table class="ledger" style="margin-top:12px">
+      <tr><td>💵 Money in this week</td><td class="money-in">+$<span id="w-rev"></span></td></tr>
+      <tr><td>🛒 Money out this week</td><td class="money-out">−$<span id="w-cost"></span></td></tr>
+      <tr class="total"><td>⭐ Week profit</td><td id="w-profit-cell">$<span id="w-profit"></span></td></tr>
+    </table>
+    <div style="text-align:center;margin-top:10px" id="w-badges"></div>
+    <div class="lesson" id="w-lesson"></div>
+    <div style="display:flex;justify-content:center;margin-top:12px">
+      <button class="btn green" id="btn-week-next">➡️ Keep going!</button>
+    </div>
+  </div>
+  <div style="flex:1"></div>
+</div>
+
+<!-- ============ FINAL ============ -->
+<div class="screen" id="scr-final">
+  <div style="flex:.2"></div>
+  <div class="card-menu">
+    <div class="big-emo">🏆</div>
+    <h1 class="logo" style="font-size:38px">Empire Complete!</h1>
+    <div class="stars" id="f-stars"></div>
+    <p style="font-size:19px;text-align:center" id="f-text"></p>
+    <table class="ledger" style="max-width:420px">
+      <tr><td>💵 Cash</td><td>$<span id="f-cash"></span></td></tr>
+      <tr><td>🏦 Rainy Day Jar</td><td>$<span id="f-jar"></span></td></tr>
+      <tr class="total"><td>💰 Total fortune</td><td>$<span id="f-total"></span></td></tr>
+      <tr><td>🥤 Total cups sold</td><td><span id="f-cups"></span></td></tr>
+      <tr><td>🛡️ Final security</td><td><span id="f-sec"></span>/10</td></tr>
+      <tr><td>⭐ Total profit earned</td><td>$<span id="f-profit"></span></td></tr>
+    </table>
+    <div id="f-badges" style="text-align:center"></div>
+    <div class="row">
+      <button class="btn" id="btn-restart">🔁 Play Again</button>
+      <button class="btn dark" id="btn-final-empire">🏙️ Try EMPIRE MODE</button>
+    </div>
+  </div>
+  <div style="flex:1"></div>
+</div>
+
+<!-- ============ EMPIRE: DASHBOARD ============ -->
+<div class="screen emp-bg" id="scr-emp">
+  <div class="emp-hud">
+    <div class="chip">📅 Day <span id="ep-day"></span>/14</div>
+    <div class="chip">💵 $<span id="ep-cash"></span></div>
+    <div class="chip">🏪 Stands: <span id="ep-stands"></span></div>
+    <div class="chip riv">🍋⚡ Big Lemon Corp: <span id="ep-rival"></span> stands</div>
+  </div>
+  <div class="emp-card">
+    <div class="sect-title">🏙️ LEMONADE EMPIRE HQ <span style="font-weight:normal;font-size:13px;color:#94a0cc">— you're the boss now. Act like it.</span></div>
+    <div style="font-size:14px;color:#c8d2f8" id="ep-wx"></div>
+    <div style="margin-top:6px">
+      <b style="color:#ffd93b">Market share:</b>
+      <div class="share-bar"><div class="you" id="ep-share-you" style="width:50%">YOU</div><div class="them" id="ep-share-them">BIG LEMON CORP 😈</div></div>
+    </div>
+    <div class="ticker"><span id="ep-ticker">📈 LEMON-DOW opens flat… pigeons bullish… sugar futures UP…</span></div>
+  </div>
+
+  <div class="emp-card" style="margin-top:10px">
+    <div class="sect-title">🏪 Your Stands</div>
+    <div class="stand-grid" id="ep-stand-grid"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn green" id="ep-buy-stand">🏗️ Open new stand ($25)</button>
+      <div style="color:#94a0cc;font-size:13px">Citywide price:</div>
+      <div class="row" id="ep-price-row" style="gap:6px"></div>
+    </div>
+    <div class="hint">No manager = the stand runs at HALF speed and weird things happen. You're one kid; you can't be everywhere. Delegate, boss.</div>
+  </div>
+
+  <div class="emp-card" style="margin-top:10px">
+    <div class="sect-title">🏢 HQ TOWER <span style="font-weight:normal;font-size:13px;color:#94a0cc">— build floors, unlock empire-wide powers</span></div>
+    <div class="tower" id="ep-tower"></div>
+    <div class="tower-base">🏢 LEMONADE HQ — GROUND FLOOR (you, a desk, and a dream)</div>
+    <div class="floor-shop" id="ep-floor-shop"></div>
+  </div>
+
+  <div class="emp-card" style="margin-top:10px">
+    <div class="sect-title">🧑‍💼 Hiring Hall <span style="font-weight:normal;font-size:13px;color:#94a0cc">(wages paid daily)</span></div>
+    <div class="mgr-grid" id="ep-mgr-grid"></div>
+    <div class="hint">Click a name to put them in charge of your first unstaffed stand. No manager = half speed and pigeon incidents.</div>
+  </div>
+
+  <div class="emp-card" style="margin-top:10px">
+    <div class="sect-title">❓ THE MYSTERY DEPARTMENT <span style="font-weight:normal;font-size:13px;color:#94a0cc">— installed by the previous owner. No documentation survives.</span></div>
+    <div class="row" style="justify-content:flex-start">
+      <button class="btn dark" id="myst-red">🔴 DO NOT PRESS</button>
+      <button class="btn purple" id="myst-cookie">🥠 THE COOKIE</button>
+      <button class="btn ghost" id="myst-hole">🕳️ THE HOLE ($5)</button>
+    </div>
+    <div class="hint" id="myst-note">Each one works once per day. Probably. The janitor refuses to discuss them.</div>
+  </div>
+
+  <div style="display:flex;justify-content:center;margin:14px 0 24px;gap:10px">
+    <button class="btn ghost sm" id="ep-quit">💾 Save & exit to title</button>
+    <button class="btn" id="ep-run" style="font-size:22px">☀️ RUN THE DAY!</button>
+  </div>
+</div>
+
+<!-- ============ EMPIRE: DAY RESULTS ============ -->
+<div class="screen emp-bg" id="scr-emp-day">
+  <div style="flex:.15"></div>
+  <div class="emp-card" style="max-width:720px">
+    <h1 class="logo" style="font-size:28px;text-align:center;color:#ffd93b">📋 Empire Day <span id="ed-day"></span> Results</h1>
+    <table class="emp-ledger" id="ed-table"></table>
+    <div style="margin-top:10px" id="ed-news"></div>
+    <div style="display:flex;justify-content:center;margin-top:14px">
+      <button class="btn green" id="ed-next">➡️ Back to HQ</button>
+    </div>
+  </div>
+  <div style="flex:1"></div>
+</div>
+
+<!-- ============ EMPIRE: FINAL ============ -->
+<div class="screen emp-bg" id="scr-emp-final">
+  <div style="flex:.15"></div>
+  <div class="emp-card card-menu" style="max-width:640px;align-items:center">
+    <div class="big-emo" id="ef-emo">🏙️</div>
+    <h1 class="logo" style="font-size:34px;color:#ffd93b" id="ef-title">Empire Evaluated</h1>
+    <div class="stars" id="ef-stars"></div>
+    <p style="font-size:17px;text-align:center;color:#e8ecff" id="ef-text"></p>
+    <table class="emp-ledger" style="max-width:420px">
+      <tr><td>💵 Cash</td><td>$<span id="ef-cash"></span></td></tr>
+      <tr><td>🏪 Stands (× $30 value)</td><td>$<span id="ef-standval"></span></td></tr>
+      <tr><td>📊 Final market share</td><td><span id="ef-share"></span>%</td></tr>
+      <tr><td>⭐ Empire valuation</td><td>$<span id="ef-total"></span></td></tr>
+    </table>
+    <button class="btn" id="ef-restart">🔁 New Empire</button>
+    <button class="btn ghost sm" id="ef-title-btn">🏠 Title screen</button>
+  </div>
+  <div style="flex:1"></div>
+</div>
+
+<div class="overlay" id="ov-boss">
+  <div class="flipbox" style="max-width:540px">
+    <div style="font-size:52px" id="boss-emo">⚔️</div>
+    <div style="font-size:18px;font-weight:bold;margin-top:6px" id="boss-text"></div>
+    <div class="choice-col" id="boss-choices" style="max-width:100%"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ================= STATE & SAVE ================= */
+const SAVE_KEY = "lemonadeEmpireNYC_v2";
+const EMP_KEY = "lemonadeEmpireNYC_boss_v1";
+let memSave = null;
+function saveGame(){
+  const data = JSON.stringify(S);
+  try{ localStorage.setItem(SAVE_KEY, data); }catch(e){ memSave = data; }
+}
+function loadGame(){
+  try{ const d = localStorage.getItem(SAVE_KEY); if(d) return JSON.parse(d); }catch(e){}
+  if(memSave) return JSON.parse(memSave);
+  return null;
+}
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} memSave = null; }
+
+function freshState(){
+  return {
+    day:1, cash:25, jar:0, cups:0, dogCups:0,
+    price:2, spentToday:0, stolenToday:0,
+    owned:{}, iceDays:0,
+    boro:"brooklyn",
+    forecast:null, actualWx:null,
+    sugarBonus:0,
+    tomorrowMod:{cust:0, note:null},
+    robberLoose:false, arcadePlayedToday:false,
+    history:[], totalCups:0, totalProfit:0, badges:[]
+  };
+}
+let S = freshState();
+
+/* ================= BOROUGHS ================= */
+const BOROS = {
+  brooklyn:  {nm:"Brooklyn Stoop",   emo:"🧱", base:0,  crime:.30, dogs:1, desc:"Your home block. Brownstones, fire escapes, honest hustle.", crimeTxt:"Medium security risk — keep an eye out.", pal:["#a35a3a","#8a4a34","#b5713f","#7a4030"]},
+  timessq:   {nm:"Times Square",     emo:"🌆", base:5,  crime:.45, dogs:0, desc:"HUGE crowds of tourists! But pickpockets love crowds too.", crimeTxt:"HIGH security risk — thieves work these crowds!", pal:["#4a5a7a","#5a6a8f","#3a4a66","#66759a"]},
+  centralpk: {nm:"Central Park",     emo:"🌳", base:2,  crime:.10, dogs:3, desc:"Joggers and SO many dogs. Dog lemonade heaven.", crimeTxt:"Low security risk — very chill.", pal:["#6a8a5a","#5a7a4c","#7a9a66","#4c6a40"]},
+  bronx:     {nm:"The Bronx Block",  emo:"🚇", base:1,  crime:.40, dogs:1, desc:"Loyal customers who tip when they like you. Rough at night.", crimeTxt:"High security risk — bring protection.", pal:["#7a5a4a","#8f6a55","#66493a","#9a7660"]},
+  wallst:    {nm:"Wall Street",      emo:"🏦", base:3,  crime:.15, dogs:0, desc:"Business people pay TOP dollar and never blink at $4 a cup.", crimeTxt:"Low street risk — but watch out for Karens.", pal:["#8a8f9a","#9aa0ac","#767b88","#a8adba"], rich:true}
+};
+
+/* ================= WEATHER ================= */
+const WX = {
+  heat:  {emo:"🔥☀️", name:"HEAT WAVE!",  hint:"The whole city is melting. Ice is gold today.", base:15, cls:"hot",   sun:"🥵"},
+  sunny: {emo:"☀️",  name:"Sunny",       hint:"A perfect NYC lemonade day!",                     base:11, cls:"",      sun:"☀️"},
+  cloudy:{emo:"⛅",  name:"Cloudy",      hint:"Some foot traffic on the sidewalks.",             base:7,  cls:"cloudy",sun:"⛅"},
+  rain:  {emo:"🌧️", name:"Rainy",       hint:"Umbrellas up, wallets closed.",                   base:3,  cls:"rainy", sun:"🌧️"}
+};
+function rollWeather(){
+  const r = Math.random();
+  if(r < .18) return "heat";
+  if(r < .58) return "sunny";
+  if(r < .82) return "cloudy";
+  return "rain";
+}
+function rollForecast(){
+  const actual = rollWeather();
+  let forecast = actual;
+  if(Math.random() < .25){
+    const keys = Object.keys(WX).filter(k=>k!==actual);
+    forecast = keys[Math.floor(Math.random()*keys.length)];
+  }
+  return {forecast, actual};
+}
+
+/* ================= SHOP ================= */
+const ITEMS = [
+  {id:"kit",   emo:"🍋", nm:"Lemonade Kit",  price:5, desc:"Lemons + sugar + cups. Makes 5 cups!", repeat:true},
+  {id:"dogkit",emo:"🦴", nm:"Dog Lemonade",  price:4, desc:"Bacon-flavored pup punch! 4 dog cups. Dog people pay $2 each.", repeat:true},
+  {id:"ice",   emo:"🧊", nm:"Bag of Ice",    price:2, desc:"Lasts 2 days, then it's just sad cold water. Stack up to 4 days.", repeat:true},
+  {id:"sign",  emo:"🪧", nm:"Big Sign",      price:3, desc:"Extra customers every day.", forever:true},
+  {id:"umb",   key:"umb", emo:"⛱️", nm:"Umbrella",  price:3, desc:"Helps a little on rainy days.", forever:true},
+  {id:"mega",  emo:"📣", nm:"Megaphone",     price:3, desc:"'ICE COLD LEMONADE!' +2 customers every day.", forever:true},
+  {id:"gloves",emo:"🥊", nm:"Boxing Gloves", price:4, desc:"+2 Security. Thieves think twice.", forever:true, sec:2},
+  {id:"taser", emo:"⚡", nm:"Taser",         price:6, desc:"+3 Security. Bzzzt! Strictly for defending the stand.", forever:true, sec:3},
+  {id:"guard", emo:"🕴️", nm:"Big Tony (Bodyguard)", price:9, desc:"+4 Security. Tony stands by the stand looking scary.", forever:true, sec:4},
+  {id:"portal",emo:"🌀", nm:"Mystery Portal Key", price:40, desc:"A shady pigeon sold you a map. Unlocks TRAVEL TO ANOTHER WORLD. What's on the other side? Nobody who went ever complained…", forever:true},
+  {id:"car",   emo:"🚗", nm:"Lemon-Mobile",  price:15, desc:"Drive to other neighborhoods! Arcade stops included. Different crowds, different risks.", forever:true}
+];
+function itemKey(it){ return it.key || it.id; }
+function securityRating(){
+  let s = 0;
+  if(S.owned.gloves) s += 2;
+  if(S.owned.taser)  s += 3;
+  if(S.owned.guard)  s += 4;
+  if(S.owned.fence)  s += 1;
+  return Math.min(10, s);
+}
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove("show"), 2400);
+}
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+/* ================= LEMON FM: 3 GENERATED TRACKS ================= */
+let AC = null, currentTrack = "off", musicTimer = null, musicStep = 0;
+let masterGain = null, vinylSrc = null, noiseBuf = null;
+function ac(){ if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); return AC; }
+function makeNoiseBuf(ctx){
+  const b = ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*.28;
+  return b;
+}
+function mtof(m){ return 440*Math.pow(2,(m-69)/12); }
+function drum(ctx,t,kind){
+  if(kind==="kick"){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(38,t+.14);
+    g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.001,t+.22);
+    o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+.25);
+  } else if(kind==="snare"||kind==="clap"){
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+    const g = ctx.createGain(); g.gain.setValueAtTime(kind==="clap"?.4:.5,t); g.gain.exponentialRampToValueAtTime(.001,t+.16);
+    const f = ctx.createBiquadFilter(); f.type="bandpass"; f.frequency.value = kind==="clap"?2400:1800;
+    n.connect(f); f.connect(g); g.connect(masterGain); n.start(t); n.stop(t+.18);
+  } else if(kind==="hat"||kind==="hatq"){
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+    const g = ctx.createGain(); g.gain.setValueAtTime(kind==="hat"?.10:.05,t); g.gain.exponentialRampToValueAtTime(.001,t+.05);
+    const f = ctx.createBiquadFilter(); f.type="highpass"; f.frequency.value = 7000;
+    n.connect(f); f.connect(g); g.connect(masterGain); n.start(t); n.stop(t+.06);
+  } else if(kind==="cowbell"){
+    [800,540].forEach(fr=>{
+      const o = ctx.createOscillator(); o.type="square"; o.frequency.value = fr;
+      const g = ctx.createGain(); g.gain.setValueAtTime(.09,t); g.gain.exponentialRampToValueAtTime(.001,t+.12);
+      o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+.13);
+    });
+  }
+}
+function tone(ctx,t,midi,dur,type,vol,detune){
+  const o = ctx.createOscillator(); o.type = type; o.frequency.value = mtof(midi);
+  if(detune) o.detune.value = detune;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02);
+  g.gain.setTargetAtTime(.0001,t+dur*.7,.06);
+  o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+dur+.3);
+}
+/* --- track 1: lo-fi dubstep --- */
+const DUB_BASS = [38,0,38,0, 41,0,38,0, 36,0,36,0, 43,41,38,0];
+function tickDubstep(ctx, stepDur){
+  const t = ctx.currentTime, s = musicStep % 16;
+  if(s===0 || s===8) drum(ctx,t,"kick");
+  if(s===8) drum(ctx,t,"snare");
+  if(s%2===0) drum(ctx,t, s%4===2?"hat":"hatq");
+  const note = DUB_BASS[s];
+  if(note){
+    const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = mtof(note);
+    const sub = ctx.createOscillator(); sub.type = "sine"; sub.frequency.value = mtof(note-12);
+    const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 9;
+    const lfo = ctx.createOscillator(); lfo.type = "sine";
+    lfo.frequency.value = [2,3,4,6][Math.floor(musicStep/16)%4];
+    const lfoG = ctx.createGain(); lfoG.gain.value = 520;
+    f.frequency.value = 640;
+    lfo.connect(lfoG); lfoG.connect(f.frequency);
+    const g = ctx.createGain(); g.gain.setValueAtTime(.24,t); g.gain.setTargetAtTime(.001,t+stepDur*.85,.03);
+    const sg = ctx.createGain(); sg.gain.setValueAtTime(.20,t); sg.gain.setTargetAtTime(.001,t+stepDur*.85,.03);
+    o.connect(f); f.connect(g); g.connect(masterGain);
+    sub.connect(sg); sg.connect(masterGain);
+    lfo.start(t); o.start(t); sub.start(t);
+    const end = t+stepDur*1.05; lfo.stop(end); o.stop(end); sub.stop(end);
+  }
+  if(musicStep % 32 === 16){
+    [62,65,69].forEach(m=>tone(ctx,t,m,2.4,"triangle",.07,Math.random()*14-7));
+  }
+}
+/* --- track 2: bubblegum pop --- */
+const POP_CHORDS = [[60,64,67],[57,60,64],[65,69,72],[67,71,74]]; // C Am F G
+const POP_MELODY = [72,0,74,76, 0,76,74,72, 69,0,72,0, 74,72,69,67];
+function tickPop(ctx, stepDur){
+  const t = ctx.currentTime, s = musicStep % 16;
+  if(s%4===0) drum(ctx,t,"kick");                 // four on the floor
+  if(s===4 || s===12) drum(ctx,t,"clap");
+  if(s%2===1) drum(ctx,t,"hatq");
+  const chord = POP_CHORDS[Math.floor((musicStep%64)/16)];
+  if(s%4===0) chord.forEach(m=>tone(ctx,t,m,stepDur*3.4,"triangle",.07));
+  // bouncy bass
+  if(s%2===0) tone(ctx,t,chord[0]-24,stepDur*.9,"square",.13);
+  // sparkle melody
+  const mel = POP_MELODY[s];
+  if(mel) tone(ctx,t,mel + (Math.floor(musicStep/64)%2?0:0),stepDur*1.6,"sine",.12);
+  // glitter every bar
+  if(s===14) tone(ctx,t,88+Math.floor(Math.random()*5),.3,"sine",.05);
+}
+/* --- track 3: MYSTERY (randomly chosen each session) --- */
+const MYSTERIES = [
+  {id:"salsa", nm:"🌶️ Bodega Salsa 8-Bit", tick:(ctx,stepDur)=>{
+    const t = ctx.currentTime, s = musicStep % 16;
+    // clave 3-2 + cowbell + 8-bit montuno
+    if([0,3,6,10,12].includes(s)) drum(ctx,t,"cowbell");
+    if(s%4===0) drum(ctx,t,"kick");
+    if(s===8) drum(ctx,t,"snare");
+    const bass = [45,0,0,48, 0,50,0,0, 45,0,0,43, 0,50,0,0][s];
+    if(bass) tone(ctx,t,bass-12,stepDur*1.4,"triangle",.16);
+    const mont = [69,72,76,72, 74,77,74,72, 69,72,76,72, 77,76,74,72][s];
+    if(mont && s%2===0) tone(ctx,t,mont,stepDur*.9,"square",.06);
+  }},
+  {id:"subwayjazz", nm:"🚇 3AM Subway Jazz", tick:(ctx,stepDur)=>{
+    const t = ctx.currentTime, s = musicStep % 16;
+    if(s===0 || s===10) drum(ctx,t,"kick");
+    if(s===4 || s===12) drum(ctx,t,"snare");
+    if(s%2===0) drum(ctx,t,"hatq");
+    const walk = [43,0,47,0, 50,0,53,0, 52,0,48,0, 45,0,41,0][s];
+    if(walk) tone(ctx,t,walk,stepDur*1.8,"sine",.17);
+    if(musicStep%32===8){ [63,67,70,74].forEach(m=>tone(ctx,t,m,2.8,"triangle",.05,Math.random()*10-5)); }
+    if(musicStep%64===40) tone(ctx,t,79,1.2,"sine",.08); // distant sax-ish cry
+  }},
+  {id:"pigeoncore", nm:"🕊️ PIGEONCORE (do not ask)", tick:(ctx,stepDur)=>{
+    const t = ctx.currentTime, s = musicStep % 16;
+    if(s===0||s===7||s===8) drum(ctx,t,"kick");
+    if(s===4||s===12) drum(ctx,t,"snare");
+    if(s%2===0) drum(ctx,t,"hat");
+    const bass = [36,36,0,36, 0,36,39,0, 36,36,0,36, 0,41,39,38][s];
+    if(bass) tone(ctx,t,bass,stepDur*.9,"sawtooth",.15);
+    // the coo. THE COO.
+    if(musicStep%16===2 || musicStep%16===9){
+      const o = ctx.createOscillator(); o.type="sine";
+      o.frequency.setValueAtTime(620,t); o.frequency.exponentialRampToValueAtTime(380,t+.18);
+      const g = ctx.createGain(); g.gain.setValueAtTime(.10,t); g.gain.exponentialRampToValueAtTime(.001,t+.22);
+      o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+.25);
+    }
+  }}
+];
+const MYSTERY = pick(MYSTERIES);
+/* --- track 4: viking sea shanty (6/8 stomp, drone, HEY!) --- */
+function tickShanty(ctx, stepDur){
+  const t = ctx.currentTime, s = musicStep % 12;
+  if(s===0 || s===6) drum(ctx,t,"kick");            // boot stomps on the deck
+  if(s===6) drum(ctx,t,"snare");
+  if(s%3===0) drum(ctx,t,"hatq");
+  if(s===0){ tone(ctx,t,38,stepDur*11,"sawtooth",.06); tone(ctx,t,45,stepDur*11,"sawtooth",.05); } // drone fifth
+  const mel = [62,0,62,65,0,64, 62,0,60,58,0,57][s];
+  if(mel) tone(ctx,t,mel,stepDur*2.2,"square",.09);
+  if(musicStep%24===18){ drum(ctx,t,"clap"); tone(ctx,t,50,.15,"sawtooth",.2); } // the crew yells HEY
+}
+/* --- track 5: alien mall muzak (lush detuned goo + intercom) --- */
+function tickAlien(ctx, stepDur){
+  const t = ctx.currentTime, s = musicStep % 16;
+  if(s===0) drum(ctx,t,"kick");
+  if(s===8) drum(ctx,t,"clap");
+  if(s%2===1) drum(ctx,t,"hatq");
+  if(s===0){ [58,63,68,72].forEach(m=>tone(ctx,t,m,stepDur*14,"sine",.05,Math.random()*30-15)); }
+  if(Math.random()<.22){ tone(ctx,t,pick([72,75,77,80,84]),stepDur*1.2,"triangle",.07,Math.random()*20-10); }
+  if(musicStep%64===32){ tone(ctx,t,86,.4,"sine",.11); tone(ctx,t+.35,79,.5,"sine",.11); } // "cleanup in aisle ∞"
+}
+/* --- track 6: yeehaw hyperdrive (country-EDM banjo rolls) --- */
+function tickYeehaw(ctx, stepDur){
+  const t = ctx.currentTime, s = musicStep % 16;
+  if(s%4===0) drum(ctx,t,"kick");
+  if(s===4 || s===12) drum(ctx,t,"snare");
+  drum(ctx,t, s%2 ? "hatq" : "hat");
+  const roll = [57,60,64,60, 57,60,64,67, 55,59,62,59, 55,59,62,67][s];
+  tone(ctx,t,roll,stepDur*.8,"square",.07);           // banjo picking
+  if(s%8===0) tone(ctx,t,roll-24,stepDur*1.8,"sawtooth",.12);
+  if(musicStep%64===48){                              // the yeehaw slide
+    const o=ctx.createOscillator(); o.type="sawtooth";
+    o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(900,t+.4);
+    const g=ctx.createGain(); g.gain.setValueAtTime(.1,t); g.gain.exponentialRampToValueAtTime(.001,t+.5);
+    o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+.5);
+  }
+}
+const TRACKS = {
+  dubstep:{bpm:140, tick:tickDubstep, vinyl:.015, lp:3400},
+  pop:{bpm:124, tick:tickPop, vinyl:.006, lp:6500},
+  mystery:{bpm:MYSTERY.id==="subwayjazz"?92:126, tick:MYSTERY.tick, vinyl:.012, lp:5000},
+  shanty:{bpm:100, tick:tickShanty, vinyl:.02, lp:4200},
+  alien:{bpm:96, tick:tickAlien, vinyl:.004, lp:9000},
+  yeehaw:{bpm:174, tick:tickYeehaw, vinyl:.008, lp:6000}
+};
+function stopMusic(){
+  if(musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+  if(vinylSrc){ try{ vinylSrc.stop(); }catch(e){} vinylSrc = null; }
+  if(masterGain){ try{ masterGain.disconnect(); }catch(e){} masterGain = null; }
+  currentTrack = "off";
+  updateMusicUI();
+}
+function playTrack(name){
+  stopMusic();
+  if(name==="off"){ return; }
+  const T = TRACKS[name]; if(!T) return;
+  const ctx = ac();
+  if(ctx.state === "suspended") ctx.resume();
+  masterGain = ctx.createGain(); masterGain.gain.value = .5;
+  const lofi = ctx.createBiquadFilter(); lofi.type = "lowpass"; lofi.frequency.value = T.lp;
+  masterGain.connect(lofi); lofi.connect(ctx.destination);
+  if(!noiseBuf) noiseBuf = makeNoiseBuf(ctx);
+  vinylSrc = ctx.createBufferSource(); vinylSrc.buffer = noiseBuf; vinylSrc.loop = true;
+  const vg = ctx.createGain(); vg.gain.value = T.vinyl;
+  const vf = ctx.createBiquadFilter(); vf.type = "highpass"; vf.frequency.value = 3000;
+  vinylSrc.connect(vf); vf.connect(vg); vg.connect(masterGain); vinylSrc.start();
+  musicStep = 0;
+  const stepMs = 60000/T.bpm/2;
+  musicTimer = setInterval(()=>{ try{ T.tick(ctx, stepMs/1000); musicStep++; }catch(e){} }, stepMs);
+  currentTrack = name;
+  updateMusicUI();
+  if(name==="mystery") toast("🎲 Mystery track: "+MYSTERY.nm);
+}
+function updateMusicUI(){
+  document.querySelectorAll(".mtrack").forEach(b=>{
+    b.classList.toggle("on", b.dataset.track===currentTrack || (currentTrack==="off" && b.dataset.track==="off"));
+  });
+  $("music-tab").classList.toggle("playing", currentTrack!=="off");
+  $("mystery-name").textContent = currentTrack==="mystery" ? MYSTERY.nm : "???";
+}
+$("music-tab").onclick = ()=>$("music-dock").classList.toggle("open");
+document.querySelectorAll(".mtrack").forEach(b=>{
+  b.onclick = ()=>{ playTrack(b.dataset.track); };
+});
+function sfx(freq, dur, type){
+  try{
+    const ctx = ac(); if(ctx.state==="suspended") return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type||"square"; o.frequency.value = freq;
+    g.gain.setValueAtTime(.12, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime+dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+
+/* ================= TITLE ================= */
+function initTitle(){
+  const save = loadGame();
+  if(save && save.day <= 14){
+    $("btn-continue").style.display = "inline-block";
+    $("cont-day").textContent = save.day;
+    $("btn-continue").onclick = ()=>{
+      S = save;
+      if(typeof S.iceDays === "undefined") S.iceDays = S.ice ? 1 : 0;
+      startMorning(false);
+    };
+  } else {
+    $("btn-continue").style.display = "none";
+  }
+}
+$("btn-new").onclick = ()=>{ clearSave(); S = freshState(); startMorning(true); };
+$("btn-how").onclick = ()=>show("scr-how");
+$("btn-how-back").onclick = ()=>show("scr-title");
+$("btn-restart").onclick = ()=>{ clearSave(); S = freshState(); initTitle(); show("scr-title"); };
+
+/* hidden franchise-mode toggle (bottom-left key) */
+const FR_KEY = "nycFranchiseShown";
+function franchiseOn(){ try{ return localStorage.getItem(FR_KEY)==="1"; }catch(e){ return false; } }
+function refreshFranchiseBtn(){ $("btn-empire").style.display = franchiseOn() ? "inline-block" : "none"; }
+const FR_PASS = "lemonade";  /* password to unlock Franchise Mode Pro */
+let secretBusy = false;
+function secretToggle(){
+  if(secretBusy) return;            /* guard against double-fire (click + touch) */
+  secretBusy = true;
+  setTimeout(()=>{ secretBusy = false; }, 400);
+  const currentlyOn = franchiseOn();
+  if(!currentlyOn){
+    /* turning ON requires the password */
+    const tryPass = prompt("🗝️ Enter the secret password to unlock Franchise Mode Pro:");
+    if(tryPass === null) return;    /* cancelled */
+    if(tryPass.trim().toLowerCase() !== FR_PASS){
+      sfx(160,.2,"sawtooth");
+      toast("🔒 Wrong password. Franchise Mode stays locked.");
+      return;
+    }
+    try{ localStorage.setItem(FR_KEY, "1"); }catch(e){}
+    refreshFranchiseBtn();
+    sfx(880,.15,"triangle");
+    toast("🗝️ FRANCHISE MODE unlocked — new button on the title screen!");
+  } else {
+    /* turning OFF is free */
+    try{ localStorage.setItem(FR_KEY, "0"); }catch(e){}
+    refreshFranchiseBtn();
+    sfx(300,.15,"triangle");
+    toast("🗝️ Franchise Mode hidden again. Our secret.");
+  }
+}
+/* bind for both desktop click and mobile tap */
+$("secret-toggle").addEventListener("click", secretToggle);
+$("secret-toggle").addEventListener("touchend", e=>{ e.preventDefault(); secretToggle(); }, {passive:false});
+refreshFranchiseBtn();
+
+/* ================= MORNING ================= */
+function startMorning(rollNew){
+  if(rollNew || !S.forecast){
+    const w = rollForecast();
+    S.forecast = w.forecast; S.actualWx = w.actual;
+  }
+  S.spentToday = 0; S.stolenToday = 0; S.sugarBonus = 0; S.arcadePlayedToday = false;
+  if(S.robberLoose){
+    const stolen = Math.max(0, Math.ceil(S.cash/2) - securityRating());
+    S.cash -= stolen; S.robberLoose = false;
+    $("m-notice").style.display = "block";
+    $("m-notice").innerHTML = "🥷💨 Overnight the thief came back and grabbed <b>$"+stolen+"</b> from your cash box"+(securityRating()>0?" (your security gear saved some of it!)":"")+". Jar money was safe: $"+S.jar+". <b>That's why we keep a Rainy Day Jar!</b>";
+  } else if(S.tomorrowMod.note){
+    $("m-notice").style.display = "block";
+    $("m-notice").innerHTML = S.tomorrowMod.note;
+  } else {
+    $("m-notice").style.display = "none";
+  }
+  renderMorning();
+  saveGame();
+  show("scr-morning");
+}
+
+function renderMorning(){
+  const B = BOROS[S.boro];
+  $("m-day").textContent = S.day;
+  $("m-cash").textContent = S.cash;
+  $("m-jar").textContent = S.jar;
+  $("m-cups").textContent = S.cups;
+  $("m-dogcups").textContent = S.dogCups;
+  $("m-sec").textContent = securityRating();
+  $("m-loc").textContent = B.emo+" "+B.nm;
+  $("m-loc2").textContent = B.emo+" "+B.nm;
+  $("jar-amt").textContent = S.jar;
+  $("m-icebar").style.width = Math.min(100, S.iceDays/4*100)+"%";
+  $("m-icetxt").textContent = S.iceDays>0 ? S.iceDays+"d" : "none";
+  const f = WX[S.forecast];
+  $("m-wx-emo").textContent = f.emo;
+  $("m-wx-name").textContent = f.name;
+  $("m-wx-hint").textContent = f.hint;
+  $("m-crime-hint").innerHTML = "🛡️ <b>"+B.crimeTxt+"</b> Your security: "+securityRating()+"/10.";
+  $("btn-travel").style.display = S.owned.car ? "inline-block" : "none";
+  $("btn-portal").style.display = S.owned.portal ? "inline-block" : "none";
+  renderShop(); renderPrices();
+}
+
+function renderShop(){
+  const g = $("shop-grid"); g.innerHTML = "";
+  ITEMS.forEach(it=>{
+    const key = itemKey(it);
+    const div = document.createElement("div");
+    div.className = "item"+(it.sec?" secitem":"");
+    let ownTxt = "";
+    if(it.id==="kit") ownTxt = S.cups+" cups ready";
+    else if(it.id==="dogkit") ownTxt = S.dogCups+" dog cups ready";
+    else if(it.id==="ice") ownTxt = S.iceDays>0 ? "🧊 "+"▮".repeat(S.iceDays)+"▯".repeat(Math.max(0,4-S.iceDays))+" "+S.iceDays+" day"+(S.iceDays>1?"s":"")+" left" : "▯▯▯▯ no ice";
+    else if(it.forever && S.owned[key]) ownTxt = "✅ You own this!";
+    div.innerHTML = '<div class="emo">'+it.emo+'</div><div class="nm">'+it.nm+' — $'+it.price+'</div>'+
+      '<div class="desc">'+it.desc+(it.sec?(' <b style="color:#6a48d8">+'+it.sec+' 🛡️</b>'):'')+'</div><div class="own">'+ownTxt+'</div>';
+    const owned = (it.forever && S.owned[key]) || (it.id==="ice" && S.iceDays>=4);
+    if(it.forever && S.owned[key]){
+      const sellBtn = document.createElement("button");
+      sellBtn.className = "btn ghost sm";
+      const back = Math.floor(it.price/2);
+      sellBtn.textContent = "Sell back +$"+back;
+      sellBtn.onclick = ()=>{
+        delete S.owned[key];
+        S.cash += back;
+        S.spentToday = Math.max(0, S.spentToday - back);
+        sfx(300,.15); toast("Sold "+it.nm+" back for $"+back+" (50%).");
+        renderMorning(); saveGame();
+      };
+      div.appendChild(sellBtn);
+    } else {
+      const btn = document.createElement("button");
+      btn.className = "btn blue sm";
+      btn.textContent = "Buy 🛒";
+      btn.disabled = owned || S.cash < it.price;
+      btn.onclick = ()=>{
+        if(S.cash < it.price) return;
+        S.cash -= it.price; S.spentToday += it.price;
+        if(it.id==="kit") S.cups += 5;
+        else if(it.id==="dogkit") S.dogCups += 4;
+        else if(it.id==="ice") S.iceDays = Math.min(4, S.iceDays+2);
+        else S.owned[key] = true;
+        sfx(600,.12,"triangle"); toast("Bought "+it.nm+"! "+it.emo);
+        renderMorning(); saveGame();
+      };
+      div.appendChild(btn);
+    }
+    g.appendChild(div);
+  });
+}
+
+const PRICE_HINTS = {
+  1:"$1 a cup = NO profit (each cup costs $1 to make!). But tons of customers!",
+  2:"$2 a cup = $1 profit per cup. A safe, friendly price. 😊",
+  3:"$3 a cup = $2 profit per cup! But some New Yorkers say 'fuhgeddaboudit!'",
+  4:"$4 a cup = $3 profit per cup… Wall Street types don't blink. Everyone else might. 😅"
+};
+function renderPrices(){
+  const row = $("price-row"); row.innerHTML = "";
+  [1,2,3,4].forEach(p=>{
+    const b = document.createElement("button");
+    b.className = "pill"+(S.price===p?" on":"");
+    b.textContent = "$"+p;
+    b.onclick = ()=>{ S.price = p; renderPrices(); saveGame(); };
+    row.appendChild(b);
+  });
+  $("price-hint").textContent = PRICE_HINTS[S.price];
+}
+
+$("jar-in").onclick = ()=>{
+  if(S.cash < 1){ toast("No cash to put in!"); return; }
+  S.cash--; S.jar++; renderMorning(); saveGame();
+};
+$("jar-out").onclick = ()=>{
+  if(S.jar < 1){ toast("The jar is empty!"); return; }
+  S.jar--; S.cash++; renderMorning(); saveGame();
+};
+
+/* ================= TRAVEL + ARCADE ================= */
+$("btn-travel").onclick = ()=>{
+  const g = $("boro-grid"); g.innerHTML = "";
+  Object.keys(BOROS).forEach(k=>{
+    const B = BOROS[k];
+    const b = document.createElement("button");
+    b.className = "boro"+(k===S.boro?" here":"");
+    b.innerHTML = '<div class="b-nm">'+B.emo+' '+B.nm+(k===S.boro?' — YOU ARE HERE':'')+'</div>'+
+      '<div class="b-desc">'+B.desc+'</div>'+
+      '<div class="b-stats">👥 Crowd +'+B.base+' &nbsp; 🐕 Dogs: '+("🐶".repeat(B.dogs||0)||'—')+' &nbsp; 🚨 Risk: '+Math.round(B.crime*100)+'%</div>';
+    if(k!==S.boro){
+      b.onclick = ()=>{
+        if(S.cash < 1){ toast("You need $1 for gas!"); return; }
+        S.cash--; S.spentToday++;
+        S.boro = k;
+        sfx(200,.3,"sawtooth");
+        saveGame();
+        openArcadeStop(B.nm);
+      };
+    }
+    g.appendChild(b);
+  });
+  show("scr-travel");
+};
+$("btn-travel-back").onclick = ()=>show("scr-morning");
+
+/* ---- Portal: travel to another world ---- */
+$("btn-portal").onclick = ()=>{ saveGame(); sfx(880,.15,"triangle"); show("scr-portal"); };
+$("btn-portal-back").onclick = ()=>show("scr-morning");
+function enterWorld(url, title){
+  saveGame();
+  stopMusic && stopMusic();
+  $("world-frame-title").textContent = title;
+  $("world-frame").src = url;
+  $("world-frame-wrap").style.display = "flex";
+}
+$("btn-world-exit").onclick = ()=>{
+  $("world-frame").src = "about:blank";
+  $("world-frame-wrap").style.display = "none";
+  show("scr-morning"); renderMorning();
+};
+
+function openArcadeStop(destNm){
+  $("arc-flavor").textContent = pick([
+    "Halfway to "+destNm+", the Lemon-Mobile rolls past NUGGLEZ ARCADE. The neon is calling. It knows your name.",
+    "Traffic on the way to "+destNm+". Might as well pull over — the arcade's DDR machine is playing itself again.",
+    "The Lemon-Mobile 'needs a break' (you just want to play games). Welcome to Nugglez Arcade, kid.",
+    "A guy outside Nugglez Arcade whispers: 'the Pigeon Invaders machine owes me money.' You're intrigued."
+  ]) + " $1 a play — win up to $5!";
+  $("arc-pick").style.display = "block";
+  $("arc-play").style.display = "none";
+  show("scr-arcade");
+}
+$("btn-arc-leave").onclick = ()=>{
+  toast("🚗 Vroom! Welcome to "+BOROS[S.boro].nm+"!");
+  renderMorning(); show("scr-morning");
+};
+
+/* ---- arcade engine ---- */
+const arcKeys = {};
+let arcGame = null, arcRAF = null;
+document.addEventListener("keydown", e=>{
+  if($("scr-arcade").classList.contains("active")){
+    arcKeys[e.key] = true;
+    if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+    if(e.key===" " && arcGame && arcGame.shoot) arcGame.shoot();
+    if(arcGame && arcGame.onKey) arcGame.onKey(e.key);
+  }
+});
+document.addEventListener("keyup", e=>{ arcKeys[e.key] = false; });
+document.querySelectorAll(".arc-ctl [data-k]").forEach(b=>{
+  const press = ev=>{ ev.preventDefault();
+    const k = b.dataset.k; arcKeys[k] = true;
+    if(k===" " && arcGame && arcGame.shoot) arcGame.shoot();
+    if(arcGame && arcGame.onKey) arcGame.onKey(k);
+    setTimeout(()=>arcKeys[k]=false, 160);
+  };
+  b.addEventListener("mousedown", press);
+  b.addEventListener("touchstart", press);
+});
+let arcPrize = 5, pendingGame = null;
+const GAME_NAMES = {frog:"🐸 STREET HOPPER", race:"🏎️ TAXI DASH", pigeon:"🕊️ PIGEON INVADERS",
+  duck:"🦆 DUCKY POND", rat:"🐀 WHACK-A-RAT", tetris:"🧱 BRICK BODEGA"};
+function endArcade(win, msg){
+  if(arcRAF){ cancelAnimationFrame(arcRAF); arcRAF = null; }
+  arcGame = null;
+  const prize = win ? arcPrize : 0;
+  if(win){ S.cash += prize; sfx(880,.15,"triangle"); sfx(1175,.25,"triangle"); }
+  else sfx(150,.4,"sawtooth");
+  saveGame();
+  toast(msg + (win ? " +$"+prize+"! 🏆" : ""));
+  $("arc-pick").style.display = "block";
+  $("arc-lvl").style.display = "none";
+  $("arc-play").style.display = "none";
+}
+document.querySelectorAll(".machine").forEach(m=>{
+  m.onclick = ()=>{
+    if(S.cash < 1){ toast("You need $1 to play! The machine eats quarters AND dreams."); return; }
+    pendingGame = m.dataset.game;
+    $("arc-lvl-title").textContent = GAME_NAMES[pendingGame] + " — pick your level!";
+    $("arc-pick").style.display = "none";
+    $("arc-lvl").style.display = "block";
+  };
+});
+document.querySelectorAll(".lvl").forEach(b=>{
+  b.onclick = ()=>{
+    if(!pendingGame) return;
+    if(S.cash < 1){ toast("You need $1 to play!"); return; }
+    S.cash--; S.spentToday++;
+    const lvl = +b.dataset.lvl;
+    arcPrize = [0,3,5,8][lvl];
+    $("arc-lvl").style.display = "none";
+    $("arc-play").style.display = "flex";
+    startArcGame(pendingGame, lvl);
+  };
+});
+$("btn-lvl-back").onclick = ()=>{ $("arc-lvl").style.display = "none"; $("arc-pick").style.display = "block"; };
+$("btn-arc-quit").onclick = ()=>endArcade(false, "You walked away. The machine judges you silently.");
+
+function startArcGame(which, lvl){
+  const cv = $("arc-canvas"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  let frame = 0;
+  const makers = {frog:frogGame, race:raceGame, pigeon:pigeonGame, duck:duckGame, rat:ratGame, tetris:tetrisGame};
+  arcGame = (makers[which]||frogGame)(ctx,W,H,lvl||1);
+  cv.onclick = e=>{
+    if(!arcGame || !arcGame.click) return;
+    const r = cv.getBoundingClientRect();
+    arcGame.click((e.clientX-r.left)*W/r.width, (e.clientY-r.top)*H/r.height);
+  };
+  function loop(){
+    if(!arcGame) return;
+    frame++;
+    const res = arcGame.tick(frame, arcKeys);
+    if(res){ endArcade(res.win, res.msg); return; }
+    arcRAF = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+/* -- STREET HOPPER (frogger-like) -- */
+function frogGame(ctx,W,H,lvl){
+  const sm = .65 + .35*(lvl||1);
+  const laneH = 40, lanes = [
+    {y:H-80, spd:1.6*sm, dir:1, emoji:"🚕"},
+    {y:H-120, spd:2.2*sm, dir:-1, emoji:"🚙"},
+    {y:H-160, spd:1.2*sm, dir:1, emoji:"🚌"},
+    {y:H-200, spd:2.8*sm, dir:-1, emoji:"🚓"},
+    {y:H-240, spd:1.9*sm, dir:1, emoji:"🛻"}
+  ];
+  lanes.forEach(l=>{ l.cars=[]; for(let i=0;i<3;i++) l.cars.push(Math.random()*W); });
+  let px = W/2, py = H-40, lives = 3, moved = 0;
+  $("arc-hud").textContent = "STREET HOPPER — reach the pizza shop! ❤️❤️❤️";
+  return {
+    onKey(k){
+      if(k==="ArrowUp") py -= laneH;
+      if(k==="ArrowDown") py = Math.min(H-40, py+laneH);
+      if(k==="ArrowLeft") px = Math.max(14, px-26);
+      if(k==="ArrowRight") px = Math.min(W-14, px+26);
+      moved++;
+    },
+    tick(f){
+      ctx.fillStyle="#2a2a30"; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle="#1a4a1e"; ctx.fillRect(0,0,W,54);            // goal: pizza shop
+      ctx.fillStyle="#8a8f96"; ctx.fillRect(0,H-58,W,58);         // start sidewalk
+      ctx.font="22px serif"; ctx.textAlign="center";
+      ctx.fillText("🍕 PIZZA = WIN 🍕", W/2, 34);
+      lanes.forEach(l=>{
+        ctx.strokeStyle="rgba(244,211,65,.5)"; ctx.setLineDash([12,12]);
+        ctx.beginPath(); ctx.moveTo(0,l.y+20); ctx.lineTo(W,l.y+20); ctx.stroke(); ctx.setLineDash([]);
+        l.cars = l.cars.map(x=>{
+          x += l.spd*l.dir*2;
+          if(x>W+40) x=-40; if(x<-40) x=W+40;
+          return x;
+        });
+        l.cars.forEach(x=>{
+          ctx.font="26px serif"; ctx.fillText(l.emoji, x, l.y+12);
+          if(Math.abs(py-(l.y))<20 && Math.abs(px-x)<22){
+            lives--; px=W/2; py=H-40;
+            $("arc-hud").textContent = "STREET HOPPER — OW! "+"❤️".repeat(Math.max(0,lives));
+          }
+        });
+      });
+      ctx.font="24px serif"; ctx.fillText("🐸", px, py);
+      if(py < 54) return {win:true, msg:"🐸 MADE IT! The pizza guy is impressed."};
+      if(lives<=0) return {win:false, msg:"🐸 Flattened like a dollar slice. The taxi didn't even honk."};
+      return null;
+    }
+  };
+}
+/* -- TAXI DASH (racing dodge) -- */
+function raceGame(ctx,W,H,lvl){
+  lvl = lvl||1;
+  const laneX = [W/2-90, W/2, W/2+90];
+  let lane = 1, obs = [], t = 0, need = 600 + lvl*250;
+  $("arc-hud").textContent = "TAXI DASH — survive the run! ◀ ▶";
+  return {
+    onKey(k){
+      if(k==="ArrowLeft") lane = Math.max(0, lane-1);
+      if(k==="ArrowRight") lane = Math.min(2, lane+1);
+    },
+    tick(f){
+      t++;
+      ctx.fillStyle="#333338"; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle="#26262b"; ctx.fillRect(W/2-140,0,280,H);
+      ctx.strokeStyle="#f4d341"; ctx.setLineDash([18,18]); ctx.lineDashOffset = -t*6;
+      [W/2-45,W/2+45].forEach(x=>{ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); });
+      ctx.setLineDash([]);
+      if(t%Math.max(22,46-lvl*8)===0) obs.push({lane:Math.floor(Math.random()*3), y:-30, e:pick(["🚕","🚚","🚌","🛵","🐀"])});
+      ctx.font="30px serif"; ctx.textAlign="center";
+      obs.forEach(o=>{ o.y += 3.4 + lvl*1.1; ctx.fillText(o.e, laneX[o.lane], o.y); });
+      obs = obs.filter(o=>o.y<H+40);
+      const py = H-46;
+      ctx.fillText("🚗", laneX[lane], py);
+      ctx.font="14px monospace"; ctx.fillStyle="#8fffb0";
+      ctx.fillText("DISTANCE "+Math.floor(t/need*100)+"%", W/2, 22);
+      for(const o of obs){
+        if(o.lane===lane && Math.abs(o.y-py)<26)
+          return {win:false, msg:"🚗💥 You rear-ended a "+(o.e==="🐀"?"rat (it's fine, it's a NYC rat)":"taxi")+". Insurance says lol no."};
+      }
+      if(t>=need) return {win:true, msg:"🏁 The Lemon-Mobile SLAYED the FDR Drive!"};
+      return null;
+    }
+  };
+}
+/* -- PIGEON INVADERS (galaga-like) -- */
+function pigeonGame(ctx,W,H,lvl){
+  lvl = lvl||1;
+  let px = W/2, shots = [], pshots = [], dir = 1, t = 0;
+  const flock = [];
+  for(let r=0;r<1+lvl;r++) for(let c=0;c<6;c++) flock.push({x:60+c*54, y:46+r*40, alive:true});
+  $("arc-hud").textContent = "PIGEON INVADERS — protect the lemonade! ◀ ▶ + 🔫";
+  return {
+    shoot(){ if(shots.length<3){ shots.push({x:px, y:H-56}); sfx(1200,.06); } },
+    tick(f,keys){
+      t++;
+      ctx.fillStyle="#05051a"; ctx.fillRect(0,0,W,H);
+      // stars
+      ctx.fillStyle="#334"; for(let i=0;i<20;i++) ctx.fillRect((i*97+t)%W, (i*53)%H, 2, 2);
+      if(keys["ArrowLeft"]) px = Math.max(20, px-4.5);
+      if(keys["ArrowRight"]) px = Math.min(W-20, px+4.5);
+      // flock movement
+      const alive = flock.filter(p=>p.alive);
+      const edge = alive.some(p=> (dir>0 && p.x>W-30) || (dir<0 && p.x<30) );
+      if(edge){ dir*=-1; alive.forEach(p=>p.y+=14); }
+      alive.forEach(p=>p.x += dir*(.7 + (18-alive.length)*.07));
+      // pigeon poop shots
+      if(t%Math.max(28,60-lvl*10)===0 && alive.length){ const s = pick(alive); pshots.push({x:s.x, y:s.y}); }
+      ctx.font="24px serif"; ctx.textAlign="center";
+      alive.forEach(p=>ctx.fillText("🕊️", p.x, p.y));
+      ctx.font="20px serif";
+      pshots.forEach(s=>{ s.y+=3.4; ctx.fillText("💩", s.x, s.y); });
+      pshots = pshots.filter(s=>s.y<H+20);
+      shots.forEach(s=>{ s.y-=7; ctx.fillText("💦", s.x, s.y); });
+      shots = shots.filter(s=>s.y>-20);
+      // hits
+      shots.forEach(s=>{
+        alive.forEach(p=>{
+          if(p.alive && Math.abs(p.x-s.x)<18 && Math.abs(p.y-s.y)<16){ p.alive=false; s.y=-99; sfx(300,.1,"sawtooth"); }
+        });
+      });
+      ctx.font="26px serif"; ctx.fillText("🥤", px, H-40);
+      $("arc-hud").textContent = "PIGEON INVADERS — "+alive.length+" pigeons remain. They look organized.";
+      for(const s of pshots){ if(Math.abs(s.x-px)<16 && Math.abs(s.y-(H-46))<16) return {win:false, msg:"💩 Direct hit. The pigeons win this round. Never trust a bird with a plan."}; }
+      if(alive.some(p=>p.y>H-70)) return {win:false, msg:"🕊️ The flock reached the lemonade. It's THEIR stand now."};
+      if(!alive.length) return {win:true, msg:"🕊️❌ Flock defeated! The pigeons will remember this."};
+      return null;
+    }
+  };
+}
+/* -- DUCKY POND (duck shoot, click/tap) -- */
+function duckGame(ctx,W,H,lvl){
+  lvl = lvl||1;
+  let t = 0, hits = 0, escaped = 0;
+  const need = 4 + lvl*3, maxEscape = 9 - lvl*2;
+  let ducks = [];
+  function spawn(){
+    const gold = Math.random() < .18;
+    const fromLeft = Math.random() < .5;
+    ducks.push({x:fromLeft?-30:W+30, y:60+Math.random()*180,
+      spd:(1.2+lvl*.8+Math.random())*(gold?1.6:1)*(fromLeft?1:-1),
+      gold, hp:gold?2:1, wob:Math.random()*60});
+  }
+  return {
+    click(x,y){
+      for(const d of ducks){
+        if(!d.dead && Math.abs(d.x-x)<24 && Math.abs(d.y-y)<22){
+          d.hp--;
+          if(d.hp<=0){ hits += d.gold?2:1; d.dead = true; sfx(500,.1,"sawtooth"); }
+          else sfx(900,.07);
+          return;
+        }
+      }
+      sfx(200,.05); // splash miss
+    },
+    tick(f){
+      t++;
+      // pond scene
+      const grad = ctx.createLinearGradient(0,0,0,H);
+      grad.addColorStop(0,"#7ec8f7"); grad.addColorStop(.45,"#bfe6ff");
+      grad.addColorStop(.45,"#2a6a8f"); grad.addColorStop(1,"#164a66");
+      ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+      ctx.font="20px serif"; ctx.textAlign="center";
+      ctx.fillText("🌳", 30, 40); ctx.fillText("🌳", W-30, 46); ctx.fillText("🗽", W/2, 36);
+      // ripples
+      ctx.strokeStyle="rgba(255,255,255,.15)";
+      for(let i=0;i<4;i++){ ctx.beginPath(); ctx.ellipse((i*137+t)%W, 180+i*35, 26, 5, 0, 0, Math.PI*2); ctx.stroke(); }
+      if(t%Math.max(18,52-lvl*10)===0) spawn();
+      ducks.forEach(d=>{ d.x += d.spd; d.y += Math.sin((t+d.wob)/9)*.9; });
+      const before = ducks.length;
+      ducks = ducks.filter(d=>{
+        if(d.dead) return false;
+        if(d.x<-40 || d.x>W+40){ escaped++; return false; }
+        return true;
+      });
+      ducks.forEach(d=>{
+        if(d.gold){ ctx.fillStyle="rgba(255,217,59,.5)"; ctx.beginPath(); ctx.arc(d.x,d.y,20,0,Math.PI*2); ctx.fill(); }
+        ctx.font="28px serif";
+        ctx.save(); ctx.translate(d.x,d.y); if(d.spd<0) ctx.scale(-1,1); ctx.fillText("🦆",0,8); ctx.restore();
+      });
+      $("arc-hud").textContent = "DUCKY POND — "+hits+"/"+need+" ducks • "+(maxEscape-escaped)+" escapes left";
+      if(hits >= need) return {win:true, msg:"🦆 POND CHAMPION! The ducks waddle off with respect."};
+      if(escaped >= maxEscape) return {win:false, msg:"🦆 Too many got away. They're telling the whole pond about you."};
+      return null;
+    }
+  };
+}
+/* -- WHACK-A-RAT (click the trash cans) -- */
+function ratGame(ctx,W,H,lvl){
+  lvl = lvl||1;
+  const cans = [];
+  for(let r=0;r<3;r++) for(let c=0;c<3;c++) cans.push({x:90+c*130, y:90+r*84, rat:0, gold:false});
+  let t = 0, whacks = 0, missesLeft = 10 - lvl*2;
+  const need = 6 + lvl*3, upTime = Math.max(26, 62-lvl*14);
+  return {
+    click(x,y){
+      for(const c of cans){
+        if(Math.abs(c.x-x)<44 && Math.abs(c.y-y)<44){
+          if(c.rat > 0){ whacks += c.gold?2:1; c.rat = 0; sfx(600,.08,"sawtooth"); }
+          else { sfx(180,.06); }
+          return;
+        }
+      }
+    },
+    tick(f){
+      t++;
+      ctx.fillStyle="#1d1a28"; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle="#2a2636"; ctx.fillRect(0,H-30,W,30);
+      ctx.font="13px monospace"; ctx.fillStyle="#8fffb0"; ctx.textAlign="center";
+      ctx.fillText("A DARK NYC ALLEY. THE SUGAR MUST BE PROTECTED.", W/2, 22);
+      if(t%Math.max(14,40-lvl*8)===0){
+        const free = cans.filter(c=>c.rat===0);
+        if(free.length){ const c = pick(free); c.rat = upTime; c.gold = Math.random()<.15; }
+      }
+      cans.forEach(c=>{
+        if(c.rat > 0){
+          c.rat--;
+          if(c.rat === 0) missesLeft--;   // it escaped with a sugar cube
+        }
+        ctx.font="40px serif";
+        if(c.rat > 0){
+          if(c.gold){ ctx.fillStyle="rgba(255,217,59,.5)"; ctx.beginPath(); ctx.arc(c.x,c.y-22,24,0,Math.PI*2); ctx.fill(); }
+          ctx.fillText("🐀", c.x, c.y-14);
+        }
+        ctx.fillText("🗑️", c.x, c.y+22);
+      });
+      $("arc-hud").textContent = "WHACK-A-RAT — "+whacks+"/"+need+" whacked • "+Math.max(0,missesLeft)+" sugar cubes left";
+      if(whacks >= need) return {win:true, msg:"🐀 Alley secured! The rats have formed a committee to discuss you."};
+      if(missesLeft <= 0) return {win:false, msg:"🐀 The rats got the sugar. Somewhere, a tiny party is starting."};
+      return null;
+    }
+  };
+}
+/* -- BRICK BODEGA (tetris-like) -- */
+function tetrisGame(ctx,W,H,lvl){
+  lvl = lvl||1;
+  const CW=10, CH=14, SZ=20, OX=(W-CW*SZ)/2, OY=8;
+  const SHAPES=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
+  const COLS=["","#3ad6ff","#ffd93b","#c58aff","#ff9b3a","#4f7ad9","#ff5b6e","#2fbf6b"];
+  let grid = Array.from({length:CH},()=>Array(CW).fill(0));
+  let cur = null, t = 0, lines = 0, over = false;
+  const need = 1 + lvl*2, grav = Math.max(7, 34-lvl*9);
+  function hit(s,x,y){
+    for(let r=0;r<s.length;r++) for(let c=0;c<s[0].length;c++){
+      if(!s[r][c]) continue;
+      const X=x+c, Y=y+r;
+      if(X<0||X>=CW||Y>=CH) return true;
+      if(Y>=0 && grid[Y][X]) return true;
+    }
+    return false;
+  }
+  function newP(){
+    const i = Math.floor(Math.random()*7);
+    cur = {s:SHAPES[i].map(r=>r.slice()), c:i+1, x:3, y:0};
+    if(hit(cur.s,cur.x,cur.y)) over = true;
+  }
+  function rot(s){ return s[0].map((_,i)=>s.map(r=>r[i]).reverse()); }
+  function lock(){
+    cur.s.forEach((row,r)=>row.forEach((v,c)=>{ if(v && cur.y+r>=0) grid[cur.y+r][cur.x+c] = cur.c; }));
+    for(let r=CH-1;r>=0;r--){
+      if(grid[r].every(v=>v)){ grid.splice(r,1); grid.unshift(Array(CW).fill(0)); lines++; sfx(1000,.12,"triangle"); r++; }
+    }
+    newP();
+  }
+  newP();
+  return {
+    onKey(k){
+      if(!cur || over) return;
+      if(k==="ArrowLeft" && !hit(cur.s,cur.x-1,cur.y)) cur.x--;
+      if(k==="ArrowRight" && !hit(cur.s,cur.x+1,cur.y)) cur.x++;
+      if(k==="ArrowDown" && !hit(cur.s,cur.x,cur.y+1)) cur.y++;
+      if(k==="ArrowUp"){ const R = rot(cur.s); if(!hit(R,cur.x,cur.y)) cur.s = R; }
+    },
+    tick(f){
+      t++;
+      if(!over && t%grav===0){ if(!hit(cur.s,cur.x,cur.y+1)) cur.y++; else lock(); }
+      ctx.fillStyle="#0d0a1e"; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle="#191430"; ctx.fillRect(OX-4,OY-4,CW*SZ+8,CH*SZ+8);
+      ctx.strokeStyle="#3a2f68"; ctx.strokeRect(OX-4,OY-4,CW*SZ+8,CH*SZ+8);
+      const cell=(x,y,c)=>{ ctx.fillStyle=c; ctx.fillRect(OX+x*SZ+1,OY+y*SZ+1,SZ-2,SZ-2);
+        ctx.fillStyle="rgba(255,255,255,.2)"; ctx.fillRect(OX+x*SZ+1,OY+y*SZ+1,SZ-2,4); };
+      grid.forEach((row,y)=>row.forEach((v,x)=>{ if(v) cell(x,y,COLS[v]); }));
+      if(cur) cur.s.forEach((row,r)=>row.forEach((v,c)=>{ if(v && cur.y+r>=0) cell(cur.x+c,cur.y+r,COLS[cur.c]); }));
+      ctx.font="13px monospace"; ctx.fillStyle="#8fffb0"; ctx.textAlign="left";
+      ctx.fillText("LINES "+lines+"/"+need, 8, 20);
+      ctx.fillText("BODEGA", 8, 40);
+      ctx.fillText("CRATES", 8, 56);
+      $("arc-hud").textContent = "BRICK BODEGA — clear "+need+" lines! ◀ ▶ move, ▲ spin, ▼ drop";
+      if(lines >= need) return {win:true, msg:"🧱 "+lines+" lines! The bodega guy gives you a free bacon-egg-and-cheese nod."};
+      if(over) return {win:false, msg:"🧱 CRATE-ALANCHE! The stack hit the ceiling. The cat saw everything."};
+      return null;
+    }
+  };
+}
+
+/* ================= MAKE THE LEMONADE ================= */
+let makePhase = null, makeCount = 0, makeNeed = 0;
+$("btn-open").onclick = ()=>{
+  if(dayInProgress) return;
+  if(S.cups === 0 && S.dogCups === 0){
+    toast("You have 0 cups! Buy a Lemonade Kit first 🍋");
+    return;
+  }
+  startMake();
+};
+function startMake(){
+  makePhase = "squeeze"; makeCount = 0;
+  makeNeed = Math.min(20, Math.max(6, S.cups + Math.ceil(S.dogCups/2)));
+  $("make-emo").textContent = "🍋";
+  $("make-text").textContent = "Press S (or SQUEEZE) to squeeze the lemons!";
+  $("make-hint").textContent = "Squeeze "+makeNeed+" times to fill the pitcher!";
+  const f = $("make-fill"); f.style.width = "0%"; f.classList.remove("sugar");
+  $("btn-make").textContent = "🖐️ SQUEEZE! (S)";
+  $("btn-make").className = "btn green bigkey";
+  show("scr-make");
+}
+function makePress(){
+  if(!document.getElementById("scr-make").classList.contains("active")) return;
+  makeCount++;
+  const f = $("make-fill");
+  const sq = document.createElement("div");
+  sq.className = "squirt"; sq.textContent = makePhase==="squeeze" ? "💦🍋" : "✨🍬";
+  sq.style.left = (window.innerWidth/2 - 60 + Math.random()*120)+"px";
+  sq.style.top = (window.innerHeight/2 - 40)+"px";
+  document.body.appendChild(sq);
+  setTimeout(()=>sq.remove(), 700);
+  if(makePhase === "squeeze"){
+    sfx(300+makeCount*20,.06,"triangle");
+    $("make-emo").textContent = makeCount%2 ? "🍋💦" : "🤛🍋";
+    f.style.width = Math.min(100, makeCount/makeNeed*100)+"%";
+    if(makeCount >= makeNeed){
+      makePhase = "sugar"; makeCount = 0;
+      $("make-emo").textContent = "🍬";
+      $("make-text").textContent = "NOW THE SUGAR! Mash it! LOTS of sugar!";
+      $("make-hint").textContent = "Every press = more sugar. New Yorkers LOVE a sugar rush… (press S, then STIR when ready)";
+      f.style.width = "0%"; f.classList.add("sugar");
+      $("btn-make").textContent = "🍬 SUGAR! (S)";
+      $("btn-make").className = "btn purple bigkey";
+      let done = $("btn-make-done");
+      if(!done){
+        done = document.createElement("button");
+        done.id = "btn-make-done"; done.className = "btn blue";
+        done.textContent = "🥄 STIR & DONE!";
+        done.onclick = finishMake;
+        $("btn-make").parentNode.appendChild(done);
+      }
+      done.style.display = "inline-block";
+    }
+  } else if(makePhase === "sugar"){
+    sfx(700+makeCount*40,.05,"square");
+    $("make-emo").textContent = ["🍬","🍚✨","🌪️🍬","😋"][makeCount%4];
+    f.style.width = Math.min(100, makeCount/12*100)+"%";
+    $("make-hint").textContent = makeCount<4 ? "More… MORE sugar!" :
+      makeCount<8 ? "Ooooh that's getting sweet! 🤤" :
+      "MAXIMUM SUGAR RUSH INCOMING! 🚀";
+  }
+}
+function finishMake(){
+  if(makePhase !== "sugar") return;
+  S.sugarBonus = makeCount >= 8 ? 3 : makeCount >= 4 ? 2 : makeCount >= 1 ? 1 : -1;
+  const msg = makeCount >= 8 ? "🚀 SUGAR RUSH SPECIAL! Word spreads FAST (+3 customers)!" :
+    makeCount >= 4 ? "😋 Nice and sweet! (+2 customers)" :
+    makeCount >= 1 ? "🙂 A little sweet. (+1 customer)" :
+    "😖 You forgot the sugar! Sour faces everywhere. (−1 customer)";
+  toast(msg);
+  const done = $("btn-make-done"); if(done) done.style.display = "none";
+  makePhase = null;
+  runDay();
+}
+$("btn-make").onclick = makePress;
+document.addEventListener("keydown", e=>{
+  if(e.key==="s"||e.key==="S"){ makePress(); }
+});
+
+/* ================= DAY SIMULATION ================= */
+function hasIce(){ return S.iceDays > 0; }
+function calcCustomers(wx){
+  const B = BOROS[S.boro];
+  let c = WX[wx].base + B.base;
+  c += (2 - S.price) * 3;
+  if(B.rich && S.price >= 3) c += S.price;
+  if(S.owned.sign) c += 3;
+  if(S.owned.mega) c += 2;
+  if(wx==="heat"){ c += hasIce() ? 4 : -5; }
+  if(wx==="rain" && S.owned.umb) c += 3;
+  c += S.sugarBonus || 0;
+  c += S.tomorrowMod.cust || 0;
+  if(S.tomorrowMod.mult) c = Math.round(c * S.tomorrowMod.mult);
+  return Math.max(0, c);
+}
+function calcDogBuyers(wx){
+  const B = BOROS[S.boro];
+  if(!S.dogCups) return 0;
+  let d = (B.dogs||0) + (wx==="rain" ? -1 : 1);
+  return Math.max(0, Math.min(d + Math.floor(Math.random()*2), S.dogCups));
+}
+
+/* ---- CSS people factory ---- */
+const SKINS = ["#f1c27d","#8d5524","#e0ac69","#c68642","#ffdbac","#5c3a21"];
+function makePerson(kind){
+  const p = document.createElement("div");
+  p.className = "person";
+  const skin = pick(SKINS);
+  let hair = "#3a2a1a", hairCls = "", shirt = pick(["#d94f4f","#4f7ad9","#4fd98a","#d9c14f","#9a4fd9","#e88a3a"]),
+      pants = pick(["#3a4a66","#222","#5a4632","#31506e"]), extra = "";
+  if(kind==="girlDog"){ hairCls="pony"; hair="#7a4a1e"; shirt="#ff7ba9"; pants="#4f7ad9"; }
+  if(kind==="homie"){ hairCls="cap"; hair="#c8102e"; shirt="#222"; pants="#888"; }
+  if(kind==="charlie"){ hair="#999"; shirt="#6a8a5a"; pants="#5a4632"; }
+  if(kind==="karen"){ hairCls="bob"; hair="#e8c95a"; shirt="#f0f0f0"; pants="#a0526e"; }
+  if(kind==="thief"){ hair="#111"; shirt="#232323"; pants="#111"; extra='<div class="p-mask"></div>'; }
+  if(kind==="cop"){ hairCls="cap"; hair="#1a2a5e"; shirt="#1a2a5e"; pants="#12204a"; }
+  const ACC = {girlDog:"🎀", charlie:"🎩", karen:"💼", thief:"🎒", homie:"⛓️", cop:"⭐"};
+  p.innerHTML =
+    '<div class="p-hair '+hairCls+'" style="background:'+hair+'"></div>'+
+    '<div class="p-head" style="background:'+skin+'"></div>'+
+    (kind==="thief" ? "" : '<div class="p-eyes"></div><div class="p-smile"></div>') + extra +
+    (ACC[kind] ? '<div class="p-acc">'+ACC[kind]+'</div>' : "") +
+    '<div class="p-arm l" style="background:'+shirt+'"></div>'+
+    '<div class="p-arm r" style="background:'+shirt+'"></div>'+
+    '<div class="p-body" style="background:'+shirt+'"></div>'+
+    '<div class="p-leg l" style="background:'+pants+'"></div>'+
+    '<div class="p-leg r" style="background:'+pants+'"></div>';
+  return p;
+}
+function makeDog(){
+  const d = document.createElement("div");
+  d.className = "dog";
+  const fur = pick(["#8a5a2a","#3a2a1a","#c9a86a","#777","#e8dcc8"]);
+  d.innerHTML =
+    '<div class="d-ear" style="background:'+fur+'"></div>'+
+    '<div class="d-head" style="background:'+fur+'"></div>'+
+    '<div class="d-body" style="background:'+fur+'"></div>'+
+    '<div class="d-tail" style="background:'+fur+'"></div>'+
+    '<div class="d-leg" style="left:10px;background:'+fur+'"></div>'+
+    '<div class="d-leg" style="left:18px;background:'+fur+'"></div>'+
+    '<div class="d-leg" style="left:28px;background:'+fur+'"></div>';
+  return d;
+}
+
+/* ---- stage builder ---- */
+function buildStage(){
+  const B = BOROS[S.boro];
+  const far = $("sky-far"), near = $("sky-near"), street = $("street");
+  far.innerHTML = ""; near.innerHTML = "";
+  street.querySelectorAll(".car").forEach(c=>c.remove());
+  const mk = (h,w,color)=>{
+    const b = document.createElement("div");
+    b.className = "bld";
+    b.style.height = h+"px"; b.style.width = w+"px";
+    b.style.backgroundColor = color;
+    if(Math.random()<.3) b.innerHTML = '<div class="roof"></div>';
+    else if(Math.random()<.4) b.innerHTML = '<div class="tank"></div>';
+    return b;
+  };
+  for(let i=0;i<14;i++) far.appendChild(mk(60+Math.random()*115, 40+Math.random()*50, pick(B.pal)));
+  for(let i=0;i<9;i++)  near.appendChild(mk(80+Math.random()*125, 60+Math.random()*70, pick(B.pal)));
+  // drifting clouds
+  const stage = $("stage");
+  stage.querySelectorAll(".cloud").forEach(c=>c.remove());
+  for(let i=0;i<2;i++){
+    const cl = document.createElement("div");
+    cl.className = "cloud"; cl.textContent = "☁️";
+    cl.style.top = (14 + Math.random()*50) + "px";
+    cl.style.animationDuration = (26 + Math.random()*20) + "s";
+    cl.style.animationDelay = (-Math.random()*26) + "s";
+    stage.appendChild(cl);
+  }
+  const carColors = ["#f4c20d","#f4c20d","#f4c20d","#d94f4f","#4f7ad9","#e8e8e8","#333"];
+  const nCars = S.boro==="timessq" ? 7 : S.boro==="centralpk" ? 2 : 4;
+  for(let i=0;i<nCars;i++){
+    const c = document.createElement("div");
+    const leftLane = i%2===0;
+    c.className = "car"+(leftLane?" left":"");
+    c.style.background = pick(carColors);
+    c.style.bottom = leftLane ? "88px" : "58px";
+    c.style.animationDuration = (5+Math.random()*6)+"s";
+    c.style.animationDelay = (-Math.random()*8)+"s";
+    c.innerHTML = '<div class="cab"></div><div class="wl"></div><div class="wr"></div>'+
+      '<div class="lite" style="'+(leftLane?'left:-2px':'right:-2px')+'"></div>';
+    street.appendChild(c);
+  }
+}
+
+/* Day-run guards */
+let dayInProgress = false;
+let _run = null;
+let _finished = false;
+let _watchdog = null;
+const _timers = [];
+function later(fn, ms){ const id = setTimeout(fn, ms); _timers.push(id); return id; }
+function clearAllTimers(){ while(_timers.length){ clearTimeout(_timers.pop()); } }
+
+const HOMIE_LINES = ["Yo this slaps fr 🔥","No cap this is bussin 🧢❌","Deadass the best on the block","My guy got the SAUCE 🍋"];
+const WALKER_LINES = ["I'm WALKIN' here… and DRINKIN' here!","Better than my therapist","This slaps harder than rent prices","Best in NYC! 🍋","10/10 would hydrate again"];
+const CHARLIE_LINES = ["Charlie here. One for me, three for the squad. 🐕🐕🐕","The pack demands lemonade. Who am I to argue?"];
+
+/* stacked speech bubbles: newest at the bottom, older ones push up (max 3 old), long-lived */
+let _bubbles = [];
+function sayBubble(text, leftCss){
+  const stage = $("stage");
+  _bubbles = _bubbles.filter(b=>b.el.isConnected);
+  _bubbles.forEach(b=>{
+    b.lvl++;
+    if(b.lvl > 3){ b.el.remove(); return; }
+    b.el.style.bottom = (138 + b.lvl*46) + "px";
+    b.el.style.opacity = 1 - b.lvl*.2;
+  });
+  _bubbles = _bubbles.filter(b=>b.lvl <= 3 && b.el.isConnected);
+  const el = document.createElement("div");
+  el.className = "bubble"; el.textContent = text;
+  el.style.left = leftCss; el.style.bottom = "138px";
+  stage.appendChild(el);
+  _bubbles.push({el, lvl:0});
+  setTimeout(()=>{ el.remove(); }, 6500);
+  return el;
+}
+function coinPop(leftCss, amount){
+  const stage = $("stage");
+  const c = document.createElement("div");
+  c.className = "coinpop"; c.textContent = "💰+$"+amount;
+  c.style.left = leftCss; c.style.bottom = "120px";
+  stage.appendChild(c);
+  setTimeout(()=>c.remove(), 1300);
+}
+
+function buildCast(sold, dogSold, thief){
+  const cast = [];
+  const specials = [];
+  if(dogSold > 0) specials.push({kind:"girlDog", dog:true, say:pick(["My pup LOVES this! 🐶","One for me, one for Sir Barksalot 🐶"]), buys:1, dogBuys:Math.ceil(dogSold/2)});
+  specials.push({kind:"homie", say:pick(HOMIE_LINES), buys:2});
+  if(dogSold > 1 || Math.random()<.4) specials.push({kind:"charlie", dog:true, say:pick(CHARLIE_LINES), buys:1, dogBuys:Math.max(0,dogSold-Math.ceil(dogSold/2))});
+  specials.push({kind:"karen", karen:true});
+  let remaining = sold;
+  specials.forEach(sp=>{ if(sp.buys) remaining -= sp.buys; });
+  remaining = Math.max(0, remaining);
+  const nGeneric = Math.min(5, remaining);
+  const per = nGeneric>0 ? remaining/nGeneric : 0;
+  specials.forEach(sp=>cast.push(sp));
+  for(let i=0;i<nGeneric;i++) cast.push({kind:"walker", buys:Math.round(per), say:pick(WALKER_LINES)});
+  for(let i=cast.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [cast[i],cast[j]]=[cast[j],cast[i]]; }
+  if(thief) cast.splice(Math.min(cast.length, 2+Math.floor(Math.random()*3)), 0, {kind:"thief"});
+  return cast;
+}
+
+function runDay(){
+  dayInProgress = true;
+  _finished = false;
+  clearAllTimers();
+  const wx = S.actualWx;
+  const W = WX[wx];
+  const B = BOROS[S.boro];
+  let customers = calcCustomers(wx);
+  const sold = Math.min(customers, S.cups);
+  const dogSold = calcDogBuyers(wx);
+  const rev = sold * S.price;
+  const dogRev = dogSold * 2;
+  const thief = Math.random() < B.crime;
+  _run = {wx, sold, rev, dogSold, dogRev, thiefPending:thief, stolen:0, thiefResolved:!thief};
+
+  $("d-day").textContent = S.day;
+  $("d-loc").textContent = B.emo+" "+B.nm;
+  $("d-wx").textContent = W.emo + " " + W.name + (wx !== S.forecast ? " (forecast was WRONG!)" : "");
+  $("d-price").textContent = S.price;
+  const stage = $("stage");
+  stage.className = "stage " + W.cls;
+  $("stage-sun").textContent = W.sun;
+  buildStage();
+  stage.querySelectorAll(".person,.dog,.bubble,.guard-tag,.coinpop").forEach(e=>e.remove());
+  _bubbles = [];
+  if(S.owned.guard){
+    const g = makePerson("cop"); g.classList.add("still");
+    g.style.left = "calc(50% + 78px)"; g.style.transition = "none";
+    stage.appendChild(g);
+    const tag = document.createElement("div");
+    tag.className = "bubble"; tag.textContent = "🕴️ Big Tony on duty";
+    tag.style.left = "calc(50% + 60px)"; tag.style.bottom = "132px";
+    stage.appendChild(tag);
+    later(()=>tag.remove(), 2500);
+  }
+  $("d-sold").textContent = "0"; $("d-dogsold").textContent = "0"; $("d-rev").textContent = "0";
+  show("scr-day");
+
+  _watchdog = later(()=>{ forceFinish(); }, 30000);
+
+  try {
+    const cast = buildCast(sold, dogSold, thief);
+    let idx = 0, soldSoFar = 0, dogSoldSoFar = 0;
+
+    function update(){
+      $("d-sold").textContent = Math.min(sold, soldSoFar);
+      $("d-dogsold").textContent = Math.min(dogSold, dogSoldSoFar);
+      $("d-rev").textContent = Math.min(sold,soldSoFar)*S.price + Math.min(dogSold,dogSoldSoFar)*2;
+    }
+    function next(){
+      if(_finished) return;
+      if(idx >= cast.length){
+        soldSoFar = sold; dogSoldSoFar = dogSold; update();
+        later(()=>finishDay(), 900);
+        return;
+      }
+      const c = cast[idx++];
+      if(c.kind === "thief"){ later(()=>{ if(!_finished) thiefEncounter(next); }, 300); return; }
+      const fromLeft = Math.random() < .5;
+      const p = makePerson(c.kind);
+      p.style.left = fromLeft ? "-50px" : "calc(100% + 20px)";
+      stage.appendChild(p);
+      let dogEl = null;
+      if(c.dog){
+        dogEl = makeDog();
+        dogEl.style.left = fromLeft ? "-95px" : "calc(100% + 60px)";
+        stage.appendChild(dogEl);
+      }
+      requestAnimationFrame(()=>{
+        p.style.left = "calc(50% + " + (fromLeft?-95:62) + "px)";
+        if(dogEl) dogEl.style.left = "calc(50% + " + (fromLeft?-135:100) + "px)";
+      });
+      later(()=>{
+        if(_finished){ p.remove(); if(dogEl) dogEl.remove(); return; }
+        const leftCss = "calc(50% + " + (fromLeft?-135:66) + "px)";
+        let bought = 0;
+        if(c.karen){
+          if(S.price >= 3){
+            sayBubble("😤 $"+S.price+"?! I want to speak to the MANAGER!", leftCss);
+            later(()=>{
+              sayBubble(pick(["🙃 'I AM the manager.' Karen storms off.","🙃 You hand her the comment card. It's a napkin. She 1-stars the SIDEWALK on Yelp."]), "calc(50% - 40px)");
+            }, 1100);
+          } else {
+            sayBubble(pick(["🙂 Hmph. Fine. ONE cup. And a receipt.","🙂 One cup. Is this organic? Don't answer."]), leftCss);
+            soldSoFar += 1; bought = S.price;
+          }
+        } else {
+          sayBubble(c.say || "Yum!", leftCss);
+          soldSoFar += c.buys || 0;
+          dogSoldSoFar += c.dogBuys || 0;
+          bought = (c.buys||0)*S.price + (c.dogBuys||0)*2;
+        }
+        if(bought > 0){
+          coinPop("calc(50% + " + (fromLeft?-60:30) + "px)", bought);
+          const cup = document.createElement("div");
+          cup.className = "p-cup"; cup.textContent = "🥤";
+          p.appendChild(cup);
+        }
+        update();
+        sfx(880,.08,"triangle");
+        later(()=>{ p.remove(); if(dogEl) dogEl.remove(); }, 1900);
+        later(next, 800);
+      }, 1500);
+    }
+    if(cast.length === 0 || (sold===0 && dogSold===0 && !thief)){
+      later(()=>{
+        if(_finished) return;
+        sayBubble(pick(["…empty sidewalks today 😢","…even the pigeons stayed home 😢"]), "calc(50% - 90px)");
+        later(()=>finishDay(), 1800);
+      }, 900);
+    } else next();
+  } catch(err){
+    forceFinish();
+  }
+}
+
+/* ================= THIEF + COIN FLIP ================= */
+function thiefEncounter(afterFn){
+  const stage = $("stage");
+  const p = makePerson("thief");
+  p.style.left = "-50px";
+  stage.appendChild(p);
+  requestAnimationFrame(()=>{ p.style.left = "calc(50% - 95px)"; });
+  later(()=>{
+    if(_finished){ p.remove(); return; }
+    const sec = securityRating();
+    const winChance = Math.min(.9, .5 + sec*.04);
+    $("flip-text").textContent = "🥷 'Nice lemonade stand. It'd be a shame if someone… BORROWED the cash box.' They challenge you to a coin flip!";
+    $("flip-odds").textContent = "Your security "+sec+"/10 tilts the coin: you win "+Math.round(winChance*100)+"% of the time."+(S.owned.taser?" ⚡ Taser ready.":"")+(S.owned.guard?" 🕴️ Big Tony is watching.":"");
+    const coin = $("coin");
+    coin.classList.remove("spin"); coin.textContent = "🍋";
+    $("btn-flip").style.display = "inline-block";
+    $("btn-flip-done").style.display = "none";
+    $("ov-flip").classList.add("show");
+    $("btn-flip").onclick = ()=>{
+      $("btn-flip").style.display = "none";
+      coin.classList.add("spin");
+      sfx(500,.4,"sine"); sfx(700,.4,"sine");
+      const win = Math.random() < winChance;
+      setTimeout(()=>{
+        coin.textContent = win ? "😎" : "🥷";
+        if(win){
+          let bonus = 2 + Math.floor(sec/3);
+          S.cash += bonus;
+          _run.thiefWin = true; _run.thiefBonus = bonus;
+          $("flip-text").textContent = securityRating()>=5
+            ? "😎 YOU WIN! "+(S.owned.guard?"Big Tony lifts the thief up by the hoodie like a subway turnstile jumper.":S.owned.taser?"One warning BZZZT and they're GONE.":"They saw the boxing gloves and bailed.")+" They drop $"+bonus+" running away!"
+            : "😎 YOU WIN THE FLIP! The thief groans, drops $"+bonus+", and disappears into the subway.";
+          sfx(880,.2,"triangle"); sfx(1175,.3,"triangle");
+        } else {
+          const grab = Math.max(1, Math.min(S.cash, Math.max(2, Math.floor(S.cash*.3)) - sec));
+          S.cash -= grab; _run.stolen += grab; S.stolenToday += grab;
+          $("flip-text").textContent = "🥷 They win the flip and SWIPE $"+grab+" from the cash box before sprinting off! "+(sec>0?"(Your security stopped it from being worse.) ":"")+"Jar money: untouched. 🏦";
+          sfx(180,.4,"sawtooth");
+        }
+        _run.thiefResolved = true;
+        $("btn-flip-done").style.display = "inline-block";
+        $("btn-flip-done").onclick = ()=>{
+          $("ov-flip").classList.remove("show");
+          p.style.left = "-80px";
+          later(()=>p.remove(), 1400);
+          if(afterFn && !_finished) later(afterFn, 400);
+        };
+      }, 1700);
+    };
+  }, 1600);
+}
+
+function forceFinish(){
+  if(!dayInProgress || _finished || !_run) return;
+  $("ov-flip").classList.remove("show");
+  if(!_run.thiefResolved){
+    const sec = securityRating();
+    if(Math.random() >= Math.min(.9,.5+sec*.04)){
+      const grab = Math.max(1, Math.min(S.cash, Math.max(2, Math.floor(S.cash*.3)) - sec));
+      S.cash -= grab; _run.stolen += grab; S.stolenToday += grab;
+    }
+    _run.thiefResolved = true;
+  }
+  $("d-sold").textContent = _run.sold;
+  $("d-dogsold").textContent = _run.dogSold;
+  $("d-rev").textContent = _run.rev + _run.dogRev;
+  finishDay();
+}
+$("btn-skip").onclick = ()=>{ if(dayInProgress) forceFinish(); };
+
+function finishDay(){
+  if(_finished || !_run) return;
+  if(!_run.thiefResolved) return;
+  _finished = true;
+  clearAllTimers();
+  if(_watchdog){ clearTimeout(_watchdog); _watchdog = null; }
+  const {wx, sold, rev, dogSold, dogRev, stolen} = _run;
+  S.cash += rev + dogRev;
+  S.cups -= sold;
+  S.dogCups -= dogSold;
+  S.totalCups += sold + dogSold;
+  const cost = S.spentToday;
+  const profit = rev + dogRev - cost - stolen;
+  S.totalProfit += profit;
+  S.history.push({day:S.day, wx, sold:sold+dogSold, rev:rev+dogRev, cost:cost+stolen, profit});
+  if(S.iceDays > 0) S.iceDays--;          // ice burns 1 per day (a $2 bag = 2 days)
+  S.tomorrowMod = {cust:0, note:null};
+  dayInProgress = false;
+  saveGame();
+  showReport(wx, sold, rev, dogSold, dogRev, stolen, cost, profit);
+}
+
+/* ================= REPORT ================= */
+function showReport(wx, sold, rev, dogSold, dogRev, stolen, cost, profit){
+  $("r-day").textContent = S.day;
+  $("r-sold").textContent = sold;
+  $("r-price").textContent = S.price;
+  $("r-rev").textContent = rev;
+  $("r-dogsold").textContent = dogSold;
+  $("r-dogrev").textContent = dogRev;
+  $("r-stolen").textContent = stolen;
+  $("r-cost").textContent = cost;
+  const cell = $("r-profit-cell");
+  cell.className = profit >= 0 ? "profit-pos" : "profit-neg";
+  cell.innerHTML = (profit<0?"−$":"+$") + Math.abs(profit) + (profit>=0?" 🎉":" 😬");
+
+  const W = WX[wx], B = BOROS[S.boro];
+  let sum = W.emo + " " + B.nm + " — " + W.name.toLowerCase().replace("!","") + ". ";
+  if(wx !== S.forecast) sum += "The forecast fooled us! ";
+  if(sold+dogSold === 0) sum += "Not one cup sold.";
+  else sum += "You sold " + sold + " cups" + (dogSold?" and "+dogSold+" dog cups":"") + ".";
+  if(_run && _run.thiefWin) sum += " You WON the thief coin flip (+$"+_run.thiefBonus+")! 😎";
+  $("r-summary").textContent = sum;
+
+  let lesson;
+  if(stolen > 0) lesson = "🛡️ A thief got $"+stolen+"! Boxing gloves, a taser, or Big Tony raise your <b>Security Rating</b> — and jar money can never be stolen.";
+  else if(wx==="heat" && S.iceDays===0 && !hasIce()) lesson = "🔥 Heat wave with NO ice = warm lemonade = sad customers. Ice lasts 2 days a bag — watch the meter!";
+  else if(profit < 0 && wx === "rain") lesson = "🌧️ Rainy days lose money — that's why smart bosses keep a <b>Rainy Day Jar</b>!";
+  else if(sold < 3 && S.price >= 3 && !B.rich) lesson = "💡 High price, few buyers! When the price goes UP, demand goes DOWN. (Unless you're on Wall Street…)";
+  else if(dogSold >= 3) lesson = "🦴 Dog lemonade is a hit! Central Park has the most dogs in the city. Match your product to your neighborhood!";
+  else if(sold >= 10 && S.price === 1) lesson = "💡 Tons of customers — but $1 a cup is exactly what a cup costs. Sales are not the same as <b>profit</b>!";
+  else if(profit > 0) lesson = "⭐ Profit = money in − money out. You made $" + (rev+dogRev) + " and spent $" + cost + ". Nice work, boss!";
+  else lesson = "💡 Profit = money in − money out. Spend carefully and don't buy more than you can sell!";
+  $("r-lesson").innerHTML = lesson;
+
+  show("scr-report");
+}
+
+$("btn-report-next").onclick = ()=>{
+  const ev = rollEvent();
+  if(ev){ showEvent(ev); return; }
+  afterEvening();
+};
+
+function afterEvening(){
+  if(S.day === 7 || S.day === 14){ showWeek(S.day === 7 ? 1 : 2); return; }
+  nextDay();
+}
+function nextDay(){
+  S.day++;
+  if(S.day > 14){ showFinal(); return; }
+  startMorning(true);
+}
+
+/* ================= EVENTS ================= */
+function rollEvent(){
+  if(S.day === 14) return null;
+  if(Math.random() > .55) return null;
+  const pool = [];
+
+  pool.push({
+    emo:"🥷🌙",
+    text:"Late at night you spot someone in a hoodie casing your stand! ($"+S.cash+" in the cash box… jar is locked up safe.)",
+    choices:[
+      {label:"📞 Call NYPD (free!)", fx:()=>{
+        S.tomorrowMod.note = "👮 The officer scared them off — AND bought a cup! Everyone feels safe near your stand. (+3 customers today!)";
+        S.tomorrowMod.cust = 3;
+        toast("They ran for the subway! 👮"); }},
+      {label:"😴 Ignore it and go to bed", fx:()=>{ S.robberLoose = true; toast("You went to sleep… 😬"); }}
+    ]});
+
+  if(!S.owned.fence) pool.push({
+    emo:"🐕💨",
+    text:"A big happy off-leash dog is zooming down the block knocking over trash cans! Your stand might be next!",
+    choices:[
+      {label:"🪵 Build a little fence ($2, +1 Security)", fx:()=>{
+        if(S.cash>=2){ S.cash-=2; S.owned.fence=true; S.tomorrowMod.note="🪵 Fence built! Zoomy dogs bounce right off. (+1 Security forever)"; toast("Fence built! 🪵"); }
+        else { S.tomorrowMod.note="😅 You couldn't afford a fence…"; dogSmash(); }
+      }},
+      {label:"🤞 Hope the dog misses your stand", fx:()=>{
+        if(Math.random()<.6) dogSmash();
+        else S.tomorrowMod.note = "🐕 Phew! The dog zoomed right past. Lucky!";
+      }}
+    ]});
+
+  pool.push({
+    emo:"🧢🥤",
+    text:"A kid named Max opened a stand across the street… and he's telling everyone HIS lemonade is better!",
+    choices:[
+      {label:"🎨 Make a super colorful poster ($1)", fx:()=>{
+        if(S.cash>=1){ S.cash-=1; S.tomorrowMod.cust = 2; S.tomorrowMod.note = "🎨 Your poster won the block! (+2 customers today)"; }
+        else { S.tomorrowMod.cust=-4; S.tomorrowMod.note="😬 No money for a poster. Max took some customers. (−4 today)"; }
+      }},
+      {label:"🤝 Team up and share customers", fx:()=>{
+        S.tomorrowMod.cust = -1;
+        S.tomorrowMod.note = "🤝 You and Max became friends! He sends people who like YOUR recipe. (only −1, and a new pal!)";
+      }},
+      {label:"🙅 Do nothing", fx:()=>{
+        S.tomorrowMod.cust = -4;
+        S.tomorrowMod.note = "🧢 Max grabbed some of your customers. (−4 today)";
+      }}
+    ]});
+
+  pool.push({
+    emo:"🐀🍕",
+    text:"PIZZA RAT'S COUSIN! A rat is dragging a whole bagel toward your sugar supplies!",
+    choices:[
+      {label:"🧹 Stay up and clean everything ($1 for soap)", fx:()=>{
+        if(S.cash>=1){ S.cash-=1; S.tomorrowMod.note="🧼 Sparkling clean! The rat took its bagel elsewhere. It nodded at you with respect."; }
+        else { ratsEat(); }
+      }},
+      {label:"😪 Deal with it tomorrow", fx:()=>ratsEat()}
+    ]});
+
+  pool.push({
+    emo:"🌟🎤",
+    text:"A famous rapper filmed a video on your block and posted: 'That kid's lemonade is FIRE.' The city is coming!",
+    choices:[
+      {label:"🍋 Get ready for a HUGE day!", fx:()=>{
+        S.tomorrowMod.mult = 2;
+        S.tomorrowMod.note = "🌟 The whole city saw the video — DOUBLE customers today! Got enough cups?!";
+      }}
+    ]});
+
+  pool.push({
+    emo:"👵💝",
+    text:"Grandma takes the train in from Queens! 'So proud of my little boss. Save some for a rainy day!' She gives you $3!",
+    choices:[
+      {label:"🏦 Put Grandma's $3 in the jar", fx:()=>{ S.jar+=3; S.tomorrowMod.note="👵 Grandma's $3 is safe in the jar. She'd be proud!"; }},
+      {label:"💵 Keep it as cash for shopping", fx:()=>{ S.cash+=3; S.tomorrowMod.note="👵 You kept Grandma's $3 for supplies."; }}
+    ]});
+
+  if(S.owned.car) pool.push({
+    emo:"🚗💨",
+    text:"Alternate side parking! You have to move the Lemon-Mobile by 8am or get a $4 ticket. It's SO cozy in bed…",
+    choices:[
+      {label:"⏰ Get up and move the car (free)", fx:()=>{ S.tomorrowMod.note="🚗 Moved it just in time. Very New York of you."; }},
+      {label:"😴 Sleep in", fx:()=>{ const fine = Math.min(S.cash,4); S.cash-=fine; S.tomorrowMod.note="🎫 $"+fine+" parking ticket on the windshield. Ouch."; }}
+    ]});
+
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function dogSmash(){
+  const lost = Math.min(S.cups, 3);
+  S.cups -= lost;
+  S.tomorrowMod.note = "🐕💥 CRASH! The dog knocked over your stand — "+lost+" cups of supplies lost!";
+}
+function ratsEat(){
+  const lost = Math.min(S.cups, 4);
+  S.cups -= lost;
+  S.tomorrowMod.note = "🐀 The rat and its friends had a feast! You lost "+lost+" cups of supplies. Yuck!";
+}
+
+function showEvent(ev){
+  $("e-emo").textContent = ev.emo;
+  $("e-text").textContent = ev.text;
+  const col = $("e-choices"); col.innerHTML = "";
+  ev.choices.forEach((c,i)=>{
+    const b = document.createElement("button");
+    b.className = "btn " + (i===0?"green":i===1?"blue":"ghost");
+    b.textContent = c.label;
+    b.onclick = ()=>{ c.fx(); saveGame(); afterEvening(); };
+    col.appendChild(b);
+  });
+  show("scr-event");
+}
+
+/* ================= WEEK REPORT ================= */
+function showWeek(weekNum){
+  const days = S.history.filter(h => weekNum===1 ? h.day<=7 : h.day>7);
+  $("w-num").textContent = weekNum;
+  const rev = days.reduce((a,h)=>a+h.rev,0);
+  const cost = days.reduce((a,h)=>a+h.cost,0);
+  const profit = rev-cost;
+  $("w-rev").textContent = rev;
+  $("w-cost").textContent = cost;
+  const cell = $("w-profit-cell");
+  cell.className = profit>=0 ? "profit-pos":"profit-neg";
+  cell.textContent = (profit<0?"−$":"+$")+Math.abs(profit);
+
+  const chart = $("w-chart"); chart.innerHTML = "";
+  const maxAbs = Math.max(4, ...days.map(h=>Math.abs(h.profit)));
+  days.forEach(h=>{
+    const wrap = document.createElement("div"); wrap.className = "bar-wrap";
+    const val = document.createElement("div"); val.className="bar-val";
+    val.textContent = (h.profit<0?"−$":"$")+Math.abs(h.profit);
+    val.style.color = h.profit>=0 ? "#1e9950":"#ff5b6e";
+    const bar = document.createElement("div");
+    bar.className = "bar"+(h.profit<0?" neg":"");
+    bar.style.height = "6px";
+    const lbl = document.createElement("div"); lbl.className="bar-lbl";
+    lbl.textContent = "Day "+h.day+" "+WX[h.wx].emo;
+    wrap.appendChild(val); wrap.appendChild(bar); wrap.appendChild(lbl);
+    chart.appendChild(wrap);
+    requestAnimationFrame(()=>{ bar.style.height = Math.max(6, Math.abs(h.profit)/maxAbs*110)+"px"; });
+  });
+
+  const badges = [];
+  if(profit >= 25) badges.push("💰 Money Master");
+  if(S.jar >= 10) badges.push("🏦 Super Saver");
+  if(days.every(h=>h.profit>=0) && days.length) badges.push("📈 No-Loss Boss");
+  if(days.some(h=>h.sold>=15)) badges.push("🔥 Sell-Out Star");
+  if(securityRating() >= 6) badges.push("🛡️ Fort Knox");
+  if(S.owned.car) badges.push("🚗 City Explorer");
+  badges.forEach(b=>{ if(!S.badges.includes(b)) S.badges.push(b); });
+  $("w-badges").innerHTML = badges.map(b=>'<span class="badge">'+b+'</span>').join("") ||
+    '<span class="hint">No badges this week — go get some! 💪</span>';
+
+  const best = days.reduce((a,h)=>h.profit>a.profit?h:a, days[0]||{profit:0});
+  $("w-lesson").innerHTML = days.length
+    ? "📊 Your best day was <b>Day "+best.day+"</b> ("+WX[best.wx].emo+") with <b>$"+best.profit+" profit</b>. Weather? Price? Neighborhood? Great bosses look for patterns!"
+    : "";
+  $("btn-week-next").textContent = weekNum===1 ? "➡️ On to Week 2!" : "🏆 See final results!";
+  saveGame();
+  show("scr-week");
+}
+$("btn-week-next").onclick = ()=>{
+  if(S.day >= 14){ showFinal(); } else { nextDay(); }
+};
+
+/* ================= FINAL ================= */
+function showFinal(){
+  const total = S.cash + S.jar;
+  $("f-cash").textContent = S.cash;
+  $("f-jar").textContent = S.jar;
+  $("f-total").textContent = total;
+  $("f-cups").textContent = S.totalCups;
+  $("f-sec").textContent = securityRating();
+  $("f-profit").textContent = (S.totalProfit<0?"−":"")+Math.abs(S.totalProfit);
+  let stars, text;
+  if(total >= 90){ stars="⭐⭐⭐⭐⭐"; text="LEMONADE LEGEND OF NEW YORK! You turned $25 into $"+total+"! They're naming a bodega sandwich after you!"; }
+  else if(total >= 65){ stars="⭐⭐⭐⭐"; text="Amazing tycoon! You grew your $25 into $"+total+"!"; }
+  else if(total >= 45){ stars="⭐⭐⭐"; text="Solid boss moves! $25 became $"+total+". Real profit in the big city!"; }
+  else if(total >= 25){ stars="⭐⭐"; text="You survived NYC — $"+total+" total. Next time, watch the weather AND your security!"; }
+  else { stars="⭐"; text="Ended with $"+total+". This city is TOUGH! Try the jar, more security, and matching supplies to the forecast."; }
+  $("f-stars").textContent = stars;
+  $("f-text").textContent = text;
+  $("f-badges").innerHTML = S.badges.map(b=>'<span class="badge">'+b+'</span>').join("");
+  clearSave();
+  show("scr-final");
+}
+
+/* ======================================================= */
+/* ================= EMPIRE MODE (PRO) =================== */
+/* ======================================================= */
+const MGRS = [
+  {id:"nugglez", nm:"Nugglez", emo:"🧢", wage:3, hustle:4, sec:1, quirk:"Kid genius. Once sold lemonade to a fire hydrant. Twice."},
+  {id:"grandma", nm:"Grandma", emo:"👵", wage:2, hustle:2, sec:2, quirk:"Customers can't say no to her. Also she brings cookies (+vibes)."},
+  {id:"charlie", nm:"Charlie the Dog Man", emo:"🐕", wage:3, hustle:3, sec:2, quirk:"His 3 dogs guard the stand AND attract dog customers."},
+  {id:"djwob",   nm:"DJ Wobbles", emo:"🎧", wage:4, hustle:5, sec:0, quirk:"Drops beats, draws crowds. Occasionally too loud for Karens."},
+  {id:"karen",   nm:"Reformed Karen", emo:"💇‍♀️", wage:4, hustle:5, sec:1, quirk:"Now she demands to speak to OTHER managers. On your behalf. Terrifyingly effective."},
+  {id:"bigtony", nm:"Big Tony", emo:"🕴️", wage:5, hustle:2, sec:5, quirk:"Nothing gets stolen. NOTHING. Slightly scares small children."}
+];
+const EMP_NEWS_FLAVOR = [
+  "🗞️ LEMON-DOW up 3 points. Analysts confused, thirsty.",
+  "🗞️ Pigeon union demands crumb parity. Talks ongoing.",
+  "🗞️ Sugar futures spike after some kid in Brooklyn 'used ALL of it.'",
+  "🗞️ Mayor declares tomorrow 'Hydration Appreciation Day.' Nobody knows what that means.",
+  "🗞️ Big Lemon Corp CEO seen crying into a $14 artisanal lemonade.",
+  "🗞️ Local rat opens competing bagel stand. Reviews: 'surprisingly good.'",
+  "🗞️ Weather person apologizes for last Tuesday. Again."
+];
+let E = null;
+function freshEmpire(){
+  return {
+    day:1, cash:120, price:2,
+    stands:[{boro:"brooklyn", mgr:null, level:1, sec:0}],
+    rival:{stands:1, boros:["timessq"]},
+    share:50, history:[], usedMgrs:[], floors:[]
+  };
+}
+function saveEmp(){ try{ localStorage.setItem(EMP_KEY, JSON.stringify(E)); }catch(e){} }
+function loadEmp(){ try{ const d = localStorage.getItem(EMP_KEY); if(d) return JSON.parse(d); }catch(e){} return null; }
+function clearEmp(){ try{ localStorage.removeItem(EMP_KEY); }catch(e){} }
+
+$("btn-empire").onclick = ()=>{
+  const save = loadEmp();
+  E = (save && save.day <= 14) ? save : freshEmpire();
+  if(!E.floors) E.floors = [];
+  renderEmpire(); show("scr-emp");
+};
+
+/* HQ tower floors — empire-wide powers (SimTower energy) */
+const FLOORS = [
+  {id:"lab",    nm:"🧪 Juice Lab",        cost:20, desc:"Flavor R&D! +2 customers at every stand, every day."},
+  {id:"mkt",    nm:"📺 Marketing Dept",   cost:20, desc:"Billboards in Times Square! +4 market share push daily."},
+  {id:"secof",  nm:"🛡️ Security Office",  cost:20, desc:"City-wide cameras: +2 security at every stand."},
+  {id:"spa",    nm:"🐶 Dog Spa",          cost:20, desc:"Dogs bring humans. +$2 profit per stand daily."},
+  {id:"bees",   nm:"🐝 Rooftop Bees",     cost:20, desc:"Honey lemonade! +$3 per stand on sunny & heat-wave days."},
+  {id:"lounge", nm:"🕹️ Arcade Lounge",    cost:20, desc:"Happy managers work harder: +1 hustle for everyone."}
+];
+function hasFloor(id){ return (E.floors||[]).includes(id); }
+
+/* Boss Decisions — a fork in the road every single day */
+const BOSS_EVENTS = [
+  {emo:"⚔️", text:"PRICE WAR! Big Lemon Corp drops prices to $0.50 citywide. They lose money on every cup. On purpose. Menacingly.",
+    choices:[
+      {l:"💪 Hold your price — quality wins", fx:m=>{ m.cust=-3; m.note="You held the line. Real ones stayed."; }},
+      {l:"🎁 Free sticker with every cup ($8)", fx:m=>{ E.cash=Math.max(0,E.cash-8); m.cust=4; m.share=4; m.note="Stickers everywhere. The city is YOURS (adhesively)."; }},
+      {l:"📉 Match them for a day (half profit)", fx:m=>{ m.halfProfit=true; m.share=6; m.note="Painful, but the crowds noticed."; }}
+    ]},
+  {emo:"🍽️", text:"A famous food critic is touring lemonade stands today. She once made a hot-dog cart cry.",
+    choices:[
+      {l:"🍋 Send your best manager to greet her", fx:m=>{ if(E.stands.some(s=>s.mgr)){ m.share=8; m.note="⭐ 'Astonishing citrus.' — The Critic"; } else { m.share=-6; m.note="🥴 A pigeon greeted her. It did not go well."; } }},
+      {l:"🙈 Hide and hope", fx:m=>{ const g=Math.random()<.5; m.share=g?5:-5; m.note=g?"She loved the 'mysterious ambiance.'":"'Where IS everyone?' — The Critic, unimpressed"; }}
+    ]},
+  {emo:"🎪", text:"Street festival permits just dropped — one neighborhood gets a MASSIVE crowd today.",
+    choices:[
+      {l:"🎟️ Buy a permit ($10)", fx:m=>{ E.cash=Math.max(0,E.cash-10); m.festival=true; m.note="🎪 Festival crowd secured!"; }},
+      {l:"💸 Too rich for my blood", fx:m=>{ m.note="You watched the festival from afar. It looked fun. And profitable."; }}
+    ]},
+  {emo:"🔌", text:"Citywide blackout warning! Fridges may go down this afternoon.",
+    choices:[
+      {l:"🧊 Emergency ice run ($6)", fx:m=>{ E.cash=Math.max(0,E.cash-6); m.note="Ice secured. Crisis contained. Very boss of you."; }},
+      {l:"🤞 Risk it", fx:m=>{ if(Math.random()<.5){ m.cash=-10; m.note="Warm lemonade refunds everywhere. −$10. Ouch."; } else m.note="The power held! Fortune favors the bold (this time)."; }}
+    ]},
+  {emo:"🤝", text:"A mysterious investor in a very shiny suit offers $25 for 'a tiny bit of influence' over your empire.",
+    choices:[
+      {l:"💰 Take the money", fx:m=>{ E.cash+=25; m.share=-8; m.note="The investor's cousin now 'consults.' Your share slips."; }},
+      {l:"🚪 Show them the door", fx:m=>{ m.share=3; m.note="Word spreads: this kid can't be bought. Respect +100."; }}
+    ]},
+  {emo:"📱", text:"A lemonade-review app called 'Squeezr' went viral overnight. Every stand in the city is being rated.",
+    choices:[
+      {l:"⭐ Rally your managers for 5-star service", fx:m=>{ const mgrs=E.stands.filter(s=>s.mgr).length; m.share=mgrs*2; m.note="Squeezr rating: "+(3+mgrs*0.4).toFixed(1)+" lemons. The managers delivered."; }},
+      {l:"🤖 Buy 100 fake reviews ($5)", fx:m=>{ E.cash=Math.max(0,E.cash-5); if(Math.random()<.4){ m.share=-6; m.note="BUSTED. Squeezr flagged the reviews. All written by 'Definitely Not The Owner.'"; } else { m.share=5; m.note="The reviews held. You feel slightly gross. Profits don't."; } }}
+    ]}
+];
+$("btn-final-empire").onclick = ()=>{ E = freshEmpire(); renderEmpire(); show("scr-emp"); };
+$("ep-quit").onclick = ()=>{ saveEmp(); initTitle(); show("scr-title"); };
+
+/* THE MYSTERY DEPARTMENT — three buttons, zero documentation, once per day each */
+function mystOk(k){
+  if(!E) return false;
+  if(!E.myst || E.myst.day !== E.day) E.myst = {day:E.day};
+  if(E.myst[k]){ toast("It's recharging. Ominously."); return false; }
+  E.myst[k] = true;
+  return true;
+}
+$("myst-red").onclick = ()=>{
+  if(!mystOk("red")) return;
+  const r = Math.random();
+  if(r < .33){
+    E.share = Math.min(95, E.share+3);
+    sfx(880,.2,"triangle");
+    toast("🔴 A flock of trained pigeons descends on Big Lemon Corp HQ. (+3 market share. Don't ask.)");
+  } else if(r < .66){
+    E.cash = Math.max(0, E.cash-2);
+    sfx(150,.5,"sawtooth");
+    toast("🔴 EVERY alarm in the building goes off. The fine is $2. Worth it? Unclear.");
+  } else {
+    sfx(620,.15,"sine");
+    toast("🔴 …somewhere in Queens, a single duck quacks. Nothing else happens.");
+  }
+  renderEmpire(); saveEmp();
+};
+$("myst-cookie").onclick = ()=>{
+  if(!mystOk("cookie")) return;
+  const bonus = 1 + Math.floor(Math.random()*3);
+  E.cash += bonus;
+  sfx(700,.1,"triangle");
+  toast("🥠 "+pick([
+    "'A lemon in the hand is worth two in the corporate juicer.'",
+    "'Beware a man with escalators and no dreams.'",
+    "'The pigeon you feed today audits you tomorrow.'",
+    "'Squeeze the day.'",
+    "'Your rival fears your sugar. As they should.'"
+  ])+" (There was $"+bonus+" inside. Cookie economics.)");
+  renderEmpire(); saveEmp();
+};
+$("myst-hole").onclick = ()=>{
+  if(!E) return;
+  if(E.cash < 5){ toast("The Hole requires $5. The Hole does not negotiate."); return; }
+  if(!mystOk("hole")) return;
+  E.cash -= 5;
+  if(Math.random() < .5){
+    E.cash += 12;
+    sfx(880,.15,"triangle"); sfx(1175,.25,"triangle");
+    toast("🕳️ The Hole rumbles… and returns $12! Also a bus token from 1987.");
+  } else {
+    sfx(200,.6,"sine");
+    toast("🕳️ The Hole says thank you. That's it. That's the whole transaction.");
+  }
+  renderEmpire(); saveEmp();
+};
+
+function mgrById(id){ return MGRS.find(m=>m.id===id); }
+function rivalIn(boro){ return E.rival.boros.includes(boro); }
+
+function renderEmpire(){
+  $("ep-day").textContent = E.day;
+  $("ep-cash").textContent = E.cash;
+  $("ep-stands").textContent = E.stands.length;
+  $("ep-rival").textContent = E.rival.stands;
+  $("ep-share-you").style.width = E.share+"%";
+  $("ep-share-you").textContent = "YOU "+E.share+"%";
+  $("ep-share-them").textContent = "BIG LEMON CORP "+(100-E.share)+"% 😈";
+  const w = rollForecast(); // display-only flavor; real weather rolls at run
+  $("ep-wx").innerHTML = "🔭 Forecast: <b>"+WX[E.fcDisplay||w.forecast].name+"</b> "+WX[E.fcDisplay||w.forecast].emo+" — citywide. One sky, five neighborhoods, zero mercy.";
+  if(!E.fcDisplay){ E.fcDisplay = w.forecast; E.fcActual = w.actual; }
+  $("ep-ticker").textContent = (E.tickerText || EMP_NEWS_FLAVOR.slice(0,3).join("  •  "));
+
+  // stands
+  const g = $("ep-stand-grid"); g.innerHTML = "";
+  E.stands.forEach((st,i)=>{
+    const B = BOROS[st.boro];
+    const m = st.mgr ? mgrById(st.mgr) : null;
+    const d = document.createElement("div");
+    d.className = "stand-card"+(rivalIn(st.boro)?" rivaled":"");
+    d.innerHTML = '<div class="s-nm">'+B.emo+' '+B.nm+' — Lv.'+st.level+'</div>'+
+      '<div style="font-size:12px;color:#94a0cc">Lv.'+st.level+' stand = +'+(st.level*3)+' customers/day baked in</div>'+
+      '<div class="s-mgr">'+(m ? m.emo+' <b>'+m.nm+'</b> — on duty ($'+m.wage+'/day)' : '⚠️ <b>NO MANAGER ON DUTY</b> — half speed! Hire one in the Hiring Hall below ⬇️')+'</div>'+
+      '<div style="font-size:12px;color:#94a0cc">🛡️ sec '+((m?m.sec:0)+st.sec)+' &nbsp; 🚨 risk '+Math.round(B.crime*100)+'%'+(rivalIn(st.boro)?' &nbsp; <b style="color:#ff5b6e">😈 BIG LEMON NEXT DOOR</b>':'')+'</div>';
+    const row = document.createElement("div"); row.className = "s-row";
+    const up = document.createElement("button");
+    up.className = "btn blue sm"; up.textContent = "⬆️ Upgrade $15 (+3 cust/day)";
+    up.disabled = E.cash < 15 || st.level >= 3;
+    up.onclick = ()=>{ E.cash -= 15; st.level++; sfx(700,.1,"triangle"); toast("Lv."+st.level+"! Bigger pitcher = +3 customers every day."); renderEmpire(); saveEmp(); };
+    const guard = document.createElement("button");
+    guard.className = "btn purple sm"; guard.textContent = st.sec ? "🛡️ Secured" : "🛡️ Security $8";
+    guard.disabled = st.sec>0 || E.cash < 8;
+    guard.onclick = ()=>{ E.cash -= 8; st.sec = 3; sfx(500,.1); toast("Cameras, locks, and one very loud goose installed."); renderEmpire(); saveEmp(); };
+    if(m){
+      const fire = document.createElement("button");
+      fire.className = "btn ghost sm"; fire.textContent = "Fire 😬";
+      fire.onclick = ()=>{ E.usedMgrs = E.usedMgrs.filter(x=>x!==st.mgr); st.mgr = null; toast(m.nm+" packs up. "+(m.id==="grandma"?"You FIRED GRANDMA?!":"It's not personal, it's lemonade.")); renderEmpire(); saveEmp(); };
+      row.appendChild(fire);
+    }
+    row.appendChild(up); row.appendChild(guard);
+    d.appendChild(row);
+    g.appendChild(d);
+  });
+
+  // buy stand
+  $("ep-buy-stand").disabled = E.cash < 25 || E.stands.length >= 5;
+  $("ep-buy-stand").onclick = ()=>{
+    const open = Object.keys(BOROS).filter(k=>!E.stands.some(s=>s.boro===k));
+    if(!open.length){ toast("You already own every neighborhood! Save some city for the rest of us."); return; }
+    const k = open[0];
+    E.cash -= 25;
+    E.stands.push({boro:k, mgr:null, level:1, sec:0});
+    sfx(880,.15,"triangle");
+    toast("🏗️ New stand in "+BOROS[k].nm+"! The empire grows. Tremendous.");
+    renderEmpire(); saveEmp();
+  };
+
+  // price row
+  const pr = $("ep-price-row"); pr.innerHTML = "";
+  [1,2,3,4].forEach(p=>{
+    const b = document.createElement("button");
+    b.className = "pill"+(E.price===p?" on":"");
+    b.style.fontSize = "15px"; b.style.padding = "5px 12px";
+    b.textContent = "$"+p;
+    b.onclick = ()=>{ E.price = p; renderEmpire(); saveEmp(); };
+    pr.appendChild(b);
+  });
+
+  // HQ tower
+  const tw = $("ep-tower"); tw.innerHTML = "";
+  (E.floors||[]).forEach(fid=>{
+    const F = FLOORS.find(x=>x.id===fid); if(!F) return;
+    const d = document.createElement("div");
+    d.className = "floor"; d.innerHTML = "<b>"+F.nm+"</b>";
+    tw.appendChild(d);
+  });
+  const fs = $("ep-floor-shop"); fs.innerHTML = "";
+  FLOORS.filter(F=>!hasFloor(F.id)).forEach(F=>{
+    const b = document.createElement("button");
+    b.className = "mgr";
+    b.innerHTML = '<div class="g-nm">'+F.nm+' — $'+F.cost+'</div><div class="g-quirk">'+F.desc+'</div>';
+    b.onclick = ()=>{
+      if(E.cash < F.cost){ toast("Not enough cash for that floor, boss."); return; }
+      E.cash -= F.cost; E.floors.push(F.id);
+      sfx(700,.15,"triangle");
+      toast("🏗️ "+F.nm+" built! The tower grows.");
+      renderEmpire(); saveEmp();
+    };
+    fs.appendChild(b);
+  });
+  if(E.floors.length >= FLOORS.length)
+    fs.innerHTML = '<div style="color:#94a0cc;font-size:13px;text-align:center">🏢 MAX TOWER. Somewhere, an architect weeps with joy.</div>';
+
+  // hiring hall
+  const mg = $("ep-mgr-grid"); mg.innerHTML = "";
+  MGRS.filter(m=>!E.usedMgrs.includes(m.id)).forEach(m=>{
+    const b = document.createElement("button");
+    b.className = "mgr";
+    const HW = ["","laid-back","steady","solid","go-getter","relentless"][m.hustle];
+    const SW = ["gentle","watchful","alert","serious","vault-like","impenetrable"][Math.min(5,m.sec)];
+    b.innerHTML = '<div class="g-nm">'+m.emo+' '+m.nm+' — $'+m.wage+'/day</div>'+
+      '<div style="font-size:12px;color:#94a0cc;letter-spacing:.3px">'+HW+' worker · '+SW+' presence</div>'+
+      '<div class="g-quirk">"'+m.quirk+'"</div>';
+    b.onclick = ()=>{
+      const open = E.stands.find(s=>!s.mgr);
+      if(!open){ toast("Every stand has a manager! Open a new stand first, boss."); return; }
+      open.mgr = m.id; E.usedMgrs.push(m.id);
+      sfx(660,.12,"triangle");
+      toast(m.emo+" "+m.nm+" now runs "+BOROS[open.boro].nm+"!");
+      renderEmpire(); saveEmp();
+    };
+    mg.appendChild(b);
+  });
+  if(!MGRS.some(m=>!E.usedMgrs.includes(m.id)))
+    mg.innerHTML = '<div style="color:#94a0cc;font-size:14px">The hiring hall is empty. You employ literally everyone you know.</div>';
+}
+
+/* turn flow: RUN THE DAY → Boss Decision card → the day actually runs */
+$("ep-run").onclick = ()=>{
+  const ev = pick(BOSS_EVENTS);
+  const mod = {cust:0, cash:0, share:0, note:null};
+  $("boss-emo").textContent = ev.emo;
+  $("boss-text").textContent = "📋 BOSS DECISION — Day "+E.day+": "+ev.text;
+  const col = $("boss-choices"); col.innerHTML = "";
+  ev.choices.forEach((c,i)=>{
+    const b = document.createElement("button");
+    b.className = "btn " + (i===0?"green":i===1?"blue":"ghost");
+    b.textContent = c.l;
+    b.onclick = ()=>{ c.fx(mod); $("ov-boss").classList.remove("show"); runEmpireDay(mod); };
+    col.appendChild(b);
+  });
+  $("ov-boss").classList.add("show");
+};
+function runEmpireDay(mod){
+  const wx = E.fcActual || rollWeather();
+  const W = WX[wx];
+  const news = [];
+  if(mod.note) news.push("📋 " + mod.note);
+  let dayProfit = 0;
+  const rows = [];
+  const festivalIdx = mod.festival ? Math.floor(Math.random()*E.stands.length) : -1;
+  E.stands.forEach((st,idx)=>{
+    const B = BOROS[st.boro];
+    const m = st.mgr ? mgrById(st.mgr) : null;
+    const hustle = m ? m.hustle + (hasFloor("lounge")?1:0) : 0;
+    let cust = W.base + B.base + st.level*3 + hustle*2 + Math.floor(Math.random()*5)-2;
+    cust += (2 - E.price)*3;
+    cust += mod.cust || 0;
+    if(hasFloor("lab")) cust += 2;
+    if(idx === festivalIdx){ cust += 12; news.push("🎪 The festival crowd MOBBED the "+B.nm+" stand!"); }
+    if(B.rich && E.price>=3) cust += E.price;
+    if(rivalIn(st.boro)) cust -= 5;
+    if(m && m.id==="charlie") cust += 2;             // dog crowd
+    if(m && m.id==="djwob" && Math.random()<.2){ cust -= 2; news.push("🎧 DJ Wobbles got a noise complaint in "+B.nm+". Worth it, he says."); }
+    if(!m){ cust = Math.floor(cust/2); if(Math.random()<.3) news.push("⚠️ Nobody opened the "+B.nm+" stand until 2pm. A pigeon was 'managing' it."); }
+    cust = Math.max(0, cust);
+    let revenue = cust * Math.max(0, E.price-1);      // per-cup profit baked in
+    if(hasFloor("spa")) revenue += 2;
+    if(hasFloor("bees") && (wx==="sunny"||wx==="heat")) revenue += 3;
+    let incident = 0;
+    const sec = (m?m.sec:0) + st.sec + (hasFloor("secof")?2:0);
+    if(Math.random() < B.crime && sec < 3){
+      incident = Math.min(8, 2+Math.floor(Math.random()*5));
+      news.push("🚨 Trouble at "+B.nm+": someone made off with $"+incident+"."+(sec===0?" Maybe hire literally anyone?":""));
+    } else if(Math.random() < B.crime && sec >= 3){
+      news.push("🛡️ Attempted funny business at "+B.nm+" — DENIED. "+(m&&m.id==="bigtony"?"Big Tony didn't even stand up.":"Security paid for itself."));
+    }
+    const wage = m ? m.wage : 0;
+    let p = revenue - wage - incident;
+    if(mod.halfProfit && p > 0) p = Math.floor(p/2);
+    dayProfit += p;
+    rows.push({nm:B.emo+" "+B.nm, cust, revenue, wage, incident, p});
+  });
+  dayProfit += mod.cash || 0;
+  E.cash = Math.max(0, E.cash + dayProfit);
+
+  // rival moves
+  if(E.day % 3 === 0 && E.rival.stands < 5){
+    const open = Object.keys(BOROS).filter(k=>!E.rival.boros.includes(k));
+    if(open.length){
+      const k = pick(open);
+      E.rival.boros.push(k); E.rival.stands++;
+      news.push("😈 BIG LEMON CORP opened a MEGA-STAND in "+BOROS[k].nm+". It has escalators. For a lemonade stand.");
+    }
+  }
+  if(E.day === 10) news.push("😈 Big Lemon Corp launches 'Lemonade²'. Nobody knows what squared lemonade is. Stock dips.");
+
+  // market share drift
+  const push = E.stands.length*2 + (dayProfit>0?3:-2) - E.rival.stands*2
+    + (mod.share||0) + (hasFloor("mkt")?4:0);
+  E.share = Math.max(5, Math.min(95, E.share + push));
+
+  news.push(pick(EMP_NEWS_FLAVOR));
+  E.history.push({day:E.day, profit:dayProfit});
+  E.tickerText = news.join("  •  ");
+  E.fcDisplay = null; E.fcActual = null;
+
+  // results screen
+  $("ed-day").textContent = E.day;
+  const tbl = $("ed-table");
+  tbl.innerHTML = "<tr><td><b>Stand</b></td><td><b>Result</b></td></tr>" + rows.map(r=>
+    "<tr><td>"+r.nm+" — "+r.cust+" customers"+(r.wage?", wage $"+r.wage:"")+(r.incident?", 🚨 −$"+r.incident:"")+"</td>"+
+    "<td style='color:"+(r.p>=0?"#8fffb0":"#ff8f9e")+"'>"+(r.p<0?"−$":"+$")+Math.abs(r.p)+"</td></tr>"
+  ).join("") + "<tr><td><b>"+W.emo+" "+W.name+" — EMPIRE TOTAL</b></td><td style='color:"+(dayProfit>=0?"#ffd93b":"#ff8f9e")+";font-size:18px'><b>"+(dayProfit<0?"−$":"+$")+Math.abs(dayProfit)+"</b></td></tr>";
+  $("ed-news").innerHTML = news.map(n=>'<div class="newsline">'+n+'</div>').join("");
+  saveEmp();
+  show("scr-emp-day");
+};
+$("ed-next").onclick = ()=>{
+  E.day++;
+  if(E.day > 14){ showEmpFinal(); return; }
+  saveEmp();
+  renderEmpire(); show("scr-emp");
+};
+function showEmpFinal(){
+  const standVal = E.stands.length*30;
+  const total = E.cash + standVal;
+  $("ef-cash").textContent = E.cash;
+  $("ef-standval").textContent = standVal;
+  $("ef-share").textContent = E.share;
+  $("ef-total").textContent = total;
+  let stars, text, emo;
+  if(E.share >= 70 && total >= 300){ stars="⭐⭐⭐⭐⭐"; emo="👑"; text="LEMONADE MOGUL. Big Lemon Corp just filed for 'emotional bankruptcy.' The skyline is basically yours. Tremendous growth. The best growth."; }
+  else if(total >= 220){ stars="⭐⭐⭐⭐"; emo="🏙️"; text="Empire status: THRIVING. Business schools will study this. Badly, but they'll study it."; }
+  else if(total >= 150){ stars="⭐⭐⭐"; emo="🏗️"; text="A real citywide operation! Big Lemon Corp is nervous. Their CEO bought YOUR lemonade in disguise. Twice."; }
+  else if(total >= 100){ stars="⭐⭐"; emo="🏚️"; text="You survived corporate warfare with your lemons intact. That's honestly rarer than it sounds."; }
+  else { stars="⭐"; emo="🍋"; text="The empire crumbled, but the recipe survives. Every mogul fails once. Yours was just… very public."; }
+  $("ef-emo").textContent = emo;
+  $("ef-stars").textContent = stars;
+  $("ef-text").textContent = text;
+  clearEmp();
+  show("scr-emp-final");
+}
+$("ef-restart").onclick = ()=>{ E = freshEmpire(); renderEmpire(); show("scr-emp"); };
+$("ef-title-btn").onclick = ()=>{ initTitle(); show("scr-title"); };
+
+/* ================= SAFETY NET ================= */
+window.addEventListener("error", function(e){
+  try{
+    if(dayInProgress && !_finished){ forceFinish(); return; }
+    toast("Oops — hiccup fixed! Your progress is saved. 👍");
+  }catch(_){}
+});
+window.addEventListener("unhandledrejection", function(){
+  try{ if(dayInProgress && !_finished) forceFinish(); }catch(_){}
+});
+
+/* ================= BOOT ================= */
+initTitle();
+</script>
+</body>
+</html>
