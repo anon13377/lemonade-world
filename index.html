@@ -89,7 +89,7 @@
   .morning-grid{display:flex;flex-direction:column;gap:12px;width:100%;max-width:860px;}
 
   /* ============ NYC STAGE ============ */
-  .stage{position:relative;width:100%;max-width:860px;height:380px;border-radius:24px;overflow:hidden;
+  .stage{position:relative;width:100%;max-width:860px;height:490px;border-radius:24px;overflow:hidden;
     box-shadow:0 14px 32px rgba(0,0,0,.2);}
   .sky{position:absolute;inset:0;background:linear-gradient(180deg,#7ec8f7 0%,#bfe6ff 60%,#ffe9c9 100%);transition:background 1s;}
   .stage.rainy .sky{background:linear-gradient(180deg,#5e7186 0%,#8fa2b5 60%,#b8c4cf 100%);}
@@ -239,6 +239,7 @@
   .machine .m-emo{font-size:44px;}
   .machine .m-nm{font-weight:bold;font-size:15px;color:#ffd93b;margin-top:4px;}
   .machine .m-desc{font-size:12px;color:#a99ad8;margin-top:4px;}
+  .machine .m-best{font-size:11px;color:#ffd93b;margin-top:6px;font-family:monospace;}
 
   .ledger{width:100%;border-collapse:collapse;font-size:18px;}
   .ledger td{padding:7px 6px;border-bottom:2px dashed #efe0bd;}
@@ -367,6 +368,8 @@
     <button class="mtrack" data-track="shanty">🧌 Viking Sea Shanty<br><small>row. ROW.</small></button>
     <button class="mtrack" data-track="alien">👽 Alien Mall Muzak<br><small>aisle ∞, dept. of goo</small></button>
     <button class="mtrack" data-track="yeehaw">🤠 Yeehaw Hyperdrive<br><small>country @ 174bpm</small></button>
+    <button class="mtrack" data-track="happy">🗺️ Happy Adventure<br><small>CC0 · TinyWorlds</small></button>
+    <button class="mtrack" data-track="funky">🕺 Funky Menu Groove<br><small>CC0 · iamoneabe</small></button>
     <button class="mtrack" data-track="off">🔇 Off</button>
   </div>
   <button class="music-tab" id="music-tab">🎧</button>
@@ -407,6 +410,7 @@
     <div style="font-size:16px;line-height:1.6">
       🌤️ <b>Check the forecast.</b> Hot days = thirsty New Yorkers. Rain = empty sidewalks.<br><br>
       🛒 <b>Buy supplies.</b> A Lemonade Kit makes 5 cups. A Bag of Ice lasts <b>2 days</b> (watch the ice meter!). Wrong buy? <b>Sell it back for 50%.</b><br><br>
+      ⏳ <b>Gear wears out!</b> Signs, megaphones, umbrellas, gloves, tasers and the Souvenir Cup all have a number of days before they break. Big Tony costs $18 to hire, then <b>$9 every other day</b> — miss a payment and he walks. Only the Portal Key and Lemon-Mobile last forever.<br><br>
       🍋 <b>MAKE the lemonade.</b> Press <b>S</b> to squeeze, then LOTS of sugar!<br><br>
       🛡️ <b>Security Rating.</b> Gloves, taser, fence, Big Tony. Thieves challenge you to a <b>coin flip</b>!<br><br>
       🚗 <b>The Lemon-Mobile</b> drives you to other neighborhoods — and you can stop at <b>Nugglez Arcade</b> on the way to win prize money! 🕹️<br><br>
@@ -447,7 +451,17 @@
     <div class="card">
       <div class="sect-title">🛒 Corner Store <span style="font-weight:normal;font-size:13px;color:#8a7355">(wrong buy? sell it back for 50%)</span></div>
       <div class="shop-grid" id="shop-grid"></div>
-      <div class="hint">🧾 1 kit = 5 cups for $5 → each cup costs $1 to make. Dog kit = 4 dog cups, dogs pay $2 flat. Ice = 2 days per bag.</div>
+      <div class="hint">🧾 1 kit = 5 cups for $5 → each cup costs $1 to make. Dog kit = 4 dog cups, dogs pay $2 flat. Ice = 2 days per bag. ⏳ Gear wears out — check the days left on each item!</div>
+    </div>
+
+    <div class="card">
+      <div class="sect-title">🧠 Boss Brain — Plan the Day</div>
+      <div id="quiz-box" style="font-size:15px"></div>
+      <div class="sect-title" style="margin-top:12px">🧪 Today's Flavor</div>
+      <div class="row" id="flavor-row" style="justify-content:flex-start"></div>
+      <div class="hint" id="flavor-hint"></div>
+      <div class="sect-title" style="margin-top:12px">🎯 Today's Goals <span style="font-weight:normal;font-size:13px;color:#8a7355">(hit them for bonus cash!)</span></div>
+      <div id="goal-box" style="font-size:14px;font-weight:bold"></div>
     </div>
 
     <div class="card">
@@ -461,8 +475,16 @@
       <div class="jar-row">
         <div class="jar-emo">🫙</div>
         <button class="btn blue sm" id="jar-in">➕ Put in $1</button>
+        <button class="btn blue sm" id="jar-in5">➕➕ Put in $5</button>
         <button class="btn ghost sm" id="jar-out">➖ Take out $1</button>
+        <button class="btn ghost sm" id="jar-out5">➖➖ Take out $5</button>
         <div style="font-weight:bold;font-size:17px">Jar: $<span id="jar-amt"></span></div>
+      </div>
+      <div class="hint">💡 Jar money earns <b>$1 interest every 3 days</b> (when there's $3+ inside). Saving pays!</div>
+      <div class="jar-row" style="margin-top:8px">
+        <div class="jar-emo">🦈</div>
+        <button class="btn dark sm" id="vinny-btn">🦈 Borrow $10 from Cousin Vinny</button>
+        <div style="font-size:14px;font-weight:bold" id="vinny-status"></div>
       </div>
     </div>
 
@@ -479,7 +501,7 @@
   <div style="flex:.2"></div>
   <div class="card" style="max-width:720px">
     <h1 class="logo" style="font-size:30px;text-align:center">🚗 Where to, boss?</h1>
-    <p class="hint" style="text-align:center;margin-bottom:10px">Gas costs $1 per trip. Word is Nugglez Arcade is on the way to everywhere… 🕹️</p>
+    <p class="hint" style="text-align:center;margin-bottom:10px">⛽ Gas costs $4–$12 depending how far you drive. Word is Nugglez Arcade is on the way to everywhere… 🕹️</p>
     <div class="boro-grid" id="boro-grid"></div>
     <div style="display:flex;justify-content:center;margin-top:14px">
       <button class="btn ghost" id="btn-travel-back">↩️ Stay here</button>
@@ -507,6 +529,14 @@
         <div class="emo" style="font-size:34px">🎣</div><div class="nm">Tackle Shop Tycoon</div>
         <div class="desc">A sleepy lakeside world. Run the bait &amp; tackle shop!</div>
       </button>
+      <button class="item" style="cursor:pointer;text-align:center" onclick="enterWorld('games/blueprint-breakout.html','📐 Blueprint Breakout')">
+        <div class="emo" style="font-size:34px">📐</div><div class="nm">Blueprint Breakout</div>
+        <div class="desc">A world of big builds and bigger plans. Draft it, build it, break out!</div>
+      </button>
+      <button class="item" style="cursor:pointer;text-align:center" onclick="enterWorld('games/factory-flow.html','🏭 Factory Flow')">
+        <div class="emo" style="font-size:34px">🏭</div><div class="nm">Factory Flow</div>
+        <div class="desc">A humming machine world. Keep the lines moving and the widgets flowing!</div>
+      </button>
     </div>
     <div style="display:flex;justify-content:center;margin-top:14px">
       <button class="btn ghost" id="btn-portal-back">↩️ Back to NYC</button>
@@ -531,6 +561,7 @@
     <div class="arcade-marquee">🕹️ NUGGLEZ ARCADE 🕹️</div>
     <div id="arc-pick" style="width:100%">
       <p style="color:#a99ad8;text-align:center;font-size:14px;margin-bottom:10px" id="arc-flavor">The Lemon-Mobile idles outside. Neon buzzes. Somewhere, a claw machine steals someone's dollar. $1 a play — win up to $5!</p>
+      <div id="arc-board" style="display:none;background:#191430;border:3px solid #3a2f68;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-family:monospace;font-size:13px;color:#a99ad8;text-align:center"></div>
       <div class="machine-row">
         <button class="machine" data-game="frog">
           <div class="m-emo">🐸</div><div class="m-nm">STREET HOPPER</div>
@@ -705,6 +736,7 @@
       <tr><td>⭐ Total profit earned</td><td>$<span id="f-profit"></span></td></tr>
     </table>
     <div id="f-badges" style="text-align:center"></div>
+    <div class="lesson" style="width:100%;max-width:420px"><b>🏅 Hall of Lemonade Legends</b><div id="f-scores" style="margin-top:6px;font-size:14px"></div></div>
     <div class="row">
       <button class="btn" id="btn-restart">🔁 Play Again</button>
       <button class="btn dark" id="btn-final-empire">🏙️ Try EMPIRE MODE</button>
@@ -835,12 +867,14 @@ function freshState(){
   return {
     day:1, cash:25, jar:0, cups:0, dogCups:0,
     price:2, spentToday:0, stolenToday:0,
-    owned:{}, iceDays:0,
+    owned:{}, iceDays:0, durables:{}, guardDaysEmployed:0, wearNote:null,
     boro:"brooklyn",
     forecast:null, actualWx:null,
     sugarBonus:0,
     tomorrowMod:{cust:0, note:null},
     robberLoose:false, arcadePlayedToday:false,
+    flavor:"classic", quizBonus:0, quizDone:false, quizQ:null,
+    loan:null, jarInToday:0, todayGoals:[], playerName:"",
     history:[], totalCups:0, totalProfit:0, badges:[]
   };
 }
@@ -848,11 +882,11 @@ let S = freshState();
 
 /* ================= BOROUGHS ================= */
 const BOROS = {
-  brooklyn:  {nm:"Brooklyn Stoop",   emo:"🧱", base:0,  crime:.30, dogs:1, desc:"Your home block. Brownstones, fire escapes, honest hustle.", crimeTxt:"Medium security risk — keep an eye out.", pal:["#a35a3a","#8a4a34","#b5713f","#7a4030"]},
-  timessq:   {nm:"Times Square",     emo:"🌆", base:5,  crime:.45, dogs:0, desc:"HUGE crowds of tourists! But pickpockets love crowds too.", crimeTxt:"HIGH security risk — thieves work these crowds!", pal:["#4a5a7a","#5a6a8f","#3a4a66","#66759a"]},
-  centralpk: {nm:"Central Park",     emo:"🌳", base:2,  crime:.10, dogs:3, desc:"Joggers and SO many dogs. Dog lemonade heaven.", crimeTxt:"Low security risk — very chill.", pal:["#6a8a5a","#5a7a4c","#7a9a66","#4c6a40"]},
-  bronx:     {nm:"The Bronx Block",  emo:"🚇", base:1,  crime:.40, dogs:1, desc:"Loyal customers who tip when they like you. Rough at night.", crimeTxt:"High security risk — bring protection.", pal:["#7a5a4a","#8f6a55","#66493a","#9a7660"]},
-  wallst:    {nm:"Wall Street",      emo:"🏦", base:3,  crime:.15, dogs:0, desc:"Business people pay TOP dollar and never blink at $4 a cup.", crimeTxt:"Low street risk — but watch out for Karens.", pal:["#8a8f9a","#9aa0ac","#767b88","#a8adba"], rich:true}
+  brooklyn:  {nm:"Brooklyn Stoop",   emo:"🧱", base:0,  crime:.30, dogs:1, gas:4, desc:"Your home block. Brownstones, fire escapes, honest hustle.", crimeTxt:"Medium security risk — keep an eye out.", pal:["#a35a3a","#8a4a34","#b5713f","#7a4030"]},
+  timessq:   {nm:"Times Square",     emo:"🌆", base:5,  crime:.45, dogs:0, gas:10, desc:"HUGE crowds of tourists! But pickpockets love crowds too.", crimeTxt:"HIGH security risk — thieves work these crowds!", pal:["#4a5a7a","#5a6a8f","#3a4a66","#66759a"]},
+  centralpk: {nm:"Central Park",     emo:"🌳", base:2,  crime:.10, dogs:3, gas:6, desc:"Joggers and SO many dogs. Dog lemonade heaven.", crimeTxt:"Low security risk — very chill.", pal:["#6a8a5a","#5a7a4c","#7a9a66","#4c6a40"]},
+  bronx:     {nm:"The Bronx Block",  emo:"🚇", base:1,  crime:.40, dogs:1, gas:12, desc:"Loyal customers who tip when they like you. Rough at night.", crimeTxt:"High security risk — bring protection.", pal:["#7a5a4a","#8f6a55","#66493a","#9a7660"]},
+  wallst:    {nm:"Wall Street",      emo:"🏦", base:3,  crime:.15, dogs:0, gas:8, desc:"Business people pay TOP dollar and never blink at $4 a cup.", crimeTxt:"Low street risk — but watch out for Karens.", pal:["#8a8f9a","#9aa0ac","#767b88","#a8adba"], rich:true}
 };
 
 /* ================= WEATHER ================= */
@@ -883,17 +917,158 @@ function rollForecast(){
 const ITEMS = [
   {id:"kit",   emo:"🍋", nm:"Lemonade Kit",  price:5, desc:"Lemons + sugar + cups. Makes 5 cups!", repeat:true},
   {id:"dogkit",emo:"🦴", nm:"Dog Lemonade",  price:4, desc:"Bacon-flavored pup punch! 4 dog cups. Dog people pay $2 each.", repeat:true},
-  {id:"ice",   emo:"🧊", nm:"Bag of Ice",    price:2, desc:"Lasts 2 days, then it's just sad cold water. Stack up to 4 days.", repeat:true},
-  {id:"sign",  emo:"🪧", nm:"Big Sign",      price:3, desc:"Extra customers every day.", forever:true},
-  {id:"umb",   key:"umb", emo:"⛱️", nm:"Umbrella",  price:3, desc:"Helps a little on rainy days.", forever:true},
-  {id:"mega",  emo:"📣", nm:"Megaphone",     price:3, desc:"'ICE COLD LEMONADE!' +2 customers every day.", forever:true},
-  {id:"gloves",emo:"🥊", nm:"Boxing Gloves", price:4, desc:"+2 Security. Thieves think twice.", forever:true, sec:2},
-  {id:"taser", emo:"⚡", nm:"Taser",         price:6, desc:"+3 Security. Bzzzt! Strictly for defending the stand.", forever:true, sec:3},
-  {id:"guard", emo:"🕴️", nm:"Big Tony (Bodyguard)", price:9, desc:"+4 Security. Tony stands by the stand looking scary.", forever:true, sec:4},
-  {id:"portal",emo:"🌀", nm:"Mystery Portal Key", price:40, desc:"A shady pigeon sold you a map. Unlocks TRAVEL TO ANOTHER WORLD. What's on the other side? Nobody who went ever complained…", forever:true},
-  {id:"car",   emo:"🚗", nm:"Lemon-Mobile",  price:15, desc:"Drive to other neighborhoods! Arcade stops included. Different crowds, different risks.", forever:true}
+  {id:"ice",   emo:"🧊", nm:"Bag of Ice",    price:4, desc:"Lasts 2 days — but a HEAT WAVE melts a whole bag in 1 day! Stack up to 4 days.", repeat:true},
+  {id:"sign",  emo:"🪧", nm:"Big Sign",      price:6, wear:5, desc:"Extra customers every day. Lasts 5 days — and if your Security is under 5, taggers might wreck it early!", forever:true},
+  {id:"umb",   key:"umb", emo:"⛱️", nm:"Umbrella",  price:6, wear:4, desc:"Helps a little on rainy days. NYC wind eats it in 4 days.", forever:true},
+  {id:"mega",  emo:"📣", nm:"Megaphone",     price:6, wear:5, desc:"'ICE COLD LEMONADE!' +2 customers every day. Batteries die after 5 days.", forever:true},
+  {id:"gloves",emo:"🥊", nm:"Boxing Gloves", price:8, wear:6, desc:"+2 Security. Thieves think twice. Wears out after 6 days of mean-mugging.", forever:true, sec:2},
+  {id:"taser", emo:"⚡", nm:"Taser",         price:12, wear:7, desc:"+3 Security. Bzzzt! Strictly for defending the stand. Charge lasts 7 days.", forever:true, sec:3},
+  {id:"guard", emo:"🕴️", nm:"Big Tony (Bodyguard)", price:18, desc:"+4 Security. $18 to hire, then Tony collects $9 every other day. Can't pay? Tony walks.", forever:true, sec:4},
+  {id:"souvcup", emo:"✨", nm:"Souvenir Refill Cup", price:8, wear:7, desc:"Fancy keeper-cup! Regulars buy it once, then come back for CHEAP refills — +3 customers a day for 7 days.", forever:true},
+  {id:"portal",emo:"🌀", nm:"Mystery Portal Key", price:60, minDay:4, desc:"A shady pigeon sold you a map. Unlocks TRAVEL TO ANOTHER WORLD. What's on the other side? Nobody who went ever complained…", forever:true},
+  {id:"car",   emo:"🚗", nm:"Lemon-Mobile",  price:30, desc:"Drive to other neighborhoods! Arcade stops included. Different crowds, different risks.", forever:true}
 ];
 function itemKey(it){ return it.key || it.id; }
+
+/* ================= FLAVORS ================= */
+const FLAVORS = {
+  classic:{emo:"🍋", nm:"Classic",    cost:0, hint:"The original. Always solid, costs nothing extra."},
+  mint:   {emo:"🌿", nm:"Cool Mint",  cost:1, hint:"Fresh & healthy vibes. +$1/day for mint leaves."},
+  straw:  {emo:"🍓", nm:"Strawberry", cost:1, hint:"Sweet & flashy. +$1/day for berries."}
+};
+const BORO_FAV = {brooklyn:"classic", timessq:"straw", centralpk:"mint", bronx:"straw", wallst:"mint"};
+
+/* ================= DAILY PLAN QUIZ ================= */
+const QUIZ = {
+  heat:{q:"🔥 Heat wave in the forecast! What's the SMARTEST move?",
+    opts:[["🧊 Make sure I have ice",true],["⛱️ Buy an umbrella",false],["😴 Nothing special",false]],
+    why:"On heat waves, ice = +customers. No ice = warm lemonade = sad faces."},
+  sunny:{q:"☀️ Sunny day ahead — sidewalks will be busy. What helps most?",
+    opts:[["🪧 Signs & megaphone grab walkers",true],["📉 Drop my price to $1",false],["🚪 Stay closed",false]],
+    why:"Busy sidewalks reward being LOUD and visible. $1 a cup makes zero profit!"},
+  cloudy:{q:"⛅ Cloudy = fewer people out. What's the smart plan?",
+    opts:[["🧾 Buy only what I can sell",true],["🍋 Buy 4 kits, go big",false],["💲 Raise price to $4",false]],
+    why:"Fewer customers = buy less stock. Unsold cups are wasted money."},
+  rain:{q:"🌧️ Rain is coming. What do smart bosses do?",
+    opts:[["🏦 Spend little, save in the jar",true],["🛒 Stock up huge",false],["💲 Charge $4 to make it up",false]],
+    why:"Rainy days lose money — that's exactly what the Rainy Day Jar is for."}
+};
+function renderQuiz(){
+  const box = $("quiz-box");
+  const Q = QUIZ[S.forecast] || QUIZ.sunny;
+  if(S.quizDone){
+    box.innerHTML = '<div class="hint">✅ Plan locked in for today.'+(S.quizBonus>0?' Smart planning = <b>+'+S.quizBonus+' customers</b> today!':'')+'</div>';
+    return;
+  }
+  box.innerHTML = '<div style="margin-bottom:8px">'+Q.q+'</div>';
+  const row = document.createElement("div"); row.className = "row"; row.style.justifyContent = "flex-start";
+  const opts = Q.opts.slice();
+  for(let i=opts.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [opts[i],opts[j]]=[opts[j],opts[i]]; }
+  opts.forEach(([label, right])=>{
+    const b = document.createElement("button");
+    b.className = "btn ghost sm"; b.textContent = label;
+    b.onclick = ()=>{
+      S.quizDone = true;
+      if(right){ S.quizBonus = 2; sfx(880,.15,"triangle"); toast("🧠 Great plan! +2 customers today!"); }
+      else { S.quizBonus = 0; sfx(200,.2,"sawtooth"); toast("🤔 "+Q.why); }
+      renderQuiz(); saveGame();
+    };
+    row.appendChild(b);
+  });
+  box.appendChild(row);
+}
+function renderFlavors(){
+  const row = $("flavor-row"); row.innerHTML = "";
+  Object.keys(FLAVORS).forEach(k=>{
+    const F = FLAVORS[k];
+    const b = document.createElement("button");
+    b.className = "pill"+(S.flavor===k?" on":"");
+    b.style.fontSize = "16px";
+    b.textContent = F.emo+" "+F.nm+(F.cost?" (+$"+F.cost+")":"");
+    b.onclick = ()=>{ S.flavor = k; renderFlavors(); saveGame(); };
+    row.appendChild(b);
+  });
+  const fav = BORO_FAV[S.boro];
+  let hint = FLAVORS[S.flavor].hint;
+  if(S.day >= 2) hint += " 🗣️ Word on the street: "+BOROS[S.boro].nm+" folks LOVE "+FLAVORS[fav].emo+" "+FLAVORS[fav].nm+" (+3 customers if you match)!";
+  else hint += " 🗣️ Rumor: every neighborhood has a favorite flavor…";
+  $("flavor-hint").textContent = hint;
+}
+
+/* ================= DAILY GOALS ================= */
+const DAILY_GOALS = [
+  {id:"sell8",   txt:"Sell 8+ cups total",        rw:2, chk:(r,p)=>r.sold + r.dogSold >= 8},
+  {id:"dog2",    txt:"Sell 2+ dog cups",          rw:1, chk:(r,p)=>r.dogSold >= 2},
+  {id:"jar2",    txt:"Put $2+ in the jar today",  rw:1, chk:(r,p)=>S.jarInToday >= 2},
+  {id:"profit5", txt:"Make $5+ profit today",     rw:2, chk:(r,p)=>p >= 5},
+  {id:"nosteal", txt:"Keep Security 5+ (day ends unstolen)", rw:1, chk:(r,p)=>securityRating()>=5 && S.stolenToday===0}
+];
+function rollGoals(){
+  const pool = DAILY_GOALS.slice();
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  S.todayGoals = pool.slice(0,2).map(g=>g.id);
+}
+function renderGoals(){
+  $("goal-box").innerHTML = (S.todayGoals||[]).map(id=>{
+    const g = DAILY_GOALS.find(x=>x.id===id);
+    return g ? '🎯 '+g.txt+' <span style="color:#1e9950">(+$'+g.rw+')</span>' : "";
+  }).join("<br>") || '<span class="hint">No goals today.</span>';
+}
+
+/* ================= COUSIN VINNY (LOANS) ================= */
+function renderVinny(){
+  const btn = $("vinny-btn"), st = $("vinny-status");
+  if(S.loan){
+    btn.textContent = "💵 Pay Vinny back ($"+S.loan.amount+")";
+    btn.disabled = S.cash < S.loan.amount;
+    st.innerHTML = '🦈 You owe Vinny <b>$'+S.loan.amount+'</b> — due <b>Day '+S.loan.due+'</b>. He remembers.';
+    btn.onclick = ()=>{
+      if(S.cash < S.loan.amount) return;
+      S.cash -= S.loan.amount; S.loan = null;
+      sfx(880,.15,"triangle");
+      toast("🦈 Paid in full! Vinny nods slowly. 'Pleasure doing business.'");
+      renderMorning(); saveGame();
+    };
+  } else {
+    btn.textContent = "🦈 Borrow $10 from Cousin Vinny";
+    btn.disabled = S.day > 10;   // no borrowing you can't pay back before day 14
+    st.innerHTML = S.day > 10
+      ? '<span class="hint">Vinny doesn\'t lend this late in the season.</span>'
+      : '<span class="hint">Get $10 now… pay back <b>$14</b> within 4 days. That extra $4 is called <b>interest</b>!</span>';
+    btn.onclick = ()=>{
+      S.cash += 10;
+      S.loan = {amount:14, due:S.day + 4};
+      sfx(300,.2,"sawtooth");
+      toast("🦈 'Here's $10, kid. $14 by Day "+S.loan.due+". Don't make me come lookin.'");
+      renderMorning(); saveGame();
+    };
+  }
+}
+function collectVinny(){
+  if(!S.loan || S.day < S.loan.due) return null;
+  let owed = S.loan.amount + 1;   // late = Vinny's price goes up ($14 → $15)
+  const total = owed;
+  const fromCash = Math.min(S.cash, owed); S.cash -= fromCash; owed -= fromCash;
+  const fromJar = Math.min(S.jar, owed); S.jar -= fromJar; owed -= fromJar;
+  if(owed <= 0){
+    S.loan = null;
+    return "🦈 Day "+S.day+": Vinny came to collect <b>$"+total+"</b> himself — a buck extra for being late"+(fromJar?", and he even shook out the jar ($"+fromJar+")":"")+". <b>Borrowed money ALWAYS comes back around, with interest!</b>";
+  }
+  S.loan = {amount:owed + 2, due:S.day + 2};
+  return "🦈 Vinny took everything you had and you STILL owe him $"+S.loan.amount+" (late fee added) by Day "+S.loan.due+". This is why bosses borrow carefully…";
+}
+
+/* ================= HIGH SCORES ================= */
+const SCORE_KEY = "lemonadeNYC_scores";
+function loadScores(){ try{ const d = localStorage.getItem(SCORE_KEY); if(d) return JSON.parse(d); }catch(e){} return []; }
+function saveScore(name, total){
+  const sc = loadScores();
+  sc.push({name:name||"Boss Kid", total});
+  sc.sort((a,b)=>b.total-a.total);
+  const top = sc.slice(0,5);
+  try{ localStorage.setItem(SCORE_KEY, JSON.stringify(top)); }catch(e){}
+  return top;
+}
 function securityRating(){
   let s = 0;
   if(S.owned.gloves) s += 2;
@@ -1090,16 +1265,33 @@ const TRACKS = {
   alien:{bpm:96, tick:tickAlien, vinyl:.004, lp:9000},
   yeehaw:{bpm:174, tick:tickYeehaw, vinyl:.008, lp:6000}
 };
+/* file-based bonus tracks (CC0 / public domain from OpenGameArt.org) */
+const FILE_TRACKS = {
+  happy:{src:"music/happy_adventure.mp3", nm:"🗺️ Happy Adventure (TinyWorlds, CC0)"},
+  funky:{src:"music/funky_menu.mp3", nm:"🕺 Funky Menu Groove (iamoneabe, CC0)"}
+};
+let fileAudio = null;
 function stopMusic(){
   if(musicTimer){ clearInterval(musicTimer); musicTimer = null; }
   if(vinylSrc){ try{ vinylSrc.stop(); }catch(e){} vinylSrc = null; }
   if(masterGain){ try{ masterGain.disconnect(); }catch(e){} masterGain = null; }
+  if(fileAudio){ try{ fileAudio.pause(); }catch(e){} fileAudio = null; }
   currentTrack = "off";
   updateMusicUI();
 }
 function playTrack(name){
   stopMusic();
   if(name==="off"){ return; }
+  if(FILE_TRACKS[name]){
+    const F = FILE_TRACKS[name];
+    fileAudio = new Audio(F.src);
+    fileAudio.loop = true; fileAudio.volume = .55;
+    fileAudio.play().catch(()=>{ toast("🎵 Couldn't load "+F.nm+" — is the music folder there?"); });
+    currentTrack = name;
+    updateMusicUI();
+    toast("🎵 "+F.nm);
+    return;
+  }
   const T = TRACKS[name]; if(!T) return;
   const ctx = ac();
   if(ctx.state === "suspended") ctx.resume();
@@ -1150,13 +1342,28 @@ function initTitle(){
     $("btn-continue").onclick = ()=>{
       S = save;
       if(typeof S.iceDays === "undefined") S.iceDays = S.ice ? 1 : 0;
+      /* migrate older saves to the wear-and-tear system */
+      S.durables = S.durables || {};
+      S.guardDaysEmployed = S.guardDaysEmployed || 0;
+      ITEMS.forEach(it=>{ const k = itemKey(it); if(it.wear && S.owned[k] && !S.durables[k]) S.durables[k] = it.wear; });
+      S.flavor = S.flavor || "classic";
+      S.playerName = S.playerName || "Boss Kid";
+      S.todayGoals = S.todayGoals || [];
+      S.jarInToday = S.jarInToday || 0;
+      if(typeof S.quizBonus === "undefined"){ S.quizBonus = 0; S.quizDone = false; }
+      if(typeof S.loan === "undefined") S.loan = null;
       startMorning(false);
     };
   } else {
     $("btn-continue").style.display = "none";
   }
 }
-$("btn-new").onclick = ()=>{ clearSave(); S = freshState(); startMorning(true); };
+$("btn-new").onclick = ()=>{
+  clearSave(); S = freshState();
+  const nm = prompt("🍋 What's your name, boss? (for the Hall of Lemonade Legends)");
+  S.playerName = (nm||"").trim().slice(0,16) || "Boss Kid";
+  startMorning(true);
+};
 $("btn-how").onclick = ()=>show("scr-how");
 $("btn-how-back").onclick = ()=>show("scr-title");
 $("btn-restart").onclick = ()=>{ clearSave(); S = freshState(); initTitle(); show("scr-title"); };
@@ -1205,6 +1412,17 @@ function startMorning(rollNew){
     S.forecast = w.forecast; S.actualWx = w.actual;
   }
   S.spentToday = 0; S.stolenToday = 0; S.sugarBonus = 0; S.arcadePlayedToday = false;
+  if(rollNew){
+    S.quizDone = false; S.quizBonus = 0; S.jarInToday = 0;
+    rollGoals();
+  }
+  if(!S.todayGoals || !S.todayGoals.length) rollGoals();
+  const vinnyNote = collectVinny();
+  if(vinnyNote) S.wearNote = (S.wearNote ? S.wearNote+"<br>" : "") + vinnyNote;
+  if(S.loan && S.day === S.loan.due - 1){
+    S.wearNote = (S.wearNote ? S.wearNote+"<br>" : "") +
+      "🦈 Vinny stops by: <b>'One day left, kid. Pay the $"+S.loan.amount+" tomorrow morning… or I collect $"+(S.loan.amount+1)+" myself.'</b>";
+  }
   if(S.robberLoose){
     const stolen = Math.max(0, Math.ceil(S.cash/2) - securityRating());
     S.cash -= stolen; S.robberLoose = false;
@@ -1215,6 +1433,16 @@ function startMorning(rollNew){
     $("m-notice").innerHTML = S.tomorrowMod.note;
   } else {
     $("m-notice").style.display = "none";
+  }
+  /* append wear-and-tear news (broken gear, Tony's pay) to the notice */
+  if(S.wearNote){
+    if($("m-notice").style.display === "none"){
+      $("m-notice").style.display = "block";
+      $("m-notice").innerHTML = S.wearNote;
+    } else {
+      $("m-notice").innerHTML += "<br>" + S.wearNote;
+    }
+    S.wearNote = null;
   }
   renderMorning();
   saveGame();
@@ -1242,11 +1470,13 @@ function renderMorning(){
   $("btn-travel").style.display = S.owned.car ? "inline-block" : "none";
   $("btn-portal").style.display = S.owned.portal ? "inline-block" : "none";
   renderShop(); renderPrices();
+  renderQuiz(); renderFlavors(); renderGoals(); renderVinny();
 }
 
 function renderShop(){
   const g = $("shop-grid"); g.innerHTML = "";
   ITEMS.forEach(it=>{
+    if(it.minDay && S.day < it.minDay) return;   // portal key hides until day 4
     const key = itemKey(it);
     const div = document.createElement("div");
     div.className = "item"+(it.sec?" secitem":"");
@@ -1254,7 +1484,11 @@ function renderShop(){
     if(it.id==="kit") ownTxt = S.cups+" cups ready";
     else if(it.id==="dogkit") ownTxt = S.dogCups+" dog cups ready";
     else if(it.id==="ice") ownTxt = S.iceDays>0 ? "🧊 "+"▮".repeat(S.iceDays)+"▯".repeat(Math.max(0,4-S.iceDays))+" "+S.iceDays+" day"+(S.iceDays>1?"s":"")+" left" : "▯▯▯▯ no ice";
-    else if(it.forever && S.owned[key]) ownTxt = "✅ You own this!";
+    else if(it.forever && S.owned[key]){
+      if(it.wear) ownTxt = "✅ "+(S.durables[key]||0)+" day"+((S.durables[key]||0)===1?"":"s")+" left";
+      else if(it.id==="guard") ownTxt = "✅ On duty — $9 every other day";
+      else ownTxt = "✅ You own this!";
+    }
     div.innerHTML = '<div class="emo">'+it.emo+'</div><div class="nm">'+it.nm+' — $'+it.price+'</div>'+
       '<div class="desc">'+it.desc+(it.sec?(' <b style="color:#6a48d8">+'+it.sec+' 🛡️</b>'):'')+'</div><div class="own">'+ownTxt+'</div>';
     const owned = (it.forever && S.owned[key]) || (it.id==="ice" && S.iceDays>=4);
@@ -1265,6 +1499,7 @@ function renderShop(){
       sellBtn.textContent = "Sell back +$"+back;
       sellBtn.onclick = ()=>{
         delete S.owned[key];
+        delete S.durables[key];
         S.cash += back;
         S.spentToday = Math.max(0, S.spentToday - back);
         sfx(300,.15); toast("Sold "+it.nm+" back for $"+back+" (50%).");
@@ -1282,7 +1517,11 @@ function renderShop(){
         if(it.id==="kit") S.cups += 5;
         else if(it.id==="dogkit") S.dogCups += 4;
         else if(it.id==="ice") S.iceDays = Math.min(4, S.iceDays+2);
-        else S.owned[key] = true;
+        else {
+          S.owned[key] = true;
+          if(it.wear) S.durables[key] = it.wear;
+          if(it.id==="guard") S.guardDaysEmployed = 0;
+        }
         sfx(600,.12,"triangle"); toast("Bought "+it.nm+"! "+it.emo);
         renderMorning(); saveGame();
       };
@@ -1312,11 +1551,23 @@ function renderPrices(){
 
 $("jar-in").onclick = ()=>{
   if(S.cash < 1){ toast("No cash to put in!"); return; }
-  S.cash--; S.jar++; renderMorning(); saveGame();
+  S.cash--; S.jar++; S.jarInToday = (S.jarInToday||0)+1; renderMorning(); saveGame();
 };
 $("jar-out").onclick = ()=>{
   if(S.jar < 1){ toast("The jar is empty!"); return; }
   S.jar--; S.cash++; renderMorning(); saveGame();
+};
+$("jar-in5").onclick = ()=>{
+  if(S.cash < 1){ toast("No cash to put in!"); return; }
+  const amt = Math.min(5, S.cash);
+  S.cash -= amt; S.jar += amt; S.jarInToday = (S.jarInToday||0) + amt;
+  toast("➕ $"+amt+" into the jar!"); renderMorning(); saveGame();
+};
+$("jar-out5").onclick = ()=>{
+  if(S.jar < 1){ toast("The jar is empty!"); return; }
+  const amt = Math.min(5, S.jar);
+  S.jar -= amt; S.cash += amt;
+  toast("➖ Took $"+amt+" out of the jar."); renderMorning(); saveGame();
 };
 
 /* ================= TRAVEL + ARCADE ================= */
@@ -1328,11 +1579,11 @@ $("btn-travel").onclick = ()=>{
     b.className = "boro"+(k===S.boro?" here":"");
     b.innerHTML = '<div class="b-nm">'+B.emo+' '+B.nm+(k===S.boro?' — YOU ARE HERE':'')+'</div>'+
       '<div class="b-desc">'+B.desc+'</div>'+
-      '<div class="b-stats">👥 Crowd +'+B.base+' &nbsp; 🐕 Dogs: '+("🐶".repeat(B.dogs||0)||'—')+' &nbsp; 🚨 Risk: '+Math.round(B.crime*100)+'%</div>';
+      '<div class="b-stats">👥 Crowd +'+B.base+' &nbsp; 🐕 Dogs: '+("🐶".repeat(B.dogs||0)||'—')+' &nbsp; 🚨 Risk: '+Math.round(B.crime*100)+'%'+(k!==S.boro?' &nbsp; ⛽ Gas: $'+B.gas:'')+'</div>';
     if(k!==S.boro){
       b.onclick = ()=>{
-        if(S.cash < 1){ toast("You need $1 for gas!"); return; }
-        S.cash--; S.spentToday++;
+        if(S.cash < B.gas){ toast("You need $"+B.gas+" for gas to get there!"); return; }
+        S.cash -= B.gas; S.spentToday += B.gas;
         S.boro = k;
         sfx(200,.3,"sawtooth");
         saveGame();
@@ -1370,6 +1621,8 @@ function openArcadeStop(destNm){
   ]) + " $1 a play — win up to $5!";
   $("arc-pick").style.display = "block";
   $("arc-play").style.display = "none";
+  renderArcBest();
+  renderArcBoard(null);
   show("scr-arcade");
 }
 $("btn-arc-leave").onclick = ()=>{
@@ -1402,17 +1655,53 @@ document.querySelectorAll(".arc-ctl [data-k]").forEach(b=>{
 let arcPrize = 5, pendingGame = null;
 const GAME_NAMES = {frog:"🐸 STREET HOPPER", race:"🏎️ TAXI DASH", pigeon:"🕊️ PIGEON INVADERS",
   duck:"🦆 DUCKY POND", rat:"🐀 WHACK-A-RAT", tetris:"🧱 BRICK BODEGA"};
-function endArcade(win, msg){
+/* per-machine leaderboards */
+const ARC_KEY = "nugglezScores_v1";
+function loadArcScores(){ try{ return JSON.parse(localStorage.getItem(ARC_KEY)) || {}; }catch(e){ return {}; } }
+function saveArcScore(game, score){
+  if(!game || typeof score !== "number") return;
+  const all = loadArcScores();
+  const list = all[game] || [];
+  list.push({name:(S.playerName||"Boss Kid"), score});
+  list.sort((a,b)=>b.score-a.score);
+  all[game] = list.slice(0,5);
+  try{ localStorage.setItem(ARC_KEY, JSON.stringify(all)); }catch(e){}
+}
+function renderArcBest(){
+  const all = loadArcScores();
+  document.querySelectorAll(".machine").forEach(m=>{
+    const list = all[m.dataset.game];
+    let el = m.querySelector(".m-best");
+    if(!el){ el = document.createElement("div"); el.className = "m-best"; m.appendChild(el); }
+    el.textContent = list && list.length ? "🏆 BEST: "+list[0].score+" — "+list[0].name : "🏆 no scores yet";
+  });
+}
+function renderArcBoard(game, yourScore){
+  const box = $("arc-board");
+  if(!game){ box.style.display = "none"; return; }
+  const list = loadArcScores()[game] || [];
+  box.style.display = "block";
+  box.innerHTML = '<b style="color:#ffd93b">'+GAME_NAMES[game]+' — LEADERBOARD</b>'+
+    (typeof yourScore==="number" ? '<div style="color:#8fffb0">YOUR FINAL SCORE: '+yourScore+'</div>' : '')+
+    '<div style="margin-top:4px">'+
+    (list.length ? list.map((s,i)=>(i===0?"👑":(i+1)+".")+" "+s.name+" — "+s.score).join("<br>") : "No scores yet — be the first!")+
+    '</div>';
+}
+function endArcade(win, msg, score){
   if(arcRAF){ cancelAnimationFrame(arcRAF); arcRAF = null; }
   arcGame = null;
   const prize = win ? arcPrize : 0;
   if(win){ S.cash += prize; sfx(880,.15,"triangle"); sfx(1175,.25,"triangle"); }
   else sfx(150,.4,"sawtooth");
   saveGame();
-  toast(msg + (win ? " +$"+prize+"! 🏆" : ""));
+  const sc = typeof score === "number" ? score : 0;
+  saveArcScore(pendingGame, sc);
+  toast(msg + " FINAL SCORE: "+sc + (win ? " +$"+prize+"! 🏆" : ""));
   $("arc-pick").style.display = "block";
   $("arc-lvl").style.display = "none";
   $("arc-play").style.display = "none";
+  renderArcBest();
+  renderArcBoard(pendingGame, sc);
 }
 document.querySelectorAll(".machine").forEach(m=>{
   m.onclick = ()=>{
@@ -1453,7 +1742,7 @@ function startArcGame(which, lvl){
     if(!arcGame) return;
     frame++;
     const res = arcGame.tick(frame, arcKeys);
-    if(res){ endArcade(res.win, res.msg); return; }
+    if(res){ endArcade(res.win, res.msg, res.score); return; }
     arcRAF = requestAnimationFrame(loop);
   }
   loop();
@@ -1503,8 +1792,8 @@ function frogGame(ctx,W,H,lvl){
         });
       });
       ctx.font="24px serif"; ctx.fillText("🐸", px, py);
-      if(py < 54) return {win:true, msg:"🐸 MADE IT! The pizza guy is impressed."};
-      if(lives<=0) return {win:false, msg:"🐸 Flattened like a dollar slice. The taxi didn't even honk."};
+      if(py < 54) return {win:true, msg:"🐸 MADE IT! The pizza guy is impressed.", score:500+lives*100+moved};
+      if(lives<=0) return {win:false, msg:"🐸 Flattened like a dollar slice. The taxi didn't even honk.", score:moved*2};
       return null;
     }
   };
@@ -1537,9 +1826,9 @@ function raceGame(ctx,W,H,lvl){
       ctx.fillText("DISTANCE "+Math.floor(t/need*100)+"%", W/2, 22);
       for(const o of obs){
         if(o.lane===lane && Math.abs(o.y-py)<26)
-          return {win:false, msg:"🚗💥 You rear-ended a "+(o.e==="🐀"?"rat (it's fine, it's a NYC rat)":"taxi")+". Insurance says lol no."};
+          return {win:false, msg:"🚗💥 You rear-ended a "+(o.e==="🐀"?"rat (it's fine, it's a NYC rat)":"taxi")+". Insurance says lol no.", score:Math.floor(t/need*100)};
       }
-      if(t>=need) return {win:true, msg:"🏁 The Lemon-Mobile SLAYED the FDR Drive!"};
+      if(t>=need) return {win:true, msg:"🏁 The Lemon-Mobile SLAYED the FDR Drive!", score:100+lvl*50};
       return null;
     }
   };
@@ -1582,9 +1871,10 @@ function pigeonGame(ctx,W,H,lvl){
       });
       ctx.font="26px serif"; ctx.fillText("🥤", px, H-40);
       $("arc-hud").textContent = "PIGEON INVADERS — "+alive.length+" pigeons remain. They look organized.";
-      for(const s of pshots){ if(Math.abs(s.x-px)<16 && Math.abs(s.y-(H-46))<16) return {win:false, msg:"💩 Direct hit. The pigeons win this round. Never trust a bird with a plan."}; }
-      if(alive.some(p=>p.y>H-70)) return {win:false, msg:"🕊️ The flock reached the lemonade. It's THEIR stand now."};
-      if(!alive.length) return {win:true, msg:"🕊️❌ Flock defeated! The pigeons will remember this."};
+      const downed = flock.length - alive.length;
+      for(const s of pshots){ if(Math.abs(s.x-px)<16 && Math.abs(s.y-(H-46))<16) return {win:false, msg:"💩 Direct hit. The pigeons win this round. Never trust a bird with a plan.", score:downed*10}; }
+      if(alive.some(p=>p.y>H-70)) return {win:false, msg:"🕊️ The flock reached the lemonade. It's THEIR stand now.", score:downed*10};
+      if(!alive.length) return {win:true, msg:"🕊️❌ Flock defeated! The pigeons will remember this.", score:downed*10+100};
       return null;
     }
   };
@@ -1640,8 +1930,8 @@ function duckGame(ctx,W,H,lvl){
         ctx.save(); ctx.translate(d.x,d.y); if(d.spd<0) ctx.scale(-1,1); ctx.fillText("🦆",0,8); ctx.restore();
       });
       $("arc-hud").textContent = "DUCKY POND — "+hits+"/"+need+" ducks • "+(maxEscape-escaped)+" escapes left";
-      if(hits >= need) return {win:true, msg:"🦆 POND CHAMPION! The ducks waddle off with respect."};
-      if(escaped >= maxEscape) return {win:false, msg:"🦆 Too many got away. They're telling the whole pond about you."};
+      if(hits >= need) return {win:true, msg:"🦆 POND CHAMPION! The ducks waddle off with respect.", score:hits*10+100};
+      if(escaped >= maxEscape) return {win:false, msg:"🦆 Too many got away. They're telling the whole pond about you.", score:hits*10};
       return null;
     }
   };
@@ -1686,8 +1976,8 @@ function ratGame(ctx,W,H,lvl){
         ctx.fillText("🗑️", c.x, c.y+22);
       });
       $("arc-hud").textContent = "WHACK-A-RAT — "+whacks+"/"+need+" whacked • "+Math.max(0,missesLeft)+" sugar cubes left";
-      if(whacks >= need) return {win:true, msg:"🐀 Alley secured! The rats have formed a committee to discuss you."};
-      if(missesLeft <= 0) return {win:false, msg:"🐀 The rats got the sugar. Somewhere, a tiny party is starting."};
+      if(whacks >= need) return {win:true, msg:"🐀 Alley secured! The rats have formed a committee to discuss you.", score:whacks*10+100};
+      if(missesLeft <= 0) return {win:false, msg:"🐀 The rats got the sugar. Somewhere, a tiny party is starting.", score:whacks*10};
       return null;
     }
   };
@@ -1747,8 +2037,8 @@ function tetrisGame(ctx,W,H,lvl){
       ctx.fillText("BODEGA", 8, 40);
       ctx.fillText("CRATES", 8, 56);
       $("arc-hud").textContent = "BRICK BODEGA — clear "+need+" lines! ◀ ▶ move, ▲ spin, ▼ drop";
-      if(lines >= need) return {win:true, msg:"🧱 "+lines+" lines! The bodega guy gives you a free bacon-egg-and-cheese nod."};
-      if(over) return {win:false, msg:"🧱 CRATE-ALANCHE! The stack hit the ceiling. The cat saw everything."};
+      if(lines >= need) return {win:true, msg:"🧱 "+lines+" lines! The bodega guy gives you a free bacon-egg-and-cheese nod.", score:lines*100+100};
+      if(over) return {win:false, msg:"🧱 CRATE-ALANCHE! The stack hit the ceiling. The cat saw everything.", score:lines*100};
       return null;
     }
   };
@@ -1842,6 +2132,9 @@ function calcCustomers(wx){
   if(B.rich && S.price >= 3) c += S.price;
   if(S.owned.sign) c += 3;
   if(S.owned.mega) c += 2;
+  if(S.owned.souvcup) c += 3;   // refill regulars come back for cheap refills
+  c += S.quizBonus || 0;        // smart daily planning
+  if(S.flavor && S.flavor === BORO_FAV[S.boro]) c += 3;   // neighborhood's favorite flavor
   if(wx==="heat"){ c += hasIce() ? 4 : -5; }
   if(wx==="rain" && S.owned.umb) c += 3;
   c += S.sugarBonus || 0;
@@ -1951,9 +2244,21 @@ const _timers = [];
 function later(fn, ms){ const id = setTimeout(fn, ms); _timers.push(id); return id; }
 function clearAllTimers(){ while(_timers.length){ clearTimeout(_timers.pop()); } }
 
-const HOMIE_LINES = ["Yo this slaps fr 🔥","No cap this is bussin 🧢❌","Deadass the best on the block","My guy got the SAUCE 🍋"];
-const WALKER_LINES = ["I'm WALKIN' here… and DRINKIN' here!","Better than my therapist","This slaps harder than rent prices","Best in NYC! 🍋","10/10 would hydrate again"];
-const CHARLIE_LINES = ["Charlie here. One for me, three for the squad. 🐕🐕🐕","The pack demands lemonade. Who am I to argue?"];
+const HOMIE_LINES = ["Yo this slaps fr 🔥","No cap this is bussin 🧢❌","Deadass the best on the block","My guy got the SAUCE 🍋",
+  "This lemonade got RIZZ 😤","W stand. Massive W.","Sheeeesh that's cold ❄️","On my mama this the best cup in the borough",
+  "You cooked with this one, chef 👨‍🍳","Lowkey better than the bodega's"];
+const WALKER_LINES = ["I'm WALKIN' here… and DRINKIN' here!","Better than my therapist","This slaps harder than rent prices","Best in NYC! 🍋","10/10 would hydrate again",
+  "I missed my train for this. Worth it.","Tastes like summer in Queens","My doctor said hydrate. My heart said HERE.",
+  "One sip and I forgave the MTA","This is going straight on my story 📸","Colder than my landlord's heart ❄️",
+  "I've had lemonade in Paris. This wins.","Do you cater weddings? Asking for me.","The pigeons told me about this place",
+  "Squeezed by an actual genius","I'd fight a cab driver for another cup","Finally, something in this city under $20",
+  "My whole group chat is coming tomorrow","This cured my Monday","Five stars. No notes. 🌟",
+  "I walked 12 blocks for this. Zero regrets.","Better than the fancy stuff in SoHo","My kid says you're famous",
+  "Take my money. Take ALL my money 💸","The construction guys sent me. They were right.","Refreshing AND affordable?? In THIS economy?",
+  "I'm telling my barber about this","Somebody get this kid a food truck 🚚","Sweet, cold, perfect. The trifecta.",
+  "This the one the rapper posted about?!"];
+const CHARLIE_LINES = ["Charlie here. One for me, three for the squad. 🐕🐕🐕","The pack demands lemonade. Who am I to argue?",
+  "Sir Barksalot gives it two paws up 🐾","The dogs smelled it from the park. All of them."];
 
 /* stacked speech bubbles: newest at the bottom, older ones push up (max 3 old), long-lived */
 let _bubbles = [];
@@ -1962,11 +2267,11 @@ function sayBubble(text, leftCss){
   _bubbles = _bubbles.filter(b=>b.el.isConnected);
   _bubbles.forEach(b=>{
     b.lvl++;
-    if(b.lvl > 3){ b.el.remove(); return; }
-    b.el.style.bottom = (138 + b.lvl*46) + "px";
-    b.el.style.opacity = 1 - b.lvl*.2;
+    if(b.lvl > 5){ b.el.remove(); return; }
+    b.el.style.bottom = (138 + b.lvl*50) + "px";
+    b.el.style.opacity = 1 - b.lvl*.15;
   });
-  _bubbles = _bubbles.filter(b=>b.lvl <= 3 && b.el.isConnected);
+  _bubbles = _bubbles.filter(b=>b.lvl <= 5 && b.el.isConnected);
   const el = document.createElement("div");
   el.className = "bubble"; el.textContent = text;
   el.style.left = leftCss; el.style.bottom = "138px";
@@ -1974,6 +2279,27 @@ function sayBubble(text, leftCss){
   _bubbles.push({el, lvl:0});
   setTimeout(()=>{ el.remove(); }, 6500);
   return el;
+}
+/* JS-driven walking (works even when Windows disables CSS animations) */
+function walkTo(el, target, dur, absolute){
+  const stage = $("stage");
+  const sw = stage.clientWidth || 860;
+  const startLeft = parseFloat(el.style.left) || 0;
+  const endLeft = absolute ? target : sw/2 + target;
+  const t0 = performance.now();
+  el.style.transition = "none";
+  function step(now){
+    if(!el.isConnected) return;
+    const k = Math.min(1, (now - t0) / dur);
+    el.style.left = (startLeft + (endLeft - startLeft) * k) + "px";
+    if(k < 1){
+      el.style.transform = "translateY(" + (Math.sin(now/90)*3).toFixed(1) + "px) rotate(" + (Math.sin(now/140)*2).toFixed(1) + "deg)";
+      requestAnimationFrame(step);
+    } else {
+      el.style.transform = "";
+    }
+  }
+  requestAnimationFrame(step);
 }
 function coinPop(leftCss, amount){
   const stage = $("stage");
@@ -2007,6 +2333,12 @@ function runDay(){
   dayInProgress = true;
   _finished = false;
   clearAllTimers();
+  /* fancy flavors cost $1/day in ingredients */
+  const FL = FLAVORS[S.flavor] || FLAVORS.classic;
+  if(FL.cost > 0){
+    if(S.cash >= FL.cost){ S.cash -= FL.cost; S.spentToday += FL.cost; }
+    else { S.flavor = "classic"; toast("No cash for "+FL.nm+" ingredients — back to Classic today!"); }
+  }
   const wx = S.actualWx;
   const W = WX[wx];
   const B = BOROS[S.boro];
@@ -2056,25 +2388,28 @@ function runDay(){
       if(_finished) return;
       if(idx >= cast.length){
         soldSoFar = sold; dogSoldSoFar = dogSold; update();
-        later(()=>finishDay(), 900);
+        later(()=>finishDay(), 3600);   // let the last walkers finish their stroll
         return;
       }
       const c = cast[idx++];
       if(c.kind === "thief"){ later(()=>{ if(!_finished) thiefEncounter(next); }, 300); return; }
-      const fromLeft = Math.random() < .5;
+      const fromLeft = idx % 2 === 0;   // alternate sides so both get traffic
+      const stageW = stage.clientWidth || 860;
       const p = makePerson(c.kind);
-      p.style.left = fromLeft ? "-50px" : "calc(100% + 20px)";
+      p.style.left = (fromLeft ? -50 : stageW + 20) + "px";
       stage.appendChild(p);
       let dogEl = null;
       if(c.dog){
         dogEl = makeDog();
-        dogEl.style.left = fromLeft ? "-95px" : "calc(100% + 60px)";
+        dogEl.style.left = (fromLeft ? -95 : stageW + 60) + "px";
         stage.appendChild(dogEl);
       }
-      requestAnimationFrame(()=>{
-        p.style.left = "calc(50% + " + (fromLeft?-95:62) + "px)";
-        if(dogEl) dogEl.style.left = "calc(50% + " + (fromLeft?-135:100) + "px)";
-      });
+      /* long JS-driven stroll to the stand (slight jitter so queuers don't overlap) */
+      const jitter = Math.round(Math.random()*26 - 13);
+      walkTo(p, (fromLeft ? -95 : 62) + jitter, 2600);
+      if(dogEl) walkTo(dogEl, (fromLeft ? -135 : 100) + jitter, 2600);
+      /* stagger: send the next customer while this one is still walking */
+      later(next, 1200);
       later(()=>{
         if(_finished){ p.remove(); if(dogEl) dogEl.remove(); return; }
         const leftCss = "calc(50% + " + (fromLeft?-135:66) + "px)";
@@ -2103,9 +2438,13 @@ function runDay(){
         }
         update();
         sfx(880,.08,"triangle");
-        later(()=>{ p.remove(); if(dogEl) dogEl.remove(); }, 1900);
-        later(next, 800);
-      }, 1500);
+        /* walk away off the far side, then leave */
+        later(()=>{
+          walkTo(p, fromLeft ? stageW + 60 : -80, 2200, true);
+          if(dogEl) walkTo(dogEl, fromLeft ? stageW + 100 : -120, 2200, true);
+        }, 1600);
+        later(()=>{ p.remove(); if(dogEl) dogEl.remove(); }, 3900);
+      }, 2650);
     }
     if(cast.length === 0 || (sold===0 && dogSold===0 && !thief)){
       later(()=>{
@@ -2125,7 +2464,7 @@ function thiefEncounter(afterFn){
   const p = makePerson("thief");
   p.style.left = "-50px";
   stage.appendChild(p);
-  requestAnimationFrame(()=>{ p.style.left = "calc(50% - 95px)"; });
+  walkTo(p, -95, 1500);
   later(()=>{
     if(_finished){ p.remove(); return; }
     const sec = securityRating();
@@ -2162,7 +2501,7 @@ function thiefEncounter(afterFn){
         $("btn-flip-done").style.display = "inline-block";
         $("btn-flip-done").onclick = ()=>{
           $("ov-flip").classList.remove("show");
-          p.style.left = "-80px";
+          walkTo(p, -80, 1300, true);
           later(()=>p.remove(), 1400);
           if(afterFn && !_finished) later(afterFn, 400);
         };
@@ -2204,7 +2543,64 @@ function finishDay(){
   const profit = rev + dogRev - cost - stolen;
   S.totalProfit += profit;
   S.history.push({day:S.day, wx, sold:sold+dogSold, rev:rev+dogRev, cost:cost+stolen, profit});
-  if(S.iceDays > 0) S.iceDays--;          // ice burns 1 per day (a $2 bag = 2 days)
+  const wearNotes = [];
+  if(S.iceDays > 0){                      // ice burns 1/day — but MELTS 2/day on heat waves
+    S.iceDays -= (wx === "heat" ? 2 : 1);
+    if(S.iceDays < 0) S.iceDays = 0;
+    if(wx === "heat") wearNotes.push("🔥🧊 The heat wave melted your ice twice as fast today!");
+  }
+  /* ---- wear & tear: gear has a usage term ---- */
+  ITEMS.forEach(it=>{
+    const k = itemKey(it);
+    if(it.wear && S.owned[k]){
+      S.durables[k] = (S.durables[k] || it.wear) - 1;
+      if(S.durables[k] <= 0){
+        delete S.owned[k]; delete S.durables[k];
+        wearNotes.push(it.emo+" Your "+it.nm+" wore out! Buy a new one if you still want the boost.");
+      }
+    }
+  });
+  /* Little fence (from the zoomy-dog event) lasts 5 days */
+  if(S.owned.fence){
+    S.durables.fence = (S.durables.fence || 5) - 1;
+    if(S.durables.fence <= 0){
+      delete S.owned.fence; delete S.durables.fence;
+      wearNotes.push("🪵 Your little fence finally fell over. It served with honor. (−1 Security)");
+    }
+  }
+  /* Big Sign gets wrecked early if Security is under 5 */
+  if(S.owned.sign && securityRating() < 5 && Math.random() < .3){
+    delete S.owned.sign; delete S.durables.sign;
+    wearNotes.push("🪧 Overnight, taggers wrecked your Big Sign! With Security under 5, nobody was watching it. 😤");
+  }
+  /* Big Tony: $18 to hire, then $9 every other day */
+  if(S.owned.guard){
+    S.guardDaysEmployed = (S.guardDaysEmployed||0) + 1;
+    if(S.guardDaysEmployed % 2 === 0){
+      if(S.cash >= 9){
+        S.cash -= 9;
+        wearNotes.push("🕴️ Big Tony collected his $9 pay. Money well spent. Probably.");
+      } else {
+        delete S.owned.guard;
+        wearNotes.push("🕴️ You couldn't pay Big Tony his $9… he shrugged and walked. 'Nothing personal, kid.' (−4 Security)");
+      }
+    }
+  }
+  /* daily goal payouts */
+  (S.todayGoals||[]).forEach(id=>{
+    const g = DAILY_GOALS.find(x=>x.id===id);
+    if(g && g.chk(_run, profit)){
+      S.cash += g.rw;
+      wearNotes.push("🎯 Goal hit — <b>"+g.txt+"</b>! Bonus +$"+g.rw+"!");
+    }
+  });
+  S.todayGoals = [];
+  /* jar interest: every 3rd day, $3+ in the jar earns $1 */
+  if(S.day % 3 === 0 && S.jar >= 3){
+    S.jar++;
+    wearNotes.push("🏦 Your Rainy Day Jar earned <b>$1 interest</b>! Money that sits safe, grows.");
+  }
+  S.wearNote = wearNotes.length ? wearNotes.join("<br>") : null;
   S.tomorrowMod = {cust:0, note:null};
   dayInProgress = false;
   saveGame();
@@ -2431,7 +2827,12 @@ $("btn-week-next").onclick = ()=>{
 
 /* ================= FINAL ================= */
 function showFinal(){
-  const total = S.cash + S.jar;
+  let total = S.cash + S.jar;
+  let loanTxt = "";
+  if(S.loan){
+    total = Math.max(0, total - S.loan.amount);
+    loanTxt = " (Cousin Vinny collected his $"+S.loan.amount+" on the way out. 🦈)";
+  }
   $("f-cash").textContent = S.cash;
   $("f-jar").textContent = S.jar;
   $("f-total").textContent = total;
@@ -2445,8 +2846,12 @@ function showFinal(){
   else if(total >= 25){ stars="⭐⭐"; text="You survived NYC — $"+total+" total. Next time, watch the weather AND your security!"; }
   else { stars="⭐"; text="Ended with $"+total+". This city is TOUGH! Try the jar, more security, and matching supplies to the forecast."; }
   $("f-stars").textContent = stars;
-  $("f-text").textContent = text;
+  $("f-text").textContent = text + loanTxt;
   $("f-badges").innerHTML = S.badges.map(b=>'<span class="badge">'+b+'</span>').join("");
+  const top = saveScore(S.playerName, total);
+  $("f-scores").innerHTML = top.map((s,i)=>
+    (i===0?"👑 ":(i+1)+". ")+s.name+" — $"+s.total
+  ).join("<br>") || "No legends yet — you're the first!";
   clearSave();
   show("scr-final");
 }
